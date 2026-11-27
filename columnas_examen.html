@@ -133,7 +133,16 @@
   .quick-status { margin-top: 5px; font-size: 0.8rem; color: var(--ink-3); min-height: 1.15em; }
   .quick-status.err { color: var(--fail); font-weight: 600; }
 
-  /* Form Grid */
+  /* Form Grid & 3-Block Input Structure */
+  .input-blocks { display: flex; flex-direction: column; gap: 12px; }
+  .input-block {
+    background: #fafbfd; border: 1px solid var(--border-soft); border-radius: var(--radius-sm);
+    padding: 11px 12px;
+  }
+  .input-block-title {
+    margin: 0 0 9px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.03em; color: var(--accent-hover);
+  }
   .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(134px, 1fr)); gap: 10px; }
   .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .field label { font-size: 0.8rem; font-weight: 600; color: var(--ink-2); }
@@ -144,12 +153,9 @@
   }
   .field input:focus, .field select:focus { border-color: var(--accent); }
   .field-wide { grid-column: span 2; }
-  .custom-layout-fields {
-    display: none; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px;
-    margin-top: 10px; padding: 10px 12px; background: var(--accent-soft);
-    border: 1px solid var(--accent-border); border-radius: var(--radius-sm);
-  }
-  .custom-layout-fields.visible { display: grid; }
+  .field-note { margin: 7px 0 0; font-size: 0.8rem; color: var(--ink-3); }
+  .armado-summary { margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--border); }
+  .is-hidden-field { display: none !important; }
 
   .extra-params { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border); }
   .extra-params summary { cursor: pointer; font-size: 0.84rem; font-weight: 600; color: var(--ink-2); user-select: none; padding: 4px 0; }
@@ -469,9 +475,10 @@
       <h2>Parámetros del Ejercicio y Disposición de Armado</h2>
       <div class="preset-row">
         <span class="preset-label">Presets:</span>
-        <button type="button" class="btn btn-sm" data-preset="clase">Apuntes Clase (4Ø18)</button>
-        <button type="button" class="btn btn-sm" data-preset="taller8">Taller 4 Caras (8 Barras)</button>
-        <button type="button" class="btn btn-sm" data-preset="taller12">Taller 4 Caras (12 Barras)</button>
+        <button type="button" class="btn btn-sm" data-preset="clase">Apuntes (4Ø18)</button>
+        <button type="button" class="btn btn-sm" data-preset="diapo6">Diapositiva (6Ø20)</button>
+        <button type="button" class="btn btn-sm" data-preset="taller8">4 Caras (8 Barras)</button>
+        <button type="button" class="btn btn-sm" data-preset="taller12">4 Caras (12 Barras)</button>
       </div>
     </div>
     <div class="panel-body">
@@ -480,87 +487,83 @@
       <div class="quick-bar">
         <div class="quick-bar-top">
           <label for="quickInput">Entrada rápida (12 valores separados por espacio)</label>
-          <span class="quick-hint">h b f&apos;c fy caras N1 Ø1 N2 Ø2 Pu Mu lu</span>
+          <span class="quick-hint">h b f&apos;c fy lu caras n_cara Ø1 n_interm Ø2 Pu Mu</span>
         </div>
         <input type="text" id="quickInput" class="quick-input" autocomplete="off" spellcheck="false" aria-describedby="quickStatus">
         <div id="quickStatus" class="quick-status" role="status" aria-live="polite"></div>
       </div>
 
-      <!-- Individual Fields -->
-      <div class="form-grid">
-        <div class="field">
-          <label for="in_h">Peralte h (mm)</label>
-          <input type="number" id="in_h" min="150" max="2000" step="10">
+      <!-- 3 Clean Input Blocks -->
+      <div class="input-blocks">
+        <div class="input-block">
+          <p class="input-block-title">Bloque A — Geometría y Materiales</p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="in_h">Peralte h (mm, horiz.)</label>
+              <input type="number" id="in_h" min="150" max="2000" step="10">
+            </div>
+            <div class="field">
+              <label for="in_b">Ancho b (mm, vert.)</label>
+              <input type="number" id="in_b" min="150" max="2000" step="10">
+            </div>
+            <div class="field">
+              <label for="in_fc">f&apos;c (MPa)</label>
+              <input type="number" id="in_fc" min="14" max="100" step="1">
+            </div>
+            <div class="field">
+              <label for="in_fy">fy (MPa)</label>
+              <input type="number" id="in_fy" min="240" max="600" step="10">
+            </div>
+            <div class="field">
+              <label for="in_lu">Altura libre lu (mm)</label>
+              <input type="number" id="in_lu" min="500" max="15000" step="100">
+            </div>
+          </div>
         </div>
-        <div class="field">
-          <label for="in_b">Base b (mm)</label>
-          <input type="number" id="in_b" min="150" max="2000" step="10">
-        </div>
-        <div class="field">
-          <label for="in_fc">f&apos;c (MPa)</label>
-          <input type="number" id="in_fc" min="14" max="100" step="1">
-        </div>
-        <div class="field">
-          <label for="in_fy">fy (MPa)</label>
-          <input type="number" id="in_fy" min="240" max="600" step="10">
-        </div>
-        <div class="field field-wide">
-          <label for="in_layout">Disposición de armado</label>
-          <select id="in_layout">
-            <option value="2c">2 caras (Sup/Inf, 2 capas)</option>
-            <option value="4c_6">4 caras (6 barras, 3 capas)</option>
-            <option value="4c_8">4 caras (8 barras, 3 capas)</option>
-            <option value="4c_10">4 caras (10 barras, 4 capas)</option>
-            <option value="4c_12">4 caras (12 barras, 4 capas)</option>
-            <option value="custom">Personalizado (barras en b y h)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="in_caras">Caras armadas</label>
-          <select id="in_caras">
-            <option value="2">2 caras</option>
-            <option value="4">4 caras</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="in_n1">Barras N1 (princ.)</label>
-          <input type="number" id="in_n1" min="2" max="24" step="2">
-        </div>
-        <div class="field">
-          <label for="in_d1">Diám. Ø1 (mm)</label>
-          <input type="number" id="in_d1" min="8" max="40" step="1">
-        </div>
-        <div class="field">
-          <label for="in_n2">Barras N2 (interm.)</label>
-          <input type="number" id="in_n2" min="0" max="24" step="2">
-        </div>
-        <div class="field">
-          <label for="in_d2">Diám. Ø2 (mm)</label>
-          <input type="number" id="in_d2" min="0" max="40" step="1">
-        </div>
-        <div class="field">
-          <label for="in_pu">Carga Pu (kN)</label>
-          <input type="number" id="in_pu" min="0" max="50000" step="10">
-        </div>
-        <div class="field">
-          <label for="in_mu">Momento Mu (kN·m)</label>
-          <input type="number" id="in_mu" min="0" max="10000" step="5">
-        </div>
-        <div class="field">
-          <label for="in_lu">Altura libre lu (mm)</label>
-          <input type="number" id="in_lu" min="500" max="15000" step="100">
-        </div>
-      </div>
 
-      <!-- Custom nb / nh fields -->
-      <div class="custom-layout-fields" id="customLayoutBox">
-        <div class="field">
-          <label for="in_nb">Barras por cara b (incl. esquinas)</label>
-          <input type="number" id="in_nb" min="2" max="8" step="1" value="3">
+        <div class="input-block">
+          <p class="input-block-title">Bloque B — Armado Longitudinal</p>
+          <div class="form-grid">
+            <div class="field field-wide">
+              <label for="in_caras">Tipo de armado</label>
+              <select id="in_caras">
+                <option value="2">2 caras (Izquierda / Derecha — A&apos;s y As)</option>
+                <option value="4">4 caras (Perimetral completo)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="in_ncara">Barras por cara (n_cara)</label>
+              <input type="number" id="in_ncara" min="2" max="10" step="1">
+            </div>
+            <div class="field">
+              <label for="in_d1">Diámetro Ø1 (mm)</label>
+              <input type="number" id="in_d1" min="8" max="40" step="1">
+            </div>
+            <div class="field" id="fieldNInterm">
+              <label for="in_ninterm">Capas intermedias (n_interm)</label>
+              <input type="number" id="in_ninterm" min="0" max="6" step="1">
+            </div>
+            <div class="field" id="fieldD2">
+              <label for="in_d2">Diámetro Ø2 (mm)</label>
+              <input type="number" id="in_d2" min="8" max="40" step="1">
+            </div>
+          </div>
+          <div class="armado-summary" id="armadoSummaryBox"></div>
         </div>
-        <div class="field">
-          <label for="in_nh">Barras intermedias por cara h</label>
-          <input type="number" id="in_nh" min="0" max="6" step="1" value="2">
+
+        <div class="input-block">
+          <p class="input-block-title">Bloque C — Solicitaciones</p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="in_pu">Carga axial Pu (kN)</label>
+              <input type="number" id="in_pu" min="0" max="50000" step="10">
+            </div>
+            <div class="field">
+              <label for="in_mu">Momento Mu (kN·m)</label>
+              <input type="number" id="in_mu" min="0" max="10000" step="5">
+            </div>
+          </div>
+          <p class="field-note">Dejar Pu y Mu en 0 si solo se pide construir el Diagrama de Interacción.</p>
         </div>
       </div>
 
@@ -768,13 +771,14 @@
   const ECU = 0.003;
 
   const PRESETS = {
-    clase:    { h: 300, b: 300, fc: 21, fy: 420, layout: '2c',    caras: 2, n1: 4, d1: 18, n2: 0, d2: 0,  pu: 600,  mu: 45,  lu: 3000, r: 40, de: 10, dagg: 19, k: 1.0, braced: 'no', m1m2: 0.5, nb: 2, nh: 0 },
-    taller8:  { h: 350, b: 300, fc: 28, fy: 420, layout: '4c_8',  caras: 4, n1: 4, d1: 16, n2: 4, d2: 14, pu: 950,  mu: 75,  lu: 3200, r: 40, de: 10, dagg: 19, k: 1.0, braced: 'no', m1m2: 0.5, nb: 3, nh: 1 },
-    taller12: { h: 450, b: 350, fc: 28, fy: 420, layout: '4c_12', caras: 4, n1: 4, d1: 20, n2: 8, d2: 16, pu: 1650, mu: 180, lu: 3500, r: 40, de: 10, dagg: 19, k: 1.0, braced: 'no', m1m2: 0.5, nb: 4, nh: 2 }
+    clase:    { h: 300, b: 300, fc: 21, fy: 420, lu: 3000, caras: 2, ncara: 2, d1: 18, ninterm: 0, d2: 18, pu: 600,  mu: 45,  r: 40, de: 10, dagg: 19, k: 1.0, braced: 'no', m1m2: 0.5 },
+    diapo6:   { h: 360, b: 300, fc: 30, fy: 420, lu: 3000, caras: 2, ncara: 3, d1: 20, ninterm: 0, d2: 20, pu: 0,    mu: 0,   r: 40, de: 10, dagg: 19, k: 1.0, braced: 'no', m1m2: 0.5 },
+    taller8:  { h: 350, b: 300, fc: 28, fy: 420, lu: 3200, caras: 4, ncara: 3, d1: 16, ninterm: 1, d2: 14, pu: 950,  mu: 75,  r: 40, de: 10, dagg: 19, k: 1.0, braced: 'no', m1m2: 0.5 },
+    taller12: { h: 450, b: 350, fc: 28, fy: 420, lu: 3500, caras: 4, ncara: 4, d1: 20, ninterm: 2, d2: 16, pu: 1650, mu: 180, r: 40, de: 10, dagg: 19, k: 1.0, braced: 'no', m1m2: 0.5 }
   };
 
-  const QUICK_IDS = ['in_h','in_b','in_fc','in_fy','in_caras','in_n1','in_d1','in_n2','in_d2','in_pu','in_mu','in_lu'];
-  const EXTRA_IDS = ['in_r','in_de','in_dagg','in_k','in_braced','in_m1m2','in_nb','in_nh'];
+  const QUICK_IDS = ['in_h','in_b','in_fc','in_fy','in_lu','in_caras','in_ncara','in_d1','in_ninterm','in_d2','in_pu','in_mu'];
+  const EXTRA_IDS = ['in_r','in_de','in_dagg','in_k','in_braced','in_m1m2'];
   const MOD_IDS = ['mod_geom','mod_cap','mod_sol','mod_est','mod_esb','mod_dev','mod_tab20'];
 
   let viewMode = 'cards'; // 'cards' | 'summary'
@@ -827,69 +831,34 @@
     const dp = p.r + p.de + p.d1 / 2;
     const d = p.h - dp;
     const d1 = Math.max(6, p.d1);
-    const d2 = p.n2 > 0 ? Math.max(6, p.d2 || d1) : d1;
-    const a1 = barArea(d1);
-    const a2 = barArea(d2);
-    const xMin = p.r + p.de + d1 / 2;
-    const xMax = p.b - xMin;
+    const is4 = p.caras === 4;
+    const d2 = is4 ? Math.max(6, p.d2 || d1) : d1;
+    const nCara = Math.max(2, Math.round(p.ncara));
+    const nInterm = is4 ? Math.max(0, Math.round(p.ninterm)) : 0;
+    const a1 = barArea(d1), a2 = barArea(d2);
 
-    let nb = 2, nh = 0;
-    let n1 = Math.max(2, Math.round(p.n1));
-    let n2 = Math.max(0, Math.round(p.n2));
+    // Along vertical b: z from zMin (top) to zMax (bottom)
+    const zMin = p.r + p.de + d1 / 2;
+    const zMax = p.b - zMin;
+    const makeFaceZs = count => {
+      if (count <= 1) return [p.b / 2];
+      const zs = [];
+      for (let i = 0; i < count; i++) zs.push(zMin + (zMax - zMin) * (i / (count - 1)));
+      return zs;
+    };
 
-    if (p.layout === 'custom') {
-      nb = Math.max(2, Math.round(p.nb));
-      nh = Math.max(0, Math.round(p.nh));
-    } else if (p.caras === 2 || (n1 + n2) <= 4) {
-      nb = Math.max(2, Math.ceil((n1 + n2) / 2));
-      nh = 0;
-    } else {
-      const nTot = n1 + n2;
-      if (nTot <= 6)      { nb = 2; nh = 1; }
-      else if (nTot <= 8) { nb = 3; nh = 1; }
-      else if (nTot <= 10){ nb = 3; nh = 2; }
-      else                { nb = Math.max(4, Math.ceil((nTot - 4) / 2)); nh = 2; }
-    }
-
-    const totalBarsGeom = 2 * nb + 2 * nh;
-    // Assign bar types: 4 corners always primary (d1); remaining from n1-4 then n2
-    const rem1 = Math.max(0, n1 - 4);
-    const pool = [];
-    for (let i = 0; i < rem1; i++) pool.push({ dia: d1, isPrimary: true });
-    for (let i = 0; i < n2; i++) pool.push({ dia: d2, isPrimary: false });
-    const fallbackSpec = n2 > 0 ? { dia: d2, isPrimary: false } : { dia: d1, isPrimary: true };
-    const takeSpec = () => pool.length > 0 ? pool.shift() : fallbackSpec;
-
-    const numLayers = nh + 2;
+    const numLayers = 2 + nInterm;
     const yCoords = [];
     for (let i = 0; i < numLayers; i++) {
       yCoords.push(dp + (d - dp) * (i / (numLayers - 1)));
     }
 
-    const makeRowXs = count => {
-      if (count <= 1) return [p.b / 2];
-      const xs = [];
-      for (let i = 0; i < count; i++) xs.push(xMin + (xMax - xMin) * (i / (count - 1)));
-      return xs;
-    };
-
-    const topInnerCount = Math.max(0, nb - 2);
-    const topInner = [], botInner = [];
-    for (let i = 0; i < topInnerCount; i++) {
-      const s = takeSpec();
-      topInner.push(s);
-      botInner.push(takeSpec());
-    }
-    const sidePairs = [];
-    for (let k = 0; k < nh; k++) {
-      sidePairs.push([takeSpec(), takeSpec()]);
-    }
-
-    const buildLayer = (idx, y, barSpecs, xs) => {
+    const useSecondaryOnInner = is4 && d2 !== d1;
+    const buildLayer = (idx, y, barSpecs, zs) => {
       let c1 = 0, c2 = 0, area = 0;
       const bars = barSpecs.map((sp, i) => {
         if (sp.isPrimary) { c1++; area += a1; } else { c2++; area += a2; }
-        return { x: xs[i], y, dia: sp.dia, isPrimary: sp.isPrimary };
+        return { z: zs[i], y, dia: sp.dia, isPrimary: sp.isPrimary };
       });
       const parts = [];
       if (c1 > 0) parts.push(c1 + 'Ø' + d1);
@@ -897,41 +866,54 @@
       return { index: idx, sym: layerSymbol(idx, numLayers), y, area, n1: c1, n2: c2, desc: parts.join(' + '), bars };
     };
 
+    const makeExtremeSpecs = () => {
+      const specs = [];
+      for (let i = 0; i < nCara; i++) {
+        const isCorner = (i === 0 || i === nCara - 1);
+        if (isCorner || !useSecondaryOnInner) specs.push({ dia: d1, isPrimary: true });
+        else specs.push({ dia: d2, isPrimary: false });
+      }
+      return specs;
+    };
+
     const layers = [];
-    const topSpecs = [{ dia: d1, isPrimary: true }, ...topInner, { dia: d1, isPrimary: true }];
-    layers.push(buildLayer(1, yCoords[0], topSpecs, makeRowXs(topSpecs.length)));
-
-    for (let k = 0; k < nh; k++) {
-      layers.push(buildLayer(k + 2, yCoords[k + 1], sidePairs[k], [xMin, xMax]));
+    const faceZs = makeFaceZs(nCara);
+    // Layer 1 (y = d', RIGHT compression face A's)
+    layers.push(buildLayer(1, yCoords[0], makeExtremeSpecs(), faceZs));
+    // Intermediate vertical layers (2 bars each: top zMin and bottom zMax)
+    for (let k = 0; k < nInterm; k++) {
+      const sp = { dia: d2, isPrimary: d2 === d1 };
+      layers.push(buildLayer(k + 2, yCoords[k + 1], [sp, sp], [zMin, zMax]));
     }
-
-    const botSpecs = [{ dia: d1, isPrimary: true }, ...botInner, { dia: d1, isPrimary: true }];
-    layers.push(buildLayer(numLayers, yCoords[numLayers - 1], botSpecs, makeRowXs(botSpecs.length)));
+    // Last layer (y = d, LEFT tension face As)
+    layers.push(buildLayer(numLayers, yCoords[numLayers - 1], makeExtremeSpecs(), faceZs));
 
     const Ast = layers.reduce((s, L) => s + L.area, 0);
     const actualN1 = layers.reduce((s, L) => s + L.n1, 0);
     const actualN2 = layers.reduce((s, L) => s + L.n2, 0);
+    const nTot = actualN1 + actualN2;
     const dbMax = actualN2 > 0 ? Math.max(d1, d2) : d1;
     const dbMin = actualN2 > 0 ? Math.min(d1, d2) : d1;
 
-    const topBars = layers[0].bars;
-    let sClearX = Infinity, hxMax = 0;
-    for (let i = 0; i < topBars.length - 1; i++) {
-      const cc = topBars[i + 1].x - topBars[i].x;
-      const cl = cc - topBars[i].dia / 2 - topBars[i + 1].dia / 2;
-      if (cl < sClearX) sClearX = cl;
+    // Clear spacing along vertical face b and horizontal depth h
+    const rightBars = layers[0].bars;
+    let sClearB = Infinity, hxMax = 0;
+    for (let i = 0; i < rightBars.length - 1; i++) {
+      const cc = rightBars[i + 1].z - rightBars[i].z;
+      const cl = cc - rightBars[i].dia / 2 - rightBars[i + 1].dia / 2;
+      if (cl < sClearB) sClearB = cl;
       if (cc > hxMax) hxMax = cc;
     }
-    let sClearY = Infinity;
+    let sClearH = Infinity;
     for (let i = 0; i < layers.length - 1; i++) {
       const cc = layers[i + 1].y - layers[i].y;
       const cl = cc - layers[i].bars[0].dia / 2 - layers[i + 1].bars[0].dia / 2;
-      if (cl < sClearY) sClearY = cl;
-      if (nh > 0 && cc > hxMax) hxMax = cc;
+      if (cl < sClearH) sClearH = cl;
+      if (is4 && cc > hxMax) hxMax = cc;
     }
-    const sLibreReal = nh > 0 ? Math.min(sClearX, sClearY) : sClearX;
+    const sLibreReal = is4 ? Math.min(sClearB, sClearH) : sClearB;
 
-    return { dp, d, layers, Ast, nTot: totalBarsGeom, actualN1, actualN2, d1, d2, nb, nh, dbMax, dbMin, sLibreReal, hxMax, xMin, xMax };
+    return { dp, d, layers, Ast, nTot, actualN1, actualN2, d1, d2, nCara, nInterm, dbMax, dbMin, sLibreReal, hxMax };
   }
 
   function evalSectionAtC(c, p, reinf, beta1, ey) {
@@ -1791,17 +1773,26 @@
   }
 
   function renderSectionSVG(res) {
+    // Horizontal orientation matching slides & Cascade Compatibility Diagram:
+    // h = horizontal (dimension on top), b = vertical (dimension on left)
+    // Compression face (A's, y=0) on RIGHT, Tension face (As, y=h) on LEFT
     const p = res.p, r = res.reinf;
-    const W = 470, H = 355, drawW = 190, drawH = 235;
-    const scale = Math.min(drawW / p.b, drawH / p.h);
-    const rw = p.b * scale, rh = p.h * scale;
-    const ox = 66 + (drawW - rw) / 2, oy = 56 + (drawH - rh) / 2;
-    const sx = x => ox + x * scale, sy = y => oy + y * scale;
+    const W = 470, H = 355;
+    const maxDrawW = 300, maxDrawH = 175;
+    const scale = Math.min(maxDrawW / p.h, maxDrawH / p.b);
+    const rw = p.h * scale, rh = p.b * scale;
+    const ox = 86 + (maxDrawW - rw) / 2;
+    const oy = 74 + (maxDrawH - rh) / 2;
+
+    // y measured from RIGHT compression edge -> horizontal X
+    const sxFromY = y => ox + rw - y * scale;
+    // z measured from TOP edge -> vertical Y
+    const syFromZ = z => oy + z * scale;
 
     const stOff = (p.r + p.de / 2) * scale;
     const stX = ox + stOff, stY = oy + stOff, stW = rw - 2 * stOff, stH = rh - 2 * stOff;
     const stRad = Math.max(4, (p.d1 / 2 + p.de / 2) * scale);
-    const hookLen = Math.max(12, Math.min(20, stW * 0.14));
+    const hookLen = Math.max(11, Math.min(18, stH * 0.14));
     const hx0 = stX + stRad * 0.4, hy0 = stY + stRad * 0.4;
     const hookPath =
       '<path d="M ' + (hx0 + 4).toFixed(1) + ',' + (hy0).toFixed(1) +
@@ -1811,31 +1802,44 @@
       '" stroke="#334155" stroke-width="2.2" stroke-linecap="round"/>';
 
     let guidesSvg = '', barsSvg = '';
-    const guideX = ox + rw + 12;
-    r.layers.forEach(L => {
-      const ly = sy(L.y);
-      guidesSvg += '<line x1="' + (ox + rw).toFixed(1) + '" y1="' + ly.toFixed(1) + '" x2="' + (guideX + 6).toFixed(1) + '" y2="' + ly.toFixed(1) + '" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,2"/>';
-      guidesSvg += '<text x="' + (guideX + 9).toFixed(1) + '" y="' + (ly - 2).toFixed(1) + '" font-size="11.5" font-weight="700" fill="#0f172a">' + L.sym + ' (' + L.desc + ')</text>';
-      guidesSvg += '<text x="' + (guideX + 9).toFixed(1) + '" y="' + (ly + 12).toFixed(1) + '" font-size="11" font-weight="600" fill="#334155">y = ' + f2(L.y) + ' mm</text>';
+    const baseLabelY = oy + rh + 24;
+    const numL = r.layers.length;
+
+    r.layers.forEach((L, idx) => {
+      const lx = sxFromY(L.y);
+      const stagger = numL >= 4 ? (idx % 2) * 32 : 0;
+      const lyBox = baseLabelY + stagger;
+      guidesSvg += '<line x1="' + lx.toFixed(1) + '" y1="' + (oy + rh).toFixed(1) + '" x2="' + lx.toFixed(1) + '" y2="' + (lyBox - 11).toFixed(1) + '" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,2"/>';
+      const boxW = Math.max(76, (L.sym.length + L.desc.length + 4) * 5.8);
+      const bx = clamp(lx, boxW / 2 + 6, W - boxW / 2 - 6);
+      guidesSvg += '<rect x="' + (bx - boxW / 2).toFixed(1) + '" y="' + (lyBox - 11).toFixed(1) + '" width="' + boxW.toFixed(1) + '" height="27" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9"/>';
+      guidesSvg += '<text x="' + bx.toFixed(1) + '" y="' + (lyBox).toFixed(1) + '" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">' + L.sym + ' (' + L.desc + ')</text>';
+      guidesSvg += '<text x="' + bx.toFixed(1) + '" y="' + (lyBox + 12.5).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">y = ' + f2(L.y) + ' mm</text>';
+
       L.bars.forEach(B => {
-        const rad = Math.max(4.5, (B.dia / 2) * scale);
-        barsSvg += '<circle cx="' + sx(B.x).toFixed(1) + '" cy="' + sy(B.y).toFixed(1) + '" r="' + rad.toFixed(1) + '" fill="' + (B.isPrimary ? '#1d4ed8' : '#d97706') + '" stroke="#ffffff" stroke-width="1.3"/>';
+        const rad = Math.max(4.6, (B.dia / 2) * scale);
+        barsSvg += '<circle cx="' + lx.toFixed(1) + '" cy="' + syFromZ(B.z).toFixed(1) + '" r="' + rad.toFixed(1) + '" fill="' + (B.isPrimary ? '#1d4ed8' : '#d97706') + '" stroke="#ffffff" stroke-width="1.3"/>';
       });
     });
 
-    const dimTopY = oy - 22, dimLeftX = ox - 24;
+    const dimTopY = oy - 24, dimLeftX = ox - 24;
     const dimsSvg =
+      // Compression / Tension side headers (full viewBox span -> zero overlap)
+      '<text x="14" y="22" text-anchor="start" font-size="11" font-weight="700" fill="#b45309">TRACCIÓN (As)</text>' +
+      '<text x="' + (W - 14) + '" y="22" text-anchor="end" font-size="11" font-weight="700" fill="#1d4ed8">COMPRESIÓN (A&apos;s, &epsilon;cu=0.003)</text>' +
+      // h horizontal dimension on top
       '<line x1="' + ox.toFixed(1) + '" y1="' + dimTopY.toFixed(1) + '" x2="' + (ox + rw).toFixed(1) + '" y2="' + dimTopY.toFixed(1) + '" stroke="#334155" stroke-width="1.3"/>' +
       '<line x1="' + ox.toFixed(1) + '" y1="' + (dimTopY - 5).toFixed(1) + '" x2="' + ox.toFixed(1) + '" y2="' + (dimTopY + 5).toFixed(1) + '" stroke="#334155" stroke-width="1.3"/>' +
       '<line x1="' + (ox + rw).toFixed(1) + '" y1="' + (dimTopY - 5).toFixed(1) + '" x2="' + (ox + rw).toFixed(1) + '" y2="' + (dimTopY + 5).toFixed(1) + '" stroke="#334155" stroke-width="1.3"/>' +
-      '<text x="' + (ox + rw / 2).toFixed(1) + '" y="' + (dimTopY - 8).toFixed(1) + '" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">b = ' + p.b + ' mm</text>' +
+      '<text x="' + (ox + rw / 2).toFixed(1) + '" y="' + (dimTopY - 7).toFixed(1) + '" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">h = ' + p.h + ' mm</text>' +
+      // b vertical dimension on left
       '<line x1="' + dimLeftX.toFixed(1) + '" y1="' + oy.toFixed(1) + '" x2="' + dimLeftX.toFixed(1) + '" y2="' + (oy + rh).toFixed(1) + '" stroke="#334155" stroke-width="1.3"/>' +
       '<line x1="' + (dimLeftX - 5).toFixed(1) + '" y1="' + oy.toFixed(1) + '" x2="' + (dimLeftX + 5).toFixed(1) + '" y2="' + oy.toFixed(1) + '" stroke="#334155" stroke-width="1.3"/>' +
       '<line x1="' + (dimLeftX - 5).toFixed(1) + '" y1="' + (oy + rh).toFixed(1) + '" x2="' + (dimLeftX + 5).toFixed(1) + '" y2="' + (oy + rh).toFixed(1) + '" stroke="#334155" stroke-width="1.3"/>' +
-      '<text x="' + (dimLeftX - 11).toFixed(1) + '" y="' + (oy + rh / 2).toFixed(1) + '" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a" transform="rotate(-90 ' + (dimLeftX - 11).toFixed(1) + ' ' + (oy + rh / 2).toFixed(1) + ')">h = ' + p.h + ' mm</text>';
+      '<text x="' + (dimLeftX - 11).toFixed(1) + '" y="' + (oy + rh / 2).toFixed(1) + '" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a" transform="rotate(-90 ' + (dimLeftX - 11).toFixed(1) + ' ' + (oy + rh / 2).toFixed(1) + ')">b = ' + p.b + ' mm</text>';
 
     $('sectionSvgWrap').innerHTML =
-      '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Sección transversal de la columna acotada">' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Sección transversal horizontal con h arriba y b a la izquierda">' +
         '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#ffffff"/>' +
         '<rect x="' + ox.toFixed(1) + '" y="' + oy.toFixed(1) + '" width="' + rw.toFixed(1) + '" height="' + rh.toFixed(1) + '" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>' +
         '<rect x="' + stX.toFixed(1) + '" y="' + stY.toFixed(1) + '" width="' + stW.toFixed(1) + '" height="' + stH.toFixed(1) + '" rx="' + stRad.toFixed(1) + '" fill="none" stroke="#334155" stroke-width="2.2"/>' +
@@ -1843,7 +1847,7 @@
       '</svg>';
 
     $('sectionDimBadges').innerHTML =
-      '<span class="badge badge-neutral">' + p.b + ' × ' + p.h + ' mm</span>' +
+      '<span class="badge badge-neutral">h=' + p.h + ' × b=' + p.b + ' mm</span>' +
       '<span class="badge badge-info">' + r.layers.length + ' capas</span>' +
       '<span class="badge badge-neutral">' + r.nTot + ' barras</span>';
 
@@ -1860,6 +1864,19 @@
     paramBoxes.push(chip('A<sub>st</sub> =', f2(r.Ast), 'mm²'));
     paramBoxes.push(chip('&rho;<sub>g</sub> =', f2(res.rhog * 100), '%', (res.rhog >= 0.01 && res.rhog <= 0.03) ? 'ok' : 'fail'));
     $('sectionParamsStrip').innerHTML = chipsWrap(paramBoxes);
+  }
+
+  function renderArmadoSummary(res) {
+    const r = res.reinf, p = res.p;
+    const descArmado = p.caras === 2
+      ? (r.nCara + 'Ø' + r.d1 + ' izq. + ' + r.nCara + 'Ø' + r.d1 + ' der.')
+      : (r.actualN1 + 'Ø' + r.d1 + (r.actualN2 > 0 ? ' + ' + r.actualN2 + 'Ø' + r.d2 : ''));
+    $('armadoSummaryBox').innerHTML = chipsWrap([
+      chip('Total =', r.nTot, 'barras', 'accent'),
+      chip('Armado =', descArmado, ''),
+      chip('Capas =', r.layers.length, 'capas'),
+      chip('A<sub>st</sub> =', f2(r.Ast), 'mm²')
+    ]);
   }
 
   function renderAlerts(res) {
@@ -1896,28 +1913,27 @@
 
   function readParams() {
     const num = (id, def) => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : def; };
+    const caras = parseInt($('in_caras').value, 10) === 4 ? 4 : 2;
+    const d1 = Math.max(8, num('in_d1', 18));
     return {
       h: Math.max(150, num('in_h', 300)),
       b: Math.max(150, num('in_b', 300)),
       fc: Math.max(14, num('in_fc', 21)),
       fy: Math.max(240, num('in_fy', 420)),
-      layout: $('in_layout').value,
-      caras: parseInt($('in_caras').value, 10) === 4 ? 4 : 2,
-      n1: Math.max(2, num('in_n1', 4)),
-      d1: Math.max(8, num('in_d1', 18)),
-      n2: Math.max(0, num('in_n2', 0)),
-      d2: Math.max(0, num('in_d2', 0)),
+      lu: Math.max(500, num('in_lu', 3000)),
+      caras,
+      ncara: Math.max(2, Math.round(num('in_ncara', 2))),
+      d1,
+      ninterm: caras === 4 ? Math.max(0, Math.round(num('in_ninterm', 1))) : 0,
+      d2: caras === 4 ? Math.max(8, num('in_d2', d1)) : d1,
       pu: Math.max(0, num('in_pu', 600)),
       mu: Math.max(0, num('in_mu', 45)),
-      lu: Math.max(500, num('in_lu', 3000)),
       r: Math.max(20, num('in_r', 40)),
       de: Math.max(6, num('in_de', 10)),
       dagg: Math.max(10, num('in_dagg', 19)),
       k: Math.max(0.5, num('in_k', 1.0)),
       braced: $('in_braced').value,
-      m1m2: clamp(num('in_m1m2', 0.5), -1, 1),
-      nb: Math.max(2, num('in_nb', 3)),
-      nh: Math.max(0, num('in_nh', 1))
+      m1m2: clamp(num('in_m1m2', 0.5), -1, 1)
     };
   }
 
@@ -1935,46 +1951,29 @@
     st.className = 'quick-status';
   }
 
-  function syncLayoutVisibility() {
-    $('customLayoutBox').classList.toggle('visible', $('in_layout').value === 'custom');
-  }
-
-  function applyLayoutPreset(val) {
-    syncLayoutVisibility();
-    if (val === '2c') {
-      $('in_caras').value = '2';
-      $('in_n2').value = 0;
-    } else if (val === '4c_6') {
-      $('in_caras').value = '4'; $('in_n1').value = 4; $('in_n2').value = 2;
-      if (parseFloat($('in_d2').value) <= 0) $('in_d2').value = 16;
-    } else if (val === '4c_8') {
-      $('in_caras').value = '4'; $('in_n1').value = 4; $('in_n2').value = 4;
-      if (parseFloat($('in_d2').value) <= 0) $('in_d2').value = 16;
-    } else if (val === '4c_10') {
-      $('in_caras').value = '4'; $('in_n1').value = 4; $('in_n2').value = 6;
-      if (parseFloat($('in_d2').value) <= 0) $('in_d2').value = 16;
-    } else if (val === '4c_12') {
-      $('in_caras').value = '4'; $('in_n1').value = 4; $('in_n2').value = 8;
-      if (parseFloat($('in_d2').value) <= 0) $('in_d2').value = 16;
-    } else if (val === 'custom') {
-      $('in_caras').value = '4';
+  function syncCarasVisibility() {
+    const is4 = parseInt($('in_caras').value, 10) === 4;
+    $('fieldNInterm').classList.toggle('is-hidden-field', !is4);
+    $('fieldD2').classList.toggle('is-hidden-field', !is4);
+    if (!is4) {
+      $('in_ninterm').value = 0;
+      $('in_d2').value = $('in_d1').value;
+    } else if (parseInt($('in_ninterm').value, 10) === 0 && parseInt($('in_ncara').value, 10) <= 2) {
+      $('in_ninterm').value = 1;
     }
-    syncQuickFromFields();
-    updateAll();
   }
 
   function applyPreset(key) {
     const pr = PRESETS[key];
     if (!pr) return;
     $('in_h').value = pr.h; $('in_b').value = pr.b; $('in_fc').value = pr.fc; $('in_fy').value = pr.fy;
-    $('in_layout').value = pr.layout; $('in_caras').value = pr.caras;
-    $('in_n1').value = pr.n1; $('in_d1').value = pr.d1; $('in_n2').value = pr.n2; $('in_d2').value = pr.d2;
-    $('in_pu').value = pr.pu; $('in_mu').value = pr.mu; $('in_lu').value = pr.lu;
+    $('in_lu').value = pr.lu; $('in_caras').value = pr.caras; $('in_ncara').value = pr.ncara;
+    $('in_d1').value = pr.d1; $('in_ninterm').value = pr.ninterm; $('in_d2').value = pr.d2;
+    $('in_pu').value = pr.pu; $('in_mu').value = pr.mu;
     $('in_r').value = pr.r; $('in_de').value = pr.de; $('in_dagg').value = pr.dagg;
     $('in_k').value = pr.k; $('in_braced').value = pr.braced; $('in_m1m2').value = pr.m1m2;
-    $('in_nb').value = pr.nb; $('in_nh').value = pr.nh;
     compatMode = 'bal';
-    syncLayoutVisibility();
+    syncCarasVisibility();
     syncQuickFromFields();
     updateAll();
   }
@@ -1983,6 +1982,7 @@
     const res = runAnalysis(readParams());
     lastRes = res;
     const mods = readMods();
+    renderArmadoSummary(res);
     renderAlerts(res);
     renderPresentationStrip(res);
     renderStepCards(res, mods);
@@ -1994,21 +1994,19 @@
   }
 
   // Wiring
-  $('in_layout').addEventListener('change', () => applyLayoutPreset($('in_layout').value));
+  $('in_caras').addEventListener('change', () => {
+    syncCarasVisibility();
+    syncQuickFromFields();
+    updateAll();
+  });
 
   [...QUICK_IDS, ...EXTRA_IDS].forEach(id => {
+    if (id === 'in_caras') return;
     const handler = () => {
-      if (id === 'in_nb' || id === 'in_nh') {
-        const nb = Math.max(2, parseInt($('in_nb').value, 10) || 2);
-        const nh = Math.max(0, parseInt($('in_nh').value, 10) || 0);
-        const tot = 2 * nb + 2 * nh;
-        $('in_n1').value = 4;
-        $('in_n2').value = Math.max(0, tot - 4);
-        if (tot > 4 && parseFloat($('in_d2').value) <= 0) $('in_d2').value = 16;
-        syncQuickFromFields();
-      } else if (QUICK_IDS.includes(id)) {
-        syncQuickFromFields();
+      if (id === 'in_d1' && parseInt($('in_caras').value, 10) !== 4) {
+        $('in_d2').value = $('in_d1').value;
       }
+      if (QUICK_IDS.includes(id)) syncQuickFromFields();
       updateAll();
     };
     $(id).addEventListener('input', handler);
@@ -2034,13 +2032,7 @@
     QUICK_IDS.forEach((id, i) => {
       $(id).value = id === 'in_caras' ? (nums[i] === 4 ? '4' : '2') : nums[i];
     });
-    const tot = nums[5] + nums[7];
-    if (nums[4] !== 4) $('in_layout').value = '2c';
-    else if (tot === 6) $('in_layout').value = '4c_6';
-    else if (tot === 8) $('in_layout').value = '4c_8';
-    else if (tot === 10) $('in_layout').value = '4c_10';
-    else if (tot === 12) $('in_layout').value = '4c_12';
-    syncLayoutVisibility();
+    syncCarasVisibility();
     st.textContent = 'Entrada rápida aplicada correctamente.';
     st.className = 'quick-status';
     updateAll();
