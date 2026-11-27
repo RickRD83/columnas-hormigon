@@ -322,8 +322,20 @@
   .compat-slider-wrap label { font-size: 0.8rem; font-weight: 600; color: var(--ink-2); }
   .compat-slider-wrap input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
 
+  /* Top Workspace: Inputs + Live Cross-Section Preview */
+  .top-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.48fr) minmax(330px, 0.92fr);
+    gap: 14px;
+    align-items: start;
+    margin-bottom: 14px;
+  }
+  .workspace-left { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+  .workspace-left .panel, .workspace-left .pres-summary, .section-preview-panel { margin-bottom: 0; }
+  .section-preview-panel { position: sticky; top: 14px; }
+
   /* Charts */
-  .charts-grid { display: grid; grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .interaction-svg-box { max-width: 780px; margin: 0 auto; }
   .svg-wrap { width: 100%; background: var(--surface); padding: 10px; }
   .svg-wrap svg { display: block; width: 100%; height: auto; max-width: 100%; font-variant-numeric: tabular-nums; }
 
@@ -380,7 +392,8 @@
   .btn-link { text-decoration: none; }
 
   @media (max-width: 960px) {
-    .charts-grid { grid-template-columns: 1fr; }
+    .top-workspace { grid-template-columns: 1fr; }
+    .section-preview-panel { position: static; }
   }
 
   @media (max-width: 640px) {
@@ -442,13 +455,16 @@
     </div>
   </header>
 
-  <!-- Presentation Mode Summary Strip -->
-  <section class="pres-summary" aria-label="Resumen de parámetros de entrada">
-    <div class="pres-grid" id="presSummaryGrid"></div>
-  </section>
+  <!-- Top Workspace: Inputs (left) + Live Cross-Section Preview (right) -->
+  <section class="top-workspace" aria-label="Entrada de datos y vista previa de sección">
+    <div class="workspace-left">
+      <!-- Presentation Mode Summary Strip -->
+      <section class="pres-summary" aria-label="Resumen de parámetros de entrada">
+        <div class="pres-grid" id="presSummaryGrid"></div>
+      </section>
 
-  <!-- Input Panel -->
-  <section class="panel input-panel" aria-label="Datos del ejercicio">
+      <!-- Input Panel -->
+      <section class="panel input-panel" aria-label="Datos del ejercicio">
     <div class="panel-head">
       <h2>Parámetros del Ejercicio y Disposición de Armado</h2>
       <div class="preset-row">
@@ -585,13 +601,28 @@
       <!-- Module Checkboxes -->
       <div class="modules-bar" role="group" aria-label="Módulos activos del ejercicio">
         <label class="mod-check"><input type="checkbox" id="mod_geom" checked> Geometría y Cuantía</label>
+        <label class="mod-check"><input type="checkbox" id="mod_est" checked> Estribos y Confinamiento</label>
         <label class="mod-check"><input type="checkbox" id="mod_cap" checked> Puntos Clave (Po, Pb, Mo)</label>
         <label class="mod-check"><input type="checkbox" id="mod_sol" checked> Verificación (Pu, Mu)</label>
-        <label class="mod-check"><input type="checkbox" id="mod_est" checked> Estribos y Confinamiento</label>
         <label class="mod-check"><input type="checkbox" id="mod_esb" checked> Esbeltez y Columna Corta</label>
         <label class="mod-check"><input type="checkbox" id="mod_dev" checked> Desarrollo y Traslapo</label>
         <label class="mod-check"><input type="checkbox" id="mod_tab20" checked> Tabla 20 Puntos</label>
       </div>
+    </div>
+  </section>
+    </div>
+
+    <!-- Live Cross-Section Preview Panel (always visible, including Presentation Mode) -->
+    <div class="panel section-preview-panel">
+      <div class="panel-head">
+        <h2>Sección Transversal Acotada</h2>
+        <div class="badge-group">
+          <div class="badge-group" id="sectionDimBadges"></div>
+          <button type="button" class="btn-help no-print" data-help="diag-seccion" aria-label="Qué significa la Sección Transversal Acotada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Qué significa</span></button>
+        </div>
+      </div>
+      <div class="svg-wrap" id="sectionSvgWrap"></div>
+      <div class="section-params-strip" id="sectionParamsStrip"></div>
     </div>
   </section>
 
@@ -687,36 +718,22 @@
     <div class="section-params-strip" id="compatResultChips"></div>
   </section>
 
-  <!-- Diagrams 2 & 3: Interaction Diagram + Cross-Section -->
-  <section class="charts-grid" aria-label="Diagrama de interacción y sección transversal">
-    <div class="panel">
-      <div class="panel-head">
-        <h2>Diagrama de Interacción (M, P)</h2>
-        <div class="badge-group">
-          <span class="badge" id="chartStatusBadge">—</span>
-          <button type="button" class="btn-help no-print" data-help="diag-interaccion" aria-label="Qué significa el Diagrama de Interacción"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Qué significa</span></button>
-        </div>
-      </div>
-      <div class="svg-wrap" id="interactionSvgWrap"></div>
-      <div class="legend-strip">
-        <span class="leg-item"><span class="leg-swatch" style="background:#1d4ed8;"></span> Nominal (Mn, Pn)</span>
-        <span class="leg-item"><span class="leg-swatch" style="background:#15803d;"></span> Diseño (&phi;Mn, &phi;Pn)</span>
-        <span class="leg-item"><span class="leg-swatch" style="background:#dc2626;border-top:1px dashed #dc2626;"></span> Límite Pmax</span>
-        <span class="leg-item"><span class="leg-swatch" style="background:#7c3aed;"></span> Línea Balanceada</span>
-        <span class="leg-item"><span class="leg-dot" style="background:#15803d;"></span> Solicitación [Mu, Pu]</span>
+  <!-- Diagram 2: Interaction Diagram -->
+  <section class="panel" aria-label="Diagrama de interacción carga momento">
+    <div class="panel-head">
+      <h2>Diagrama de Interacción (M, P)</h2>
+      <div class="badge-group">
+        <span class="badge" id="chartStatusBadge">—</span>
+        <button type="button" class="btn-help no-print" data-help="diag-interaccion" aria-label="Qué significa el Diagrama de Interacción"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Qué significa</span></button>
       </div>
     </div>
-
-    <div class="panel">
-      <div class="panel-head">
-        <h2>Sección Transversal Acotada</h2>
-        <div class="badge-group">
-          <div class="badge-group" id="sectionDimBadges"></div>
-          <button type="button" class="btn-help no-print" data-help="diag-seccion" aria-label="Qué significa la Sección Transversal Acotada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Qué significa</span></button>
-        </div>
-      </div>
-      <div class="svg-wrap" id="sectionSvgWrap"></div>
-      <div class="section-params-strip" id="sectionParamsStrip"></div>
+    <div class="svg-wrap interaction-svg-box" id="interactionSvgWrap"></div>
+    <div class="legend-strip">
+      <span class="leg-item"><span class="leg-swatch" style="background:#1d4ed8;"></span> Nominal (Mn, Pn)</span>
+      <span class="leg-item"><span class="leg-swatch" style="background:#15803d;"></span> Diseño (&phi;Mn, &phi;Pn)</span>
+      <span class="leg-item"><span class="leg-swatch" style="background:#dc2626;border-top:1px dashed #dc2626;"></span> Límite Pmax</span>
+      <span class="leg-item"><span class="leg-swatch" style="background:#7c3aed;"></span> Línea Balanceada</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#15803d;"></span> Solicitación [Mu, Pu]</span>
     </div>
   </section>
 
@@ -1143,6 +1160,37 @@
       });
     }
 
+    if (mods.est) {
+      const sLibreOk = r.sLibreReal >= res.sLibreMin;
+      const hxOk = r.hxMax <= res.hxLim;
+      const estOk = sLibreOk && hxOk;
+      cards.push({
+        helpId: 'paso-detallado',
+        title: 'Condiciones de Funcionamiento, Separaciones y Estribos',
+        norm: 'ACI 18.7.5.3 y NEC-2015',
+        statusText: estOk ? 'CUMPLE' : 'REVISAR',
+        statusType: estOk ? 'ok' : 'warn',
+        formula: '<div class="math-stack">' +
+          mathWrap('s<sub>libre</sub> &ge; max(40, 1.5 d<sub>b,max</sub>, ' + frac('4', '3') + ' d<sub>agg</sub>), &nbsp; L<sub>o</sub> = max(h, b, ' + frac('l<sub>u</sub>', '6') + ', 450)') +
+          mathWrap('s<sub>o</sub> = 100 + ' + frac('350 &minus; h<sub>x</sub>', '3') + ' &isin; [100, 150], &nbsp; s<sub>conf</sub> = min(' + frac('h<sub>min</sub>', '4') + ', 6 d<sub>b,min</sub>, s<sub>o</sub>, 100)') +
+        '</div>',
+        subst: '<div class="math-stack">' +
+          mathWrap('s<sub>libre,min</sub> = max(40, ' + f2(1.5 * r.dbMax) + ', ' + f2((4/3) * p.dagg) + ') = ' + f2(res.sLibreMin) + ' mm') +
+          mathWrap('s<sub>o</sub> = ' + f2(res.so) + ' mm, &nbsp; s<sub>conf</sub> = min(' + f2(res.hMin/4) + ', ' + f2(6*r.dbMin) + ', ' + f2(res.so) + ', 100) = ' + f2(res.sConf) + ' mm') +
+        '</div>',
+        results: chipsWrap([
+          chip('s<sub>libre</sub> =', f2(r.sLibreReal), 'mm', sLibreOk ? 'ok' : 'fail'),
+          chip('s<sub>libre,min</sub> =', f2(res.sLibreMin), 'mm'),
+          chip('h<sub>x</sub> =', f2(r.hxMax), 'mm', hxOk ? 'ok' : 'warn'),
+          chip('h<sub>x,max</sub> =', res.hxLim, 'mm'),
+          chip('L<sub>o</sub> =', f2(res.Lo), 'mm'),
+          chip('s<sub>o</sub> =', f2(res.so), 'mm'),
+          chip('s<sub>conf</sub> &le;', f2(res.sConf), 'mm', 'accent'),
+          chip('s<sub>central</sub> &le;', f2(res.sCentral), 'mm')
+        ])
+      });
+    }
+
     if (mods.cap) {
       cards.push({
         helpId: 'paso-compresion',
@@ -1195,7 +1243,7 @@
 
       cards.push({
         helpId: 'paso-flexion',
-        title: 'Flexión Pura (Simplificada y Equilibrio Exacto)',
+        title: 'Flexión Pura y Resumen de Zonas (10 pts Comp. + 7 pts Tracc.)',
         norm: 'Pt 20 (φ = 0.90)',
         statusText: 'Pt 20',
         statusType: 'neutral',
@@ -1205,8 +1253,10 @@
           chip('M<sub>o</sub> =', f2(res.Mo), 'kN·m'),
           chip('&phi;M<sub>o</sub> =', f2(res.phiMo), 'kN·m', 'accent'),
           chip('Eq. (P<sub>n</sub>=0) c =', f2(res.cPuro), 'mm'),
-          chip('Eq. M<sub>n,0</sub> =', f2(res.eqPuro.Mn), 'kN·m'),
-          chip('Eq. &phi;M<sub>n,0</sub> =', f2(res.eqPuro.phiMn), 'kN·m')
+          chip('Eq. &phi;M<sub>n,0</sub> =', f2(res.eqPuro.phiMn), 'kN·m'),
+          chip('Zona Compresión =', '10 pts', '(Pts 2–11)'),
+          chip('Falla Balanceada =', 'Pt 12', '(c = ' + f2(res.cb) + ' mm)', 'bal'),
+          chip('Zona Tracción =', '7 pts', '(Pts 13–19)')
         ])
       });
     }
@@ -1234,37 +1284,6 @@
           chip('M<sub>u,dis</sub> =', f2(res.MuDis), 'kN·m'),
           chip('&phi;P<sub>n</sub> =', f2(res.capRes.phiPn), 'kN'),
           chip('D/C =', f2(res.dcRatio), '(' + f2(res.dcRatio * 100) + '%)', res.isSafe ? 'ok' : 'fail')
-        ])
-      });
-    }
-
-    if (mods.est) {
-      const sLibreOk = r.sLibreReal >= res.sLibreMin;
-      const hxOk = r.hxMax <= res.hxLim;
-      const estOk = sLibreOk && hxOk;
-      cards.push({
-        helpId: 'paso-detallado',
-        title: 'Detallado Transversal y Confinamiento',
-        norm: 'ACI 18.7.5.3 y NEC-2015',
-        statusText: estOk ? 'CUMPLE' : 'REVISAR',
-        statusType: estOk ? 'ok' : 'warn',
-        formula: '<div class="math-stack">' +
-          mathWrap('s<sub>libre</sub> &ge; max(40, 1.5 d<sub>b,max</sub>, ' + frac('4', '3') + ' d<sub>agg</sub>), &nbsp; L<sub>o</sub> = max(h, b, ' + frac('l<sub>u</sub>', '6') + ', 450)') +
-          mathWrap('s<sub>o</sub> = 100 + ' + frac('350 &minus; h<sub>x</sub>', '3') + ' &isin; [100, 150], &nbsp; s<sub>conf</sub> = min(' + frac('h<sub>min</sub>', '4') + ', 6 d<sub>b,min</sub>, s<sub>o</sub>, 100)') +
-        '</div>',
-        subst: '<div class="math-stack">' +
-          mathWrap('s<sub>libre,min</sub> = max(40, ' + f2(1.5 * r.dbMax) + ', ' + f2((4/3) * p.dagg) + ') = ' + f2(res.sLibreMin) + ' mm') +
-          mathWrap('s<sub>o</sub> = ' + f2(res.so) + ' mm, &nbsp; s<sub>conf</sub> = min(' + f2(res.hMin/4) + ', ' + f2(6*r.dbMin) + ', ' + f2(res.so) + ', 100) = ' + f2(res.sConf) + ' mm') +
-        '</div>',
-        results: chipsWrap([
-          chip('s<sub>libre</sub> =', f2(r.sLibreReal), 'mm', sLibreOk ? 'ok' : 'fail'),
-          chip('s<sub>libre,min</sub> =', f2(res.sLibreMin), 'mm'),
-          chip('h<sub>x</sub> =', f2(r.hxMax), 'mm', hxOk ? 'ok' : 'warn'),
-          chip('h<sub>x,max</sub> =', res.hxLim, 'mm'),
-          chip('L<sub>o</sub> =', f2(res.Lo), 'mm'),
-          chip('s<sub>o</sub> =', f2(res.so), 'mm'),
-          chip('s<sub>conf</sub> &le;', f2(res.sConf), 'mm', 'accent'),
-          chip('s<sub>central</sub> &le;', f2(res.sCentral), 'mm')
         ])
       });
     }
