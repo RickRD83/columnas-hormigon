@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual de Ejercicios — Metodología de Columnas (NEC-2015 / ACI 318-25)</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --surface-2: #edf1f6;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --ink-3: #475569;
+    --border: #cbd5e1;
+    --border-soft: #e2e8f0;
+    --accent: #1d4ed8;
+    --accent-hover: #1e40af;
+    --accent-soft: #eff6ff;
+    --accent-border: #bfdbfe;
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --ok-border: #86efac;
+    --warn: #a16207;
+    --warn-bg: #fef9c3;
+    --warn-border: #fde047;
+    --bal: #6d28d9;
+    --bal-bg: #f5f3ff;
+    --bal-border: #ddd6fe;
+    --radius: 8px;
+    --radius-sm: 6px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-math: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { font-size: 16px; scroll-behavior: smooth; color-scheme: light; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--bg); color: var(--ink); line-height: 1.6; overflow-x: hidden; }
+  ::selection { background: var(--accent-soft); color: var(--accent-hover); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Sticky Header */
+  .sticky-bar {
+    position: sticky; top: 0; z-index: 40;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  }
+  .sticky-inner {
+    max-width: 1180px; margin: 0 auto; padding: 10px 16px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .bar-brand h1 { margin: 0; font-size: 1.08rem; font-weight: 700; letter-spacing: -0.015em; }
+  .bar-brand p { margin: 2px 0 0; font-size: 0.8rem; color: var(--ink-3); }
+  .bar-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px;
+    font-family: inherit; font-size: 0.84rem; font-weight: 600; line-height: 1.2;
+    color: var(--ink); background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); cursor: pointer; text-decoration: none; white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-2); border-color: #94a3b8; }
+  .btn-primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+  .quick-nav { background: var(--surface-2); border-bottom: 1px solid var(--border-soft); }
+  .quick-nav-inner {
+    max-width: 1180px; margin: 0 auto; padding: 8px 16px;
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .nav-pill {
+    display: inline-flex; align-items: center; padding: 5px 10px;
+    font-size: 0.8rem; font-weight: 600; color: var(--ink-2); text-decoration: none;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  }
+  .nav-pill:hover { color: var(--accent-hover); border-color: var(--accent); background: var(--accent-soft); }
+
+  /* Layout */
+  .read-shell {
+    max-width: 1180px; margin: 0 auto; padding: 22px 16px 56px;
+    display: grid; grid-template-columns: 255px minmax(0, 1fr); gap: 26px; align-items: start;
+  }
+  .toc-side {
+    position: sticky; top: 118px; max-height: calc(100vh - 134px); overflow-y: auto;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px;
+  }
+  .toc-group { margin: 12px 0 6px; font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink-3); }
+  .toc-group:first-child { margin-top: 0; }
+  .toc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+  .toc-list a {
+    display: block; padding: 5px 8px; font-size: 0.82rem; font-weight: 600; color: var(--ink-2);
+    text-decoration: none; border-radius: var(--radius-sm);
+  }
+  .toc-list a:hover { background: var(--accent-soft); color: var(--accent-hover); }
+
+  .doc-main { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+  .section-banner {
+    background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: var(--radius);
+    padding: 14px 18px; scroll-margin-top: 124px;
+  }
+  .section-banner h2 { margin: 0; font-size: 1.2rem; font-weight: 700; color: var(--accent-hover); }
+  .section-banner p { margin: 4px 0 0; font-size: 0.9rem; color: var(--ink-2); max-width: 72ch; }
+
+  .doc-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px 22px; scroll-margin-top: 124px;
+  }
+  .doc-card:target { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .doc-card h3 { margin: 0; font-size: 1.08rem; font-weight: 700; color: var(--ink); }
+
+  .badge {
+    display: inline-flex; align-items: center; padding: 3px 9px; font-size: 0.78rem; font-weight: 700;
+    border-radius: 5px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink-2);
+  }
+  .badge-info { background: var(--accent-soft); color: var(--accent-hover); border-color: var(--accent-border); }
+  .badge-bal { background: var(--bal-bg); color: var(--bal); border-color: var(--bal-border); }
+  .badge-ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
+
+  /* Symbol Dictionary Cards */
+  .sym-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; margin-top: 10px; }
+  .sym-card {
+    background: #fafbfd; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 11px 13px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .sym-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--border-soft); padding-bottom: 6px; }
+  .sym-glyph { font-family: var(--font-math); font-size: 1.18rem; font-weight: 700; color: var(--accent-hover); }
+  .sym-unit { font-size: 0.78rem; font-weight: 700; padding: 2px 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .sym-name { font-size: 0.9rem; font-weight: 700; color: var(--ink); }
+  .sym-meta { font-size: 0.84rem; color: var(--ink-2); }
+  .sym-meta strong { color: var(--ink); }
+
+  /* Methodology 4-part blocks */
+  .method-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+  .method-box {
+    background: #fafbfd; border: 1px solid var(--border-soft); border-radius: var(--radius-sm); padding: 11px 13px;
+  }
+  .method-box.full { grid-column: 1 / -1; background: var(--surface); border-color: var(--border); }
+  .method-lbl { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink-3); margin-bottom: 5px; }
+  .method-box p { margin: 0; font-size: 0.92rem; color: var(--ink-2); max-width: 72ch; }
+  .method-box ul { margin: 4px 0 0; padding-left: 18px; font-size: 0.9rem; color: var(--ink-2); }
+  .method-box li { margin-bottom: 4px; }
+
+  /* Native Math */
+  .math {
+    font-family: var(--font-math); font-size: 1.02rem; color: var(--ink); line-height: 1.55;
+    display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px;
+  }
+  .math-stack { display: flex; flex-direction: column; gap: 7px; }
+  .math sub, .math sup { font-size: 0.74em; line-height: 0; position: relative; }
+  .math sub { bottom: -0.25em; }
+  .math sup { top: -0.45em; }
+  .frac {
+    display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle;
+    margin: 0 2px; font-size: 0.92em; line-height: 1.15;
+  }
+  .frac > .num { padding: 0 4px 1px; border-bottom: 1px solid currentColor; text-align: center; }
+  .frac > .den { padding: 1px 4px 0; text-align: center; }
+
+  @media (max-width: 960px) {
+    .read-shell { grid-template-columns: 1fr; padding-top: 14px; }
+    .toc-side { display: none; }
+    .method-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .sticky-inner { padding: 10px 12px; }
+    .doc-card { padding: 15px 13px; }
+    .sym-grid { grid-template-columns: 1fr; }
+    .btn { min-height: 42px; font-size: 0.84rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="sticky-bar">
+  <div class="sticky-inner">
+    <div class="bar-brand">
+      <h1>Manual de Ejercicios — Metodología de Diseño</h1>
+      <p>Diccionario de símbolos, pasos en orden de cuaderno e interpretación de diagramas (NEC-2015 y ACI 318-25)</p>
+    </div>
+    <div class="bar-actions">
+      <a class="btn" id="linkManualUsr" href="manual_usuario.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>Manual de Usuario</span>
+      </a>
+      <button type="button" class="btn btn-primary" id="btnCloseReturn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <span>Cerrar / Volver a la Calculadora</span>
+      </button>
+    </div>
+  </div>
+  <nav class="quick-nav" aria-label="Navegación rápida">
+    <div class="quick-nav-inner">
+      <a class="nav-pill" href="#diccionario">1. Diccionario de Símbolos</a>
+      <a class="nav-pill" href="#metodologia">2. Metodología Paso a Paso</a>
+      <a class="nav-pill" href="#tabla-20">Tabla 20 Puntos</a>
+      <a class="nav-pill" href="#diag-cascada">Diagrama Cascada</a>
+      <a class="nav-pill" href="#diag-interaccion">Diagrama Interacción</a>
+      <a class="nav-pill" href="#diag-seccion">Sección Transversal</a>
+    </div>
+  </nav>
+</header>
+
+<div class="read-shell">
+  <aside class="toc-side" aria-label="Índice detallado">
+    <p class="toc-group">1. Símbolos</p>
+    <ul class="toc-list">
+      <li><a href="#dic-geom">Geometría y Sección</a></li>
+      <li><a href="#dic-mat">Materiales y Constantes</a></li>
+      <li><a href="#dic-def">Deformaciones y Esfuerzos</a></li>
+      <li><a href="#dic-fuerzas">Fuerzas y Resistencias</a></li>
+      <li><a href="#dic-det">Detallado y Esbeltez</a></li>
+    </ul>
+    <p class="toc-group">2. Pasos del Cálculo</p>
+    <ul class="toc-list">
+      <li><a href="#paso-predim">Predimensionamiento Axial</a></li>
+      <li><a href="#paso-geometria">Geometría y Capas</a></li>
+      <li><a href="#paso-cuantia">Cuantía NEC-2015</a></li>
+      <li><a href="#paso-compresion">Compresión Pura y Pmax</a></li>
+      <li><a href="#paso-balanceado">Falla Balanceada</a></li>
+      <li><a href="#paso-flexion">Flexión Pura</a></li>
+      <li><a href="#paso-solicitacion">Solicitación (Pu, Mu)</a></li>
+      <li><a href="#paso-detallado">Detallado y Estribos</a></li>
+      <li><a href="#paso-esbeltez">Esbeltez y Columna Corta</a></li>
+      <li><a href="#paso-anclaje">Anclaje y Traslapo</a></li>
+    </ul>
+    <p class="toc-group">3. Tabla y Diagramas</p>
+    <ul class="toc-list">
+      <li><a href="#tabla-20">Tabla de 20 Puntos</a></li>
+      <li><a href="#diag-cascada">Diagrama de Compatibilidad</a></li>
+      <li><a href="#diag-interaccion">Diagrama de Interacción</a></li>
+      <li><a href="#diag-seccion">Sección Transversal</a></li>
+    </ul>
+  </aside>
+
+  <main class="doc-main">
+
+    <!-- APARTADO 1: DICCIONARIO -->
+    <div class="section-banner" id="diccionario">
+      <h2>Apartado 1 — Diccionario Completo de Símbolos y Nomenclatura</h2>
+      <p>Cada símbolo indica sus unidades SI, su origen (dato del problema, constante normativa o resultado previo) y su función en el diseño.</p>
+    </div>
+
+    <section class="doc-card" id="dic-geom">
+      <div class="card-head"><h3>1.1 Geometría y Sección</h3><span class="badge badge-info">Sección transversal</span></div>
+      <div class="sym-grid">
+        <div class="sym-card"><div class="sym-top"><span class="sym-glyph">b , h</span><span class="sym-unit">mm</span></div><div class="sym-name">Base y peralte total de la columna</div><div class="sym-meta"><strong>De dónde viene:</strong> Dato de entrada o predimensionamiento axial.</div><div class="sym-meta"><strong>Para qué se usa:</strong> Área bruta A<sub>g</sub>, brazos de palanca y límites de esbeltez.</div></div>
+        <div class="sym-card"><div class="sym-top"><span class="sym-glyph">A<sub>g</sub></span><span class="sym-unit">mm²</span></div><div class="sym-name">Área bruta de la sección</div><div class="sym-meta"><strong>De dónde viene:</strong> Producto b × h.</div><div class="sym-meta"><strong>Para qué se usa:</strong> Cuantía &rho;<sub>g</sub>, compresión pura P<sub>o</sub> y chequeo de columna corta.</div></div>
+        <div class="sym-card"><div class="sym-top"><span class="sym-glyph">A<sub>st</sub></span><span class="sym-unit">mm²</span></div><div class="sym-name">Área total de acero longitudinal</div><div class="sym-meta"><strong>De dónde viene:</strong> Suma de áreas de todas las barras (&pi; d<sub>b</sub>² / 4).</div><div class="sym-meta"><strong>Para qué se usa:</strong> Cuantía &rho;<sub>g</sub> y resistencia axial P<sub>o</sub>.</div></div>
+        <div class="sym-card"><div class="sym-top"><span class="sym-glyph">d&apos; , d</span><span class="sym-unit">mm</span></div><div class="sym-name">Distancia al centroide del acero comprimido y peralte efectivo</div><div class="sym-meta"><strong>De dónde viene:</strong> d&apos; = r + Ø<sub>e</sub> + Ø<sub>1</sub>/2 y d = h &minus; d&apos;.</div><div class="sym-meta"><strong>Para qué se usa:</strong> Profundidad de las capas extremas, eje neutro balanceado c<sub>b</sub> y momento M<sub>o</sub>.</div></div>
+        <div class="sym-card"><div class="sym-top"><span class="sym-glyph">y<sub>i</sub></span><span class="sym-unit">mm</span></div><div class="sym-name">Profundidad de la capa de acero i</div><div class="sym-meta"><strong>De dónde viene:</strong> Distribución simétrica entre d&apos; y d.</div><div class="sym-meta"><strong>Para qué se usa:</strong> Calcular deformación &epsilon;<sub>i</sub> y brazo (h/2 &minus; y<sub>i</sub>).</div></div>
+        <div class="sym-card"><div class="sym-top"><span class="sym-glyph">&rho;<sub>g</sub></span><span class="sym-unit">adim. (%)</span></div><div class="sym-name">Cuantía geométrica longitudinal</div><div class="sym-meta"><strong>De dónde viene:</strong> Cociente A<sub>st</sub> / A<sub>g</sub>.</div><div class="sym-meta"><strong>Para qué se usa:</strong> Verificar rango obligatorio NEC-2015 entre 1.00% y 3.00%.</div></div>
+      </div>
+    </section>
+
+    <section class="doc-card" id="dic-mat">
+      <div class="card-head"><h3>1.2 Materiales y Constantes Normativas</h3><span class="badge badge-info">ACI 318-25</span></div>
+      <div class="sym-grid">
+        <div class="sym-card"><div class="sym-top"><span class="sym-glyph">f&apos;<sub>c</sub></span><span class="sym-unit">MPa</span></div><div class="sym-name">Resistencia especificada del hormigón</div><div class="sym-meta"><strong>De dónde viene:</strong> Dato de entrada del proyecto.</div><div class="sym-meta"><strong>Para qué se usa:</strong> Bloque de compresión C<sub>c</sub>, factor &beta;<sub>1</sub>, módulo E<sub>c</sub> y desarrollo l<sub>dc</sub>.</div></div>
+        <div class="sym-card"><div class="sym-top"><span class="sym-glyph">f<sub>y</sub></span><span class="sym-unit">MPa</span></div><div class="sym-name">Esfuerzo de fluencia del acero</div><div class="sym-meta"><strong>De dónde viene:</strong> Dato de entrada (típicamente 420 MPa).</div><div class="sym-meta"><strong>Para qué se usa:</strong> Límite elástico de esfuerzo en barras, &epsilon;<sub>y</sub> y anclaje.</div></div>
+        <div class="sym-card"><div class="sym-top"><span class="sym-glyph">E<sub>s</sub> , E<sub>c</sub></span><span class="sym-unit">MPa</span></div><div class="sym-name">Módulos de elasticidad del acero y hormigón</div><div class="sym-meta"><strong>De dónde viene:</strong> E<sub>s</sub> = 200 000 MPa; E<sub>c</sub> = 4700 &radic;f&apos;<sub>c</sub>.</div><div class="sym-meta"><strong>Para qué se usa:</strong> Esfuerzo elástico del acero y carga crítica de pandeo P<sub>c</sub>.</div></div>
+        <div class="sym-card"><div class="sym-top"><span class="sym-glyph">&beta;<sub>1</sub></span><span class="sym-unit">adim.</span></div><div class="sym-name">Factor de profundidad del bloque rectangular</div><div class="sym-meta"><strong>De dónde viene:</strong> Tabla 22.2.2.4.3 ACI 318-25 en función de f&apos;<sub>c</sub>.</div><div class="sym-meta"><strong>Para qué se usa:</strong> Obtener a = &beta;<sub>1</sub> c para la fuerza del concreto C<sub>c</sub>.</div></div>
+        <div class="sym-card"><div class="sym-top"><span class="sym-glyph">&phi; , &alpha;</span><span class="sym-unit">adim.</span></div><div class="sym-name">Factor de reducción de resistencia y factor axial máximo</div><div class="sym-meta"><strong>De dónde viene:</strong> Tabla 21.2.2 ACI 318-25 según &epsilon;<sub>t</sub> y tipo de refuerzo transversal.</div><div class="sym-meta"><strong>Para qué se usa:</strong> Obtener resistencias de diseño (&phi;P<sub>n</sub>, &phi;M<sub>n</sub>) y tope P<sub>max</sub>.</div></div>
+      </div>
+    </section>
+
+    <section class="doc-card" id="dic-def">
+      <div class="card-head"><h3>1.3 Deformaciones Unitarias y Esfuerzos</h3><span class="badge badge-info">Compatibilidad</span></div>
+      <div class="sym-grid">
+        <div class="sym-card"><div class="sym-top"><span class="sym-glyph">&epsilon;<sub>cu</sub></span><span class="sym-unit">adim.</span></div><div class="sym-name">Deformación última del concreto en compresión</div><div class="sym-meta"><strong>De dónde viene:</strong> Constante normativa ACI igual a 0.00300.</div><div class="sym-meta"><strong>Para qué se usa:</strong> Pendiente del diagrama lineal de deformaciones.</div></div>
+        <div class="sym-card"><div class="sym-top"><span class="sym-glyph">&epsilon;<sub>y</sub></span><span class="sym-unit">adim.</span></div><div class="sym-name">Deformación de fluencia del acero</div><div class="sym-meta"><strong>De dónde viene:</strong> f<sub>y</sub> / E<sub>s</sub> (0.00210 para 420 MPa).</div><div class="sym-meta"><strong>Para qué se usa:</strong> Definir eje neutro balanceado c<sub>b</sub> y zonas del factor &phi;.</div></div>
+        <div class="sym-card"><div class="sym-top"><span class="sym-glyph">c , a</span><span class="sym-unit">mm</span></div><div class="sym-name">Profundidad del eje neutro y bloque equivalente</div><div class="sym-meta"><strong>De dónde viene:</strong> Barrido de puntos del diagrama o condición balanceada c<sub>b</sub>.</div><div class="sym-meta"><strong>Para qué se usa:</strong> Calcular deformaciones en cada capa y fuerza C<sub>c</sub>.</div></div>
+        <div class="sym-card"><div class="sym-top"><span class="sym-glyph">&epsilon;<sub>i</sub> , f<sub>s,i</sub></span><span class="sym-unit">adim. / MPa</span></div><div class="sym-name">Deformación y esfuerzo en la capa i</div><div class="sym-meta"><strong>De dónde viene:</strong> Compatibilidad &epsilon;<sub>i</sub> = 0.003(c &minus; y<sub>i</sub>)/c y ley elastoplástica f<sub>s,i</sub>.</div><div class="sym-meta"><strong>Para qué se usa:</strong> Determinar si cada capa trabaja a compresión o tracción y su fuerza F<sub>s,i</sub>.</div></div>
+      </div>
+    </section>
+
+    <section class="doc-card" id="dic-fuerzas">
+      <div class="card-head"><h3>1.4 Fuerzas Internas y Resistencias</h3><span class="badge badge-info">Equilibrio</span></div>
+      <div class="sym-grid">
+        <div class="sym-card"><div class="sym-top"><span class="sym-glyph">C<sub>c</sub> , C<sub>s</sub> , T<sub>s</sub></span><span class="sym-unit">kN</span></div><div class="sym-name">Fuerza de compresión del concreto y fuerzas en acero</div><div class="sym-meta"><strong>De dónde viene:</strong> C<sub>c</sub> = 0.85 f&apos;<sub>c</sub> a b; C<sub>s</sub> y T<sub>s</sub> de sumar A<sub>s,i</sub> f<sub>s,i</sub>.</div><div class="sym-meta"><strong>Para qué se usa:</strong> Equilibrio de fuerzas P<sub>n</sub> y de momentos M<sub>n</sub>.</div></div>
+        <div class="sym-card"><div class="sym-top"><span class="sym-glyph">P<sub>n</sub> , M<sub>n</sub></span><span class="sym-unit">kN , kN·m</span></div><div class="sym-name">Resistencia axial y de momento nominales</div><div class="sym-meta"><strong>De dónde viene:</strong> Sumatoria de fuerzas y momentos respecto a h/2.</div><div class="sym-meta"><strong>Para qué se usa:</strong> Trazar la curva nominal del diagrama de interacción.</div></div>
+        <div class="sym-card"><div class="sym-top"><span class="sym-glyph">&phi;P<sub>n</sub> , &phi;M<sub>n</sub></span><span class="sym-unit">kN , kN·m</span></div><div class="sym-name">Resistencias de diseño reducidas</div><div class="sym-meta"><strong>De dónde viene:</strong> Multiplicar P<sub>n</sub> y M<sub>n</sub> por el factor &phi;.</div><div class="sym-meta"><strong>Para qué se usa:</strong> Definir la envolvente segura y calcular el índice D/C.</div></div>
+        <div class="sym-card"><div class="sym-top"><span class="sym-glyph">P<sub>u</sub> , M<sub>u</sub> , e<sub>dis</sub></span><span class="sym-unit">kN , kN·m , mm</span></div><div class="sym-name">Solicitaciones mayoradas y excentricidad de diseño</div><div class="sym-meta"><strong>De dónde viene:</strong> Combinación de cargas y e<sub>dis</sub> = max(M<sub>u</sub>/P<sub>u</sub>, e<sub>min</sub>).</div><div class="sym-meta"><strong>Para qué se usa:</strong> Verificar seguridad D/C = P<sub>u</sub> / &phi;P<sub>n</sub> &le; 1.00.</div></div>
+      </div>
+    </section>
+
+    <section class="doc-card" id="dic-det">
+      <div class="card-head"><h3>1.5 Detallado Transversal, Esbeltez y Anclaje</h3><span class="badge badge-info">ACI Cap. 6, 18 y 25</span></div>
+      <div class="sym-grid">
+        <div class="sym-card"><div class="sym-top"><span class="sym-glyph">s<sub>libre</sub> , h<sub>x</sub></span><span class="sym-unit">mm</span></div><div class="sym-name">Separación libre y separación centro a centro máxima</div><div class="sym-meta"><strong>De dónde viene:</strong> Geometría de barras en la sección.</div><div class="sym-meta"><strong>Para qué se usa:</strong> Asegurar paso de concreto y limitar separación de ramas sísmicas.</div></div>
+        <div class="sym-card"><div class="sym-top"><span class="sym-glyph">L<sub>o</sub> , s<sub>conf</sub> , s<sub>c</sub></span><span class="sym-unit">mm</span></div><div class="sym-name">Zona de confinamiento y espaciamiento de estribos</div><div class="sym-meta"><strong>De dónde viene:</strong> ACI 18.7.5.3 según h, b, l<sub>u</sub>, d<sub>b</sub> y h<sub>x</sub>.</div><div class="sym-meta"><strong>Para qué se usa:</strong> Especificar el armado transversal en extremos y zona central.</div></div>
+        <div class="sym-card"><div class="sym-top"><span class="sym-glyph">&lambda; , P<sub>c</sub></span><span class="sym-unit">adim. , kN</span></div><div class="sym-name">Índice de esbeltez y carga crítica de Euler</div><div class="sym-meta"><strong>De dónde viene:</strong> &lambda; = k l<sub>u</sub> / (0.30 h<sub>min</sub>) y fórmula de Euler con 0.40 E<sub>c</sub> I<sub>g</sub>.</div><div class="sym-meta"><strong>Para qué se usa:</strong> Evaluar efectos de segundo orden (P-&Delta;) y estabilidad global.</div></div>
+        <div class="sym-card"><div class="sym-top"><span class="sym-glyph">l<sub>dc</sub> , l<sub>sc</sub></span><span class="sym-unit">mm</span></div><div class="sym-name">Longitud de desarrollo y traslapo a compresión</div><div class="sym-meta"><strong>De dónde viene:</strong> ACI 25.4.9 y 25.5.5 según f<sub>y</sub>, f&apos;<sub>c</sub> y d<sub>b,max</sub>.</div><div class="sym-meta"><strong>Para qué se usa:</strong> Definir empalmes y anclajes en cimentación y entrepisos.</div></div>
+      </div>
+    </section>
+
+    <!-- APARTADO 2: METODOLOGÍA -->
+    <div class="section-banner" id="metodologia">
+      <h2>Apartado 2 — Metodología Paso a Paso (Orden del Cálculo a Mano)</h2>
+      <p>Cada paso responde qué verifica, de dónde vienen sus entradas, qué fórmulas normativas aplica y cómo alimenta al resto del ejercicio.</p>
+    </div>
+
+    <section class="doc-card" id="paso-predim">
+      <div class="card-head"><h3>Paso 1 — Mayoración de Cargas y Predimensionamiento Axial</h3><span class="badge badge-info">columnas_completo.html</span></div>
+      <div class="method-grid">
+        <div class="method-box"><div class="method-lbl">Objetivo del paso</div><p>Estimar el área de concreto y el acero axial preliminar necesarios para resistir la carga vertical mayorada.</p></div>
+        <div class="method-box"><div class="method-lbl">De dónde vienen los datos</div><p>Cargas de servicio P<sub>D</sub> y P<sub>L</sub> del análisis estructural, resistencias f&apos;<sub>c</sub> y f<sub>y</sub>, y tipo de estribo o espiral (&alpha;&phi;).</p></div>
+        <div class="method-box full"><div class="method-lbl">Fórmulas normativas</div><div class="math-stack"><span class="math">P<sub>u</sub> = 1.2 P<sub>D</sub> + 1.6 P<sub>L</sub>, &nbsp; P<sub>n,req</sub> = <span class="frac"><span class="num">P<sub>u</sub></span><span class="den">&alpha;&phi;</span></span></span><span class="math">f<sub>p</sub> = 0.985(0.85 f&apos;<sub>c</sub>) + 0.015 f<sub>y</sub>, &nbsp; A<sub>g,req</sub> = <span class="frac"><span class="num">P<sub>n,req</sub></span><span class="den">f<sub>p</sub></span></span>, &nbsp; A<sub>st,c</sub> = <span class="frac"><span class="num">P<sub>n,req</sub> &minus; 0.85 f&apos;<sub>c</sub> A<sub>g</sub></span><span class="den">f<sub>y</sub> &minus; 0.85 f&apos;<sub>c</sub></span></span></span></div></div>
+        <div class="method-box full"><div class="method-lbl">Para qué sirven los resultados</div><p>Validan si la sección propuesta (b × h) es suficiente y orientan la elección inicial del número y diámetro de barras longitudinales.</p></div>
+      </div>
+    </section>
+
+    <section class="doc-card" id="paso-geometria">
+      <div class="card-head"><h3>Paso 2 — Geometría, Capas de Acero y Constantes</h3><span class="badge badge-info">ACI 318-25 Tabla 22.2.2.4.3</span></div>
+      <div class="method-grid">
+        <div class="method-box"><div class="method-lbl">Objetivo del paso</div><p>Definir la posición exacta y<sub>i</sub> de cada capa de acero respecto a la fibra comprimida y fijar los parámetros constitutivos (&beta;<sub>1</sub>, &epsilon;<sub>y</sub>).</p></div>
+        <div class="method-box"><div class="method-lbl">De dónde vienen los datos</div><p>Dimensiones b, h, recubrimiento libre r (40 mm), estribo Ø<sub>e</sub> (10 mm), diámetros Ø<sub>1</sub>, Ø<sub>2</sub> y materiales f&apos;<sub>c</sub>, f<sub>y</sub>.</p></div>
+        <div class="method-box full"><div class="method-lbl">Fórmulas normativas</div><div class="math-stack"><span class="math">d&apos; = r + Ø<sub>e</sub> + <span class="frac"><span class="num">Ø<sub>1</sub></span><span class="den">2</span></span>, &nbsp; d = h &minus; d&apos;, &nbsp; &epsilon;<sub>y</sub> = <span class="frac"><span class="num">f<sub>y</sub></span><span class="den">200000</span></span></span><span class="math">&beta;<sub>1</sub> = 0.85 (f&apos;<sub>c</sub> &le; 28 MPa); &nbsp; 0.85 &minus; <span class="frac"><span class="num">0.05(f&apos;<sub>c</sub> &minus; 28)</span><span class="den">7</span></span> (28 &lt; f&apos;<sub>c</sub> &lt; 55); &nbsp; 0.65 (f&apos;<sub>c</sub> &ge; 55)</span></div></div>
+        <div class="method-box full"><div class="method-lbl">Para qué sirven los resultados</div><p>Todas las deformaciones, fuerzas internas y momentos de la tabla de 20 puntos dependen directamente de d&apos;, d, y<sub>i</sub> y &beta;<sub>1</sub>.</p></div>
+      </div>
+    </section>
+
+    <section class="doc-card" id="paso-cuantia">
+      <div class="card-head"><h3>Paso 3 — Cuantía Longitudinal de Acero</h3><span class="badge badge-ok">NEC-2015</span></div>
+      <div class="method-grid">
+        <div class="method-box"><div class="method-lbl">Objetivo del paso</div><p>Comprobar que el refuerzo longitudinal no sea insuficiente (riesgo frágil) ni excesivo (congestión de acero en nudos).</p></div>
+        <div class="method-box"><div class="method-lbl">De dónde vienen los datos</div><p>Área bruta A<sub>g</sub> y área total de acero A<sub>st</sub> calculadas en el Paso 2.</p></div>
+        <div class="method-box full"><div class="method-lbl">Fórmulas normativas</div><span class="math">&rho;<sub>g</sub> = <span class="frac"><span class="num">A<sub>st</sub></span><span class="den">A<sub>g</sub></span></span>, &nbsp; 0.01 &le; &rho;<sub>g</sub> &le; 0.03 &nbsp; (1.00% a 3.00%)</span></div>
+        <div class="method-box full"><div class="method-lbl">Para qué sirven los resultados</div><p>Si &rho;<sub>g</sub> &lt; 1% debe aumentarse el acero; si &rho;<sub>g</sub> &gt; 3% debe aumentarse la sección de concreto.</p></div>
+      </div>
+    </section>
+
+    <section class="doc-card" id="paso-compresion">
+      <div class="card-head"><h3>Paso 4 — Compresión Pura y Tope Máximo</h3><span class="badge badge-info">Pt 1 del Diagrama</span></div>
+      <div class="method-grid">
+        <div class="method-box"><div class="method-lbl">Objetivo del paso</div><p>Determinar la resistencia axial máxima teórica sin momento (P<sub>o</sub>) y el tope normativo de diseño (P<sub>max</sub>) por excentricidad accidental.</p></div>
+        <div class="method-box"><div class="method-lbl">De dónde vienen los datos</div><p>A<sub>g</sub>, A<sub>st</sub>, f&apos;<sub>c</sub>, f<sub>y</sub> y factores normativos (&alpha; = 0.80 y &phi; = 0.65 para estribos; &alpha; = 0.85 y &phi; = 0.75 para espirales).</p></div>
+        <div class="method-box full"><div class="method-lbl">Fórmulas normativas</div><span class="math">P<sub>o</sub> = 0.85 f&apos;<sub>c</sub>(A<sub>g</sub> &minus; A<sub>st</sub>) + A<sub>st</sub> f<sub>y</sub>, &nbsp; &phi;P<sub>o</sub> = &phi;<sub>comp</sub> P<sub>o</sub>, &nbsp; P<sub>max</sub> = &alpha; &phi;<sub>comp</sub> P<sub>o</sub></span></div>
+        <div class="method-box full"><div class="method-lbl">Para qué sirven los resultados</div><p>Fijan el vértice superior del diagrama de interacción y el techo horizontal que ninguna solicitación P<sub>u</sub> puede sobrepasar.</p></div>
+      </div>
+    </section>
+
+    <section class="doc-card" id="paso-balanceado">
+      <div class="card-head"><h3>Paso 5 — Condición de Falla Balanceada</h3><span class="badge badge-bal">Pt 12 del Diagrama</span></div>
+      <div class="method-grid">
+        <div class="method-box"><div class="method-lbl">Objetivo del paso</div><p>Encontrar el punto exacto donde el concreto alcanza &epsilon;<sub>cu</sub> = 0.003 simultáneamente con la fluencia del acero extremo en tracción (&epsilon;<sub>t</sub> = &epsilon;<sub>y</sub>).</p></div>
+        <div class="method-box"><div class="method-lbl">De dónde vienen los datos</div><p>Peralte d, deformación &epsilon;<sub>y</sub>, &beta;<sub>1</sub>, geometría de capas y<sub>i</sub> y áreas A<sub>s,i</sub>.</p></div>
+        <div class="method-box full"><div class="method-lbl">Fórmulas normativas</div><div class="math-stack"><span class="math">c<sub>b</sub> = d <span class="frac"><span class="num">0.003</span><span class="den">0.003 + &epsilon;<sub>y</sub></span></span>, &nbsp; a<sub>b</sub> = &beta;<sub>1</sub> c<sub>b</sub>, &nbsp; &epsilon;<sub>i</sub> = 0.003 <span class="frac"><span class="num">c<sub>b</sub> &minus; y<sub>i</sub></span><span class="den">c<sub>b</sub></span></span></span><span class="math">P<sub>b</sub> = C<sub>c</sub> + &Sigma;C<sub>s,i</sub> &minus; &Sigma;T<sub>s,i</sub>, &nbsp; M<sub>b</sub> = C<sub>c</sub>(<span class="frac"><span class="num">h</span><span class="den">2</span></span> &minus; <span class="frac"><span class="num">a<sub>b</sub></span><span class="den">2</span></span>) + &Sigma;F<sub>s,i</sub>(<span class="frac"><span class="num">h</span><span class="den">2</span></span> &minus; y<sub>i</sub>)</span></div></div>
+        <div class="method-box full"><div class="method-lbl">Para qué sirven los resultados</div><p>Separan la zona controlada por compresión (arriba de P<sub>b</sub>, falla frágil) de la zona de transición y tracción (abajo de P<sub>b</sub>, comportamiento dúctil).</p></div>
+      </div>
+    </section>
+
+    <section class="doc-card" id="paso-flexion">
+      <div class="card-head"><h3>Paso 6 — Flexión Pura</h3><span class="badge badge-info">Pt 20 del Diagrama</span></div>
+      <div class="method-grid">
+        <div class="method-box"><div class="method-lbl">Objetivo del paso</div><p>Determinar la capacidad de momento cuando la carga axial es nula (P<sub>n</sub> = 0), cerrando la base del diagrama de interacción.</p></div>
+        <div class="method-box"><div class="method-lbl">De dónde vienen los datos</div><p>Acero en la capa extrema de tracción A<sub>s,tracc</sub>, f<sub>y</sub>, peralte d y factor &phi; = 0.90.</p></div>
+        <div class="method-box full"><div class="method-lbl">Fórmulas normativas</div><span class="math">M<sub>o</sub> = A<sub>s,tracc</sub> f<sub>y</sub> d, &nbsp; &phi;M<sub>o</sub> = 0.90 M<sub>o</sub> &nbsp; (además del valor exacto iterando P<sub>n</sub>(c) = 0)</span></div>
+        <div class="method-box full"><div class="method-lbl">Para qué sirven los resultados</div><p>Cierran el eje horizontal del diagrama de interacción (M, P) y verifican columnas sometidas a momento con carga axial muy baja.</p></div>
+      </div>
+    </section>
+
+    <section class="doc-card" id="paso-solicitacion">
+      <div class="card-head"><h3>Paso 7 — Verificación de Solicitación (Pu, Mu)</h3><span class="badge badge-ok">Relación D/C</span></div>
+      <div class="method-grid">
+        <div class="method-box"><div class="method-lbl">Objetivo del paso</div><p>Comprobar si el par demandado (M<sub>u</sub>, P<sub>u</sub>) cae dentro de la región segura limitada por la curva de diseño (&phi;M<sub>n</sub>, &phi;P<sub>n</sub>) y el tope P<sub>max</sub>.</p></div>
+        <div class="method-box"><div class="method-lbl">De dónde vienen los datos</div><p>Cargas mayoradas P<sub>u</sub> y M<sub>u</sub>, peralte h y la curva de interacción reducida.</p></div>
+        <div class="method-box full"><div class="method-lbl">Fórmulas normativas</div><span class="math">e<sub>min</sub> = 15 + 0.03 h, &nbsp; e<sub>dis</sub> = max(<span class="frac"><span class="num">M<sub>u</sub></span><span class="den">P<sub>u</sub></span></span>, e<sub>min</sub>), &nbsp; D/C = <span class="frac"><span class="num">P<sub>u</sub></span><span class="den">&phi;P<sub>n</sub>(e<sub>dis</sub>)</span></span> &le; 1.00</span></div>
+        <div class="method-box full"><div class="method-lbl">Para qué sirven los resultados</div><p>Emiten el dictamen final estructural (CUMPLE si D/C &le; 1.00 y P<sub>u</sub> &le; P<sub>max</sub>; de lo contrario requiere rediseñar sección o acero).</p></div>
+      </div>
+    </section>
+
+    <section class="doc-card" id="paso-detallado">
+      <div class="card-head"><h3>Paso 8 — Detallado Transversal y Confinamiento</h3><span class="badge badge-info">ACI 18.7.5.3 / NEC</span></div>
+      <div class="method-grid">
+        <div class="method-box"><div class="method-lbl">Objetivo del paso</div><p>Garantizar ductilidad sísmica, evitar pandeo local de barras longitudinales y asegurar un colado adecuado del hormigón.</p></div>
+        <div class="method-box"><div class="method-lbl">De dónde vienen los datos</div><p>Dimensiones b, h, altura libre l<sub>u</sub>, diámetros de barras, agregado d<sub>agg</sub>, separación h<sub>x</sub> y carga P<sub>u</sub>.</p></div>
+        <div class="method-box full"><div class="method-lbl">Fórmulas normativas</div><div class="math-stack"><span class="math">s<sub>libre</sub> &ge; max(40, 1.5 d<sub>b,max</sub>, <span class="frac"><span class="num">4</span><span class="den">3</span></span> d<sub>agg</sub>), &nbsp; L<sub>o</sub> = max(h, b, <span class="frac"><span class="num">l<sub>u</sub></span><span class="den">6</span></span>, 450)</span><span class="math">s<sub>o</sub> = 100 + <span class="frac"><span class="num">350 &minus; h<sub>x</sub></span><span class="den">3</span></span> &isin; [100, 150], &nbsp; s<sub>conf</sub> &le; min(<span class="frac"><span class="num">h<sub>min</sub></span><span class="den">4</span></span>, 6 d<sub>b,min</sub>, s<sub>o</sub>, 100), &nbsp; s<sub>c</sub> &le; min(6 d<sub>b,max</sub>, 150)</span></div></div>
+        <div class="method-box full"><div class="method-lbl">Para qué sirven los resultados</div><p>Definen el plano constructivo de estribos en las zonas críticas de extremos (L<sub>o</sub>) y en el tramo central de la columna.</p></div>
+      </div>
+    </section>
+
+    <section class="doc-card" id="paso-esbeltez">
+      <div class="card-head"><h3>Paso 9 — Esbeltez, Pandeo y Columna Corta</h3><span class="badge badge-info">ACI Cap. 6 / NEC</span></div>
+      <div class="method-grid">
+        <div class="method-box"><div class="method-lbl">Objetivo del paso</div><p>Determinar si la columna requiere amplificación de momentos por esbeltez o si presenta riesgo frágil por cortante (columna corta).</p></div>
+        <div class="method-box"><div class="method-lbl">De dónde vienen los datos</div><p>Altura libre l<sub>u</sub>, factor k, condición de pórtico, relación M<sub>1</sub>/M<sub>2</sub>, E<sub>c</sub> e inercia I<sub>g</sub>.</p></div>
+        <div class="method-box full"><div class="method-lbl">Fórmulas normativas</div><div class="math-stack"><span class="math">r = 0.30 h<sub>min</sub>, &nbsp; &lambda; = <span class="frac"><span class="num">k l<sub>u</sub></span><span class="den">r</span></span>, &nbsp; P<sub>c</sub> = <span class="frac"><span class="num">&pi;<sup>2</sup>(0.40 E<sub>c</sub> I<sub>g</sub>)</span><span class="den">(k l<sub>u</sub>)<sup>2</sup></span></span></span><span class="math">Alerta de columna corta si l<sub>u</sub> &lt; 4 h<sub>min</sub> &rarr; s &le; min(4 d<sub>b,min</sub>, 100) y P<sub>u</sub> &le; 0.20 f&apos;<sub>c</sub> A<sub>g</sub></span></div></div>
+        <div class="method-box full"><div class="method-lbl">Para qué sirven los resultados</div><p>Verifican estabilidad global frente a pandeo (P<sub>u</sub> &lt; 0.75 P<sub>c</sub>) y disparan refuerzo sísmico especial en columnas cortas.</p></div>
+      </div>
+    </section>
+
+    <section class="doc-card" id="paso-anclaje">
+      <div class="card-head"><h3>Paso 10 — Anclaje y Traslapo a Compresión</h3><span class="badge badge-info">ACI 25.4.9 y 25.5.5</span></div>
+      <div class="method-grid">
+        <div class="method-box"><div class="method-lbl">Objetivo del paso</div><p>Calcular la longitud mínima de empotramiento y de empalme por traslapo para transferir la compresión de las barras al concreto.</p></div>
+        <div class="method-box"><div class="method-lbl">De dónde vienen los datos</div><p>Diámetro máximo de barra longitudinal d<sub>b,max</sub>, f<sub>y</sub> y f&apos;<sub>c</sub>.</p></div>
+        <div class="method-box full"><div class="method-lbl">Fórmulas normativas</div><span class="math">l<sub>dc</sub> = max(<span class="frac"><span class="num">0.24 f<sub>y</sub> &psi;<sub>r</sub></span><span class="den">&lambda;&radic;f&apos;<sub>c</sub></span></span> d<sub>b</sub>, 0.043 f<sub>y</sub> &psi;<sub>r</sub> d<sub>b</sub>, 200), &nbsp; l<sub>sc</sub> = max(0.071 f<sub>y</sub> d<sub>b</sub>, 300) (+1/3 si f&apos;<sub>c</sub> &lt; 21 MPa)</span></div>
+        <div class="method-box full"><div class="method-lbl">Para qué sirven los resultados</div><p>Permiten detallar arranques desde zapatas/pedestales y longitudes de traslapo en obra.</p></div>
+      </div>
+    </section>
+
+    <!-- APARTADO 3: TABLA Y DIAGRAMAS -->
+    <div class="section-banner" id="diagramas">
+      <h2>Apartado 3 — Guía de Interpretación de la Tabla de 20 Puntos y los 3 Diagramas</h2>
+      <p>Cómo leer cada panel gráfico y comprobar visualmente el comportamiento estructural de la columna.</p>
+    </div>
+
+    <section class="doc-card" id="tabla-20">
+      <div class="card-head"><h3>Tabla de 20 Puntos del Diagrama de Interacción</h3><span class="badge badge-info">Barrido del Eje Neutro</span></div>
+      <p>Recorre sistemáticamente la posición del eje neutro <span class="math">c</span> desde compresión pura (<strong>Pt 1</strong>), pasando por 10 puntos en zona de compresión (<strong>Pts 2 a 11</strong>), la falla balanceada resaltada (<strong>Pt 12</strong>), 7 puntos en transición y tracción (<strong>Pts 13 a 19</strong>) hasta flexión pura (<strong>Pt 20</strong>).</p>
+      <p>Al tocar cualquier fila, puedes inspeccionar el estado individual (compresión o tracción) de cada capa de acero y ver reflejado ese instante en el Diagrama de Compatibilidad en Cascada.</p>
+    </section>
+
+    <section class="doc-card" id="diag-cascada">
+      <div class="card-head"><h3>3.1 Diagrama en Cascada de Compatibilidad</h3><span class="badge badge-bal">Corte + Deformaciones + Fuerzas</span></div>
+      <ul>
+        <li><strong>Panel Superior (Corte Acostado):</strong> la altura <span class="math">h</span> se dibuja horizontalmente. La fibra extrema en compresión está a la <strong>derecha</strong> (<span class="math">y = 0</span>) y la fibra en tracción a la <strong>izquierda</strong> (<span class="math">y = h</span>). El rectángulo azul muestra el bloque de Whitney de ancho <span class="math">a = &beta;<sub>1</sub> c</span> y la línea roja punteada marca el eje neutro a distancia <span class="math">c</span> desde la derecha.</li>
+        <li><strong>Panel Intermedio (Deformaciones Unitarias):</strong> proyecta verticalmente cada fila de varillas sobre una línea recta anclada en <span class="math">&epsilon;<sub>cu</sub> = 0.00300</span> a la derecha y que cruza por cero en el eje neutro. Valores arriba de la línea base son positivos (<strong>COMP.</strong>) y valores abajo son negativos (<strong>TRACC.</strong>), redondeados a 5 decimales.</li>
+        <li><strong>Panel Inferior (Fuerzas Internas):</strong> bajo las mismas líneas guía aparecen el bloque rectangular de esfuerzo <span class="math">0.85 f&apos;<sub>c</sub></span> con su resultante <span class="math">C<sub>c</sub></span> hacia arriba, las fuerzas de acero en compresión (<span class="math">C<sub>s</sub></span>) hacia arriba y las de tracción (<span class="math">T<sub>s</sub></span>) hacia abajo, todas en kN. La suma algebraica entrega <span class="math">P<sub>n</sub></span>.</li>
+      </ul>
+    </section>
+
+    <section class="doc-card" id="diag-interaccion">
+      <div class="card-head"><h3>3.2 Diagrama de Interacción Carga-Momento (M, P)</h3><span class="badge badge-ok">Envolvente Segura</span></div>
+      <ul>
+        <li><strong>Curva azul (Nominal):</strong> representa las combinaciones teóricas (<span class="math">M<sub>n</sub></span>, <span class="math">P<sub>n</sub></span>) sin factores de seguridad.</li>
+        <li><strong>Curva verde con área sombreada (Diseño):</strong> aplica el factor de reducción <span class="math">&phi;</span> (Tabla 21.2.2 ACI) y el corte horizontal <span class="math">P<sub>max</sub> = &alpha;&phi;P<sub>o</sub></span> (línea roja punteada) que descuenta excentricidades accidentales de construcción.</li>
+        <li><strong>Línea radial violeta (Balanceada):</strong> divide la zona superior controlada por compresión (<span class="math">&phi; = 0.65</span> en estribos) de la zona inferior de transición y tracción (<span class="math">&phi;</span> crece hasta <span class="math">0.90</span>).</li>
+        <li><strong>Punto de Solicitación [M<sub>u</sub>, P<sub>u</sub>]:</strong> si aparece en <strong>verde dentro del área sombreada</strong> y debajo de <span class="math">P<sub>max</sub></span>, la columna cumple (<span class="math">D/C &le; 1.00</span>); si aparece en <strong>rojo fuera del área</strong>, la sección falla.</li>
+      </ul>
+    </section>
+
+    <section class="doc-card" id="diag-seccion">
+      <div class="card-head"><h3>3.3 Sección Transversal Vertical Acotada</h3><span class="badge badge-info">Detallado Constructivo</span></div>
+      <ul>
+        <li>Muestra la columna en vista frontal (<span class="math">b</span> horizontal, <span class="math">h</span> vertical), el estribo perimetral con su <strong>gancho sísmico a 135°</strong> en la esquina superior izquierda y la diferenciación por color entre barras principales (<span class="math">Ø<sub>1</sub></span> en azul) e intermedias (<span class="math">Ø<sub>2</sub></span> en ámbar).</li>
+        <li>Las líneas guía derechas nombran cada capa (<span class="math">A&apos;<sub>s</sub></span>, <span class="math">A<sub>s1</sub></span>, <span class="math">A<sub>s2</sub></span>, <span class="math">A<sub>s</sub></span>) con su profundidad exacta <span class="math">y</span> en mm.</li>
+        <li>Las fichas inferiores resumen en cuadros independientes el recubrimiento <span class="math">r</span>, diámetro de estribo <span class="math">Ø<sub>e</sub></span>, peraltes <span class="math">d&apos;</span> y <span class="math">d</span>, cantidad de barras, área total <span class="math">A<sub>st</sub></span> y cuantía <span class="math">&rho;<sub>g</sub></span>.</li>
+      </ul>
+    </section>
+
+  </main>
+</div>
+
+<script>
+(function() {
+  'use strict';
+  const params = new URLSearchParams(window.location.search);
+  const from = params.get('from');
+  if (from === 'examen' || from === 'completo') {
+    document.getElementById('linkManualUsr').href = 'manual_usuario.html?from=' + encodeURIComponent(from);
+  }
+
+  function closeOrReturn() {
+    if (window.opener && !window.opener.closed) {
+      window.close();
+      return;
+    }
+    if (from === 'examen') { window.location.href = 'columnas_examen.html'; return; }
+    if (from === 'completo') { window.location.href = 'columnas_completo.html'; return; }
+    if (window.history.length > 1) { window.history.back(); return; }
+    window.location.href = 'columnas_examen.html';
+  }
+
+  document.getElementById('btnCloseReturn').addEventListener('click', closeOrReturn);
+})();
+</script>
+</body>
+</html>
