@@ -204,4 +204,21 @@ Ambas calculadoras incorporan al final el módulo **Comparador con Diagramas Adi
 - Selección múltiple independiente de `R3-60.6` ($\gamma=0.6$), `R3-60.7` ($\gamma=0.7$), `R3-60.8` ($\gamma=0.8$) y `R3-60.9` ($\gamma=0.9$) con botones rápidos (`Seleccionar según mi γ`, `Marcar los 4`, `Limpiar selección`).
 - Superposición de la curva adimensional de la columna, la recta radial $e/h$ y el punto de demanda $[R_{n,\text{req}}, K_{n,\text{req}}]$, junto con comparación numérica de $K_n$, $\rho_g$ leída, diferencia porcentual vs. el cálculo exacto e interpolación lineal cuando se seleccionan los dos $\gamma$ que enmarcan a $\gamma_{\text{real}}$.
 
+## 10. Taller de Diseño Completo (`columnas_diseno.html`)
+
+Herramienta 100% offline orientada a resolver talleres de diseño desde solicitaciones últimas $(P_u, M_u)$ y límite de cuantía $\rho_{\max,\text{taller}}$:
+
+- **Entrada rápida (9 valores):** `Pu Mu f'c fy H rho_max r phi_est d_agg` (caso base: `2800 95 21 420 3500 1.5 40 10 19`).
+- **Flujo en 5 pasos:**
+  1. Predimensionamiento (axial con $\rho_{\max,\text{taller}}$, sísmico $0.44 f'_c$ y rápido $0.50 f'_c$) e iteración de secciones cuadradas candidatas.
+  2. Diseño por ábacos ACI (`R3-60.x` si $f'_c \le 24\text{ MPa}$, `R4-60.x` si $f'_c > 24\text{ MPa}$) con interpolación en $\gamma$ y control de meseta $\rho_{K_{\max}}$.
+  3. Selección comercial simétrica en 4 caras (8, 12 o 16 varillas $\phi 14\text{–}\phi 25$) marcando la opción **ÓPTIMA** e interactiva.
+  4. Verificación exacta multicapa por compatibilidad de deformaciones (centroide ponderado $y_1$, holgura de $\phi P_{n,\max}$ frente a $P_u$, punto balanceado y capacidad en $e_{\text{dis}}$).
+  5. Esbeltez, umbral axial $P_u > 0.3 A_g f'_c$, área transversal de confinamiento $A_{sh}$ (NEC / ACI 18.7.5.4), vinchas suplementarias, despiece exacto en altura $H$, $l_{dc}$, $l_{sc}$ y gancho sísmico a $135^\circ$.
+- **4 gráficos SVG:** Ábacos ACI seleccionados, Diagrama de Interacción con zoom en $\phi P_{n,\max}$, Sección Transversal Confinada y Alzado Longitudinal con Gancho $135^\circ$.
+
+## 11. Navegación Unificada y Transferencia de Parámetros
+
+Las tres calculadoras (`columnas_examen.html`, `columnas_diseno.html` y `columnas_completo.html`) comparten un selector segmentado en `<header class="topbar">` (`role="navigation"`, `aria-label="Cambiar tipo de programa"`). Al alternar entre programas, la URL destino recibe `?transfer=1&...` con geometría, materiales, detallado, armado y solicitaciones (`Pu` se convierte a $P_D = P_L = P_u / 2.8$ al pasar a `Diseño Integral`, y viceversa usando $P_u = 1.2 P_D + 1.6 P_L$), rellenando los campos automáticamente y mostrando el aviso *"Datos importados desde el programa anterior"*.
+
 

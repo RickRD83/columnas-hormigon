@@ -172,11 +172,13 @@
   </div>
   <nav class="quick-nav" aria-label="Índice rápido">
     <div class="quick-nav-inner">
-      <a class="nav-pill" href="#herramientas">1. Dos herramientas</a>
-      <a class="nav-pill" href="#barra-rapida">2. Barra rápida</a>
-      <a class="nav-pill" href="#armados">3. Armados 2 y 4 caras</a>
-      <a class="nav-pill" href="#vistas">4. Vistas y proyección</a>
-      <a class="nav-pill" href="#tabla-graficas">5. Tabla 20 pts y gráficas</a>
+      <a class="nav-pill" href="#herramientas">1. Tres herramientas</a>
+      <a class="nav-pill" href="#modos-diseno">2. Diseño Auto y Manual</a>
+      <a class="nav-pill" href="#barra-rapida">3. Barra rápida</a>
+      <a class="nav-pill" href="#armados">4. Alternativas y estribos</a>
+      <a class="nav-pill" href="#vistas">5. Memoria e impresión</a>
+      <a class="nav-pill" href="#tabla-graficas">6. Diagramas y estados</a>
+      <a class="nav-pill" href="#ejemplo-errores">7. Ejemplo y advertencias</a>
     </div>
   </nav>
 </header>
@@ -185,105 +187,112 @@
   <aside class="toc-side" aria-label="Contenido del manual">
     <p class="toc-title">Contenido</p>
     <ul class="toc-list">
-      <li><a href="#herramientas">1. Diferencia entre las dos herramientas</a></li>
-      <li><a href="#barra-rapida">2. Barra de entrada rápida</a></li>
-      <li><a href="#armados">3. Configuración de armados</a></li>
-      <li><a href="#vistas">4. Vistas y modo proyección</a></li>
-      <li><a href="#tabla-graficas">5. Tabla de 20 puntos y gráficas</a></li>
-      <li><a href="#abacos-aci">6. Comparador con ábacos ACI</a></li>
+      <li><a href="#herramientas">1. Las tres herramientas de la suite</a></li>
+      <li><a href="#modos-diseno">2. Diseño Automático vs. Manual</a></li>
+      <li><a href="#barra-rapida">3. Datos de entrada y barra rápida</a></li>
+      <li><a href="#armados">4. Selección de alternativas y estribos</a></li>
+      <li><a href="#vistas">5. Vistas e impresión de memorias</a></li>
+      <li><a href="#tabla-graficas">6. Diagramas y estados de verificación</a></li>
+      <li><a href="#ejemplo-errores">7. Ejemplo completo y errores frecuentes</a></li>
     </ul>
   </aside>
 
   <main class="doc-main">
     <section class="doc-card" id="herramientas">
-      <h2>1. Diferencia entre las dos herramientas</h2>
-      <p>El proyecto incluye dos calculadoras web 100% offline. Ambas comparten el mismo motor de cálculo multicapa bajo <strong>NEC-2015 y ACI 318-25</strong>, pero están optimizadas para escenarios distintos:</p>
+      <h2>1. Funcionamiento General y las Tres Herramientas</h2>
+      <p>El sistema opera 100% offline sobre un único motor matemático compartido (<code>columnas_motor.js</code>) bajo <strong>NEC-SE-HM 2015 y ACI 318-25</strong>, articulado en tres pantallas conectadas mediante transferencia automática de datos (<code>?transfer=1</code>):</p>
       <div class="compare-grid">
         <div class="compare-box">
-          <h3>columnas_examen.html (Modo Taller / Examen)</h3>
+          <h3>columnas_diseno.html (Diseño por Ábacos y Optimización)</h3>
           <ul>
-            <li>Entrada directa con cargas mayoradas <span class="math">P<sub>u</sub></span> y <span class="math">M<sub>u</sub></span>.</li>
-            <li>Incluye <strong>checkboxes modulares</strong> para activar o esconder exactamente lo que pide el enunciado (geometría, puntos clave, solicitación, estribos, esbeltez, anclaje o tabla de 20 puntos).</li>
-            <li>Ideal para resolver talleres cronometrados, lecciones y verificar ejercicios puntuales sin ruido en pantalla.</li>
+            <li>Integra <strong>Modo Diseño Automático</strong> (sin exigir sección ni acero iniciales) y <strong>Modo Diseño y Verificación Manual</strong>.</li>
+            <li>Genera secciones cuadradas o rectangulares, compara armados comerciales ordenables, diseña confinamiento <span class="math">A<sub>sh</sub></span> y exporta una <strong>Memoria de 15 apartados seleccionables</strong>.</li>
           </ul>
         </div>
         <div class="compare-box">
-          <h3>columnas_completo.html (Modo Diseño Integral)</h3>
+          <h3>columnas_examen.html (Modo Examen / Verificación Modular)</h3>
           <ul>
-            <li>Parte desde cargas de servicio (<span class="math">P<sub>D</sub></span>, <span class="math">P<sub>L</sub></span>) y calcula el <strong>Predimensionamiento Axial</strong> (<span class="math">P<sub>u</sub></span>, <span class="math">P<sub>n,req</sub></span>, <span class="math">f<sub>p</sub></span>, <span class="math">A<sub>g,req</sub></span>, <span class="math">A<sub>st,c</sub></span>).</li>
-            <li>Permite alternar entre columnas con <strong>Estribos</strong> (<span class="math">&phi; = 0.65</span>, <span class="math">&alpha; = 0.80</span>) y <strong>Espirales / Zunchadas</strong> (<span class="math">&phi; = 0.75</span>, <span class="math">&alpha; = 0.85</span>).</li>
-            <li>Muestra siempre la memoria completa de 10 pasos hasta esbeltez, pandeo y longitudes de anclaje.</li>
+            <li>Enfocado en comprobar secciones dadas con checkboxes por módulo, <strong>Tabla interactiva de 20 puntos</strong> y <strong>Diagrama en Cascada de Compatibilidad</strong>.</li>
+          </ul>
+        </div>
+        <div class="compare-box">
+          <h3>columnas_completo.html (Modo Diseño Integral desde Servicio)</h3>
+          <ul>
+            <li>Parte de cargas de servicio (<span class="math">P<sub>D</sub></span>, <span class="math">P<sub>L</sub></span>), admite columnas con <strong>Estribos</strong> o <strong>Espirales</strong> y desarrolla los 10 pasos completos.</li>
           </ul>
         </div>
       </div>
+    </section>
+
+    <section class="doc-card" id="modos-diseno">
+      <h2>2. Diseño Automático vs. Diseño y Verificación Manual</h2>
+      <ul>
+        <li><strong>Diseño Automático (<code>columnas_diseno.html</code>):</strong> ingresa únicamente solicitaciones (<span class="math">P<sub>u</sub>, M<sub>u</sub></span>), materiales (<span class="math">f&apos;<sub>c</sub>, f<sub>y</sub></span>), longitud libre <span class="math">l<sub>u</sub></span>, rango de cuantías (<span class="math">&rho;<sub>mín</sub>, &rho;<sub>máx</sub></span>) y restricciones opcionales (cuadrada/rectangular, paso en mm, <span class="math">b<sub>mín</sub>, b<sub>máx</sub></span>). El programa itera secciones, adopta <span class="math">&rho;<sub>mín</sub></span> si el requerimiento teórico es inferior, verifica la envolvente <span class="math">(M, P)</span> y propone estribos válidos.</li>
+        <li><strong>Diseño y Verificación Manual:</strong> fija libremente <span class="math">b, h</span>, número de barras, diámetros <span class="math">Ø<sub>1</sub>, Ø<sub>2</sub></span>, estribo <span class="math">Ø<sub>e</sub></span>, separaciones y número de ramas. El programa <strong>nunca sobrescribe tus datos</strong>; si algo incumple, despliega un diagnóstico indicando qué condición falla, valor obtenido, límite aplicable y cómo corregirlo.</li>
+        <li><strong>Transición en un clic:</strong> pulsa <strong>Editar solución actual en Modo Manual</strong> para copiar instantáneamente la propuesta automática al formulario manual y refinarla.</li>
+      </ul>
     </section>
 
     <section class="doc-card" id="barra-rapida">
-      <h2>2. Uso de la Barra de Entrada Rápida</h2>
-      <p>La barra superior permite ingresar o pegar todos los datos principales en una sola línea separados por espacios. La sincronización es <strong>bidireccional en tiempo real</strong>: editar una casilla individual actualiza la barra, y escribir en la barra actualiza todas las casillas y resultados.</p>
+      <h2>3. Datos de Entrada y Barra Rápida Sincronizada</h2>
+      <p>Cada calculadora cuenta con una barra superior de texto separada por espacios sincronizada bidireccionalmente con las casillas individuales:</p>
+
+      <h3>Orden en columnas_diseno.html (9 valores base)</h3>
+      <div class="code-sample">Pu  Mu  f'c  fy  lu  rho_max  r  phi_est  d_agg</div>
+      <div class="code-sample">2800 95 21 420 3500 1.5 40 10 19</div>
 
       <h3>Orden en columnas_examen.html (12 valores)</h3>
-      <div class="code-sample">h  b  f'c  fy  caras  N1  Ø1  N2  Ø2  Pu  Mu  lu</div>
-      <p>Ejemplo precargado (<em>Apuntes de Clase, 4Ø18 en 2 caras</em>):</p>
-      <div class="code-sample">300 300 21 420 2 4 18 0 0 600 45 3000</div>
+      <div class="code-sample">h  b  f'c  fy  lu  caras  n_cara  Ø1  n_interm  Ø2  Pu  Mu</div>
+      <div class="code-sample">300 300 21 420 3000 2 2 18 0 18 600 45</div>
 
       <h3>Orden en columnas_completo.html (13 valores)</h3>
-      <div class="code-sample">PD  PL  Mu  f'c  fy  h  b  caras  N1  Ø1  N2  Ø2  lu</div>
-      <p>Ejemplo precargado (<em>Ejercicio Clase 18, Predimensionamiento</em>):</p>
-      <div class="code-sample">400 1000 65 30 420 360 360 4 4 18 4 16 3200</div>
-
-      <div class="val-chips">
-        <span class="val-chip"><span class="vc-k">Dimensiones</span><span class="vc-v">h, b, lu</span><span class="vc-u">mm</span></span>
-        <span class="val-chip"><span class="vc-k">Materiales</span><span class="vc-v">f&apos;c, fy</span><span class="vc-u">MPa</span></span>
-        <span class="val-chip"><span class="vc-k">Diámetros</span><span class="vc-v">Ø1, Ø2</span><span class="vc-u">mm</span></span>
-        <span class="val-chip"><span class="vc-k">Cargas</span><span class="vc-v">PD, PL, Pu</span><span class="vc-u">kN</span></span>
-        <span class="val-chip val-chip-accent"><span class="vc-k">Momento</span><span class="vc-v">Mu</span><span class="vc-u">kN·m</span></span>
-      </div>
-      <p>Además, puedes usar los botones de <strong>Presets</strong> en la cabecera del formulario para cargar en un clic los casos de clase y validar la herramienta.</p>
+      <div class="code-sample">PD  PL  Mu  h  b  f'c  fy  lu  caras  n_cara  Ø1  n_interm  Ø2</div>
+      <div class="code-sample">400 1000 65 360 360 30 420 3200 4 3 18 1 16</div>
     </section>
 
     <section class="doc-card" id="armados">
-      <h2>3. Configuración de Armados (2 y 4 Caras)</h2>
-      <p>Usa el selector <strong>Disposición de armado</strong> para elegir configuraciones simétricas estándar o crear una sección personalizada:</p>
+      <h2>4. Selección de Alternativas Comerciales y Detallado de Estribos</h2>
       <ul>
-        <li><strong>2 caras (Sup/Inf):</strong> coloca todo el acero en 2 capas horizontales (<span class="math">A&apos;<sub>s</sub></span> en <span class="math">d&apos;</span> y <span class="math">A<sub>s</sub></span> en <span class="math">d</span>).</li>
-        <li><strong>4 caras (6 u 8 barras):</strong> 4 esquinas con diámetro principal <span class="math">Ø<sub>1</sub></span> y barras intermedias con <span class="math">Ø<sub>2</sub></span>, agrupadas automáticamente en <strong>3 capas horizontales</strong> (<span class="math">A&apos;<sub>s</sub></span>, <span class="math">A<sub>s1</sub></span>, <span class="math">A<sub>s</sub></span>).</li>
-        <li><strong>4 caras (10 o 12 barras):</strong> 4 esquinas con <span class="math">Ø<sub>1</sub></span> y 6 u 8 barras intermedias distribuidas simétricamente en <strong>4 capas horizontales</strong> (<span class="math">A&apos;<sub>s</sub></span>, <span class="math">A<sub>s1</sub></span>, <span class="math">A<sub>s2</sub></span>, <span class="math">A<sub>s</sub></span>).</li>
-        <li><strong>Personalizado (barras en b y h):</strong> habilita dos campos para definir cuántas barras van en cada cara <span class="math">b</span> (incluyendo esquinas) y cuántas filas intermedias van en las caras <span class="math">h</span>, soportando más de 12 barras y 5 o más capas.</li>
+        <li><strong>Tabla comparativa ordenable:</strong> en el Paso 3 de <code>columnas_diseno.html</code> puedes ordenar las combinaciones simétricas por <em>Menor área de acero (<span class="math">A<sub>st</sub></span>)</em>, <em>Menor sección de hormigón (<span class="math">A<sub>g</sub></span>)</em>, <em>Menor número de barras</em> o <em>Mayor facilidad constructiva</em> (sin emitir afirmaciones económicas sin precios unitarios).</li>
+        <li><strong>Previsualización inmediata:</strong> al hacer clic en cualquier fila de sección (Paso 1) o de armado (Paso 3), el plano de sección transversal lateral se actualiza al instante sin contar dos veces las 4 barras de esquina.</li>
+        <li><strong>Detallado transversal automático y alternativas:</strong> calcula las dimensiones del núcleo (<span class="math">b<sub>cX</sub>, b<sub>cY</sub></span>), área de confinamiento <span class="math">A<sub>sh</sub></span> en ambas direcciones, reducción de <span class="math">h<sub>x,máx</sub></span> a 200 mm por carga axial elevada y posiciones físicas reales de estribos sin duplicaciones en las fronteras <span class="math">L<sub>o</sub></span>. Si un estribo manual no cumple, sugiere botones con configuraciones alternativas válidas.</li>
       </ul>
-      <div class="callout">
-        <strong>Recubrimiento y estribo editables:</strong> despliega la sección de parámetros normativos para ajustar <span class="math">r</span> (por defecto 40 mm), <span class="math">Ø<sub>e</sub></span> (10 mm), tamaño de agregado <span class="math">d<sub>agg</sub></span> (19 mm), factor <span class="math">k</span> y condición del pórtico.
-      </div>
     </section>
 
     <section class="doc-card" id="vistas">
-      <h2>4. Modos de Visualización y Proyección</h2>
+      <h2>5. Modos de Vista e Impresión Selectiva de Memorias</h2>
       <ul>
-        <li><strong>Vista Paso a Paso (activa por defecto):</strong> muestra una tarjeta amplia por vez en el orden del cálculo a mano. Navega con los botones <strong>Anterior</strong> y <strong>Siguiente</strong>, con los botones numerados de salto directo o con las teclas <strong>Flecha Izquierda / Derecha</strong>. No utiliza gestos <em>swipe</em> táctiles para no interferir con el desplazamiento en celular.</li>
-        <li><strong>Vista Desarrollo Completo:</strong> despliega todos los pasos de largo en cuadros grandes claramente separados, con cada respuesta en su propio cuadrado pequeño con unidad explícita.</li>
-        <li><strong>Modo Presentación:</strong> oculta el formulario de entrada y deja una franja superior compacta con los datos del problema para proyectar en clase o capturar pantalla. Presiona <strong>Escape</strong> para salir.</li>
-        <li><strong>Imprimir / PDF:</strong> genera una memoria de cálculo limpia optimizada con reglas <code>@media print</code>.</li>
-        <li><strong>Botones de ayuda contextual (? Qué significa):</strong> presentes en cada paso, en la tabla de 20 puntos y en cada gráfico. Abren una ventana flotante explicativa sin perder los datos del ejercicio y ofrecen un enlace directo a la sección exacta del <em>Manual de Ejercicios</em>.</li>
+        <li><strong>Vista Paso a Paso vs. Desarrollo Completo:</strong> navega con botones <strong>Anterior / Siguiente</strong>, saltos numerados o flechas del teclado (sin gestos táctiles <em>swipe</em>).</li>
+        <li><strong>Memoria de Cálculo de 15 Apartados (<code>columnas_diseno.html</code>):</strong> al final de la pantalla puedes marcar o desmarcar individualmente cualquiera de los 15 capítulos (o pulsar <em>Solo Resumen Esencial</em>) antes de usar <strong>Imprimir Memoria / PDF</strong>. Los apartados desmarcados se excluyen automáticamente de la hoja impresa.</li>
+        <li><strong>Modo Presentación:</strong> oculta formularios para proyectar resultados limpios en aula.</li>
       </ul>
     </section>
 
     <section class="doc-card" id="tabla-graficas">
-      <h2>5. Uso Interactivo de la Tabla de 20 Puntos y Gráficas</h2>
-      <ol>
-        <li>En la <strong>Tabla de 20 Puntos</strong>, la primera columna (<strong>Pt</strong>) permanece fija al desplazarte horizontalmente en pantalla móvil para no perder la referencia de la fila.</li>
-        <li>Al hacer <strong>tap o clic en cualquier fila</strong> de la tabla, se despliegan tarjetas individuales con la deformación (<span class="math">&epsilon;<sub>i</sub></span> a 5 decimales), esfuerzo (<span class="math">f<sub>s,i</sub></span>) y fuerza (<span class="math">F<sub>s,i</sub></span>) de cada capa de acero.</li>
-        <li>Simultáneamente, esa selección <strong>actualiza el Diagrama en Cascada de Compatibilidad</strong> al eje neutro <span class="math">c</span> exacto de ese punto. También puedes mover libremente el deslizador de <span class="math">c</span> para explorar cómo cambian las deformaciones y fuerzas internas.</li>
-      </ol>
+      <h2>6. Interpretación de Resultados, Diagramas y Estados</h2>
+      <ul>
+        <li><strong>Cuatro estados normativos diferenciados:</strong> <code>Cumple</code>, <code>No cumple</code>, <code>Pendiente de evaluación</code> (por ejemplo, columna esbelta en pórtico desplazable sin datos de entrepiso <span class="math">&Sigma;P<sub>u</sub></span>) y <code>No aplica</code> (por ejemplo, <span class="math">A<sub>sh</sub></span> sísmico en elementos ordinarios o <span class="math">&delta;<sub>ns</sub></span> en columna corta). El sistema nunca declara cumplimiento integral si existe un requisito obligatorio incumplido o pendiente.</li>
+        <li><strong>Diagramas de interacción y reconstrucción adimensional:</strong> el diagrama <span class="math">(M, P)</span> evalúa la capacidad de momento <span class="math">&phi;M<sub>n</sub>(P<sub>u</sub>)</span> al nivel exacto de <span class="math">P<sub>u</sub></span>; los diagramas adimensionales se identifican explícitamente como <em>reconstrucciones numéricas por compatibilidad</em> (referencia tipo <code>R3-60</code> / <code>R4-60</code>).</li>
+        <li><strong>Navegación unificada:</strong> las pestañas superiores transfieren todos los parámetros activos entre las tres calculadoras mediante <code>?transfer=1</code>.</li>
+      </ul>
     </section>
 
-    <section class="doc-card" id="abacos-aci">
-      <h2>6. Comparador con Diagramas Adimensionales ACI (R3-60.6 a R3-60.9)</h2>
+    <section class="doc-card" id="ejemplo-errores">
+      <h2>7. Ejemplo Completo de Utilización y Errores Frecuentes</h2>
+      <h3>Ejemplo paso a paso (Caso Taller_MB: Pu = 2800 kN, Mu = 95 kN·m)</h3>
       <ol>
-        <li>Al final de ambas calculadoras encontrarás el panel <strong>Comparador con Diagramas Adimensionales ACI</strong>, con los valores adimensionales de tu columna (<span class="math">&gamma; real</span>, <span class="math">e/h</span>, <span class="math">K<sub>n,req</sub></span>, <span class="math">R<sub>n,req</sub></span>, <span class="math">K<sub>n,cap</sub></span> y <span class="math">&rho;<sub>g</sub></span>) en cuadros individuales.</li>
-        <li>Por defecto se activan los <strong>1 o 2 ábacos</strong> (<span class="math">R3-60.6</span> a <span class="math">R3-60.9</span>) que enmarcan tu <span class="math">&gamma; real</span>, y puedes alternar cualquiera con sus casillas o con los botones <strong>Seleccionar según mi &gamma;</strong>, <strong>Marcar los 4</strong> y <strong>Limpiar selección</strong>.</li>
-        <li>Debajo de cada gráfica se muestran <span class="math">K<sub>n</sub></span> en ábaco, <span class="math">&rho;<sub>g</sub></span> leída y la diferencia porcentual frente al cálculo exacto; si están activos los dos ábacos que enmarcan tu <span class="math">&gamma; real</span>, aparece además el cuadro de <strong>interpolación lineal</strong>.</li>
-        <li>Al hacer clic en cualquier pestaña de la barra superior (<strong>Modo Examen</strong>, <strong>Diseño por Ábacos</strong> o <strong>Diseño Integral</strong>), la suite transfiere automáticamente la geometría, materiales, detallado y solicitaciones del ejercicio activo (mostrando el aviso <em>"Datos importados desde el programa anterior"</em>).</li>
+        <li>Abre <code>columnas_diseno.html</code> y pulsa <strong>Taller_MB (Auto)</strong> (<code>f&apos;c = 21 MPa</code>, <code>fy = 420 MPa</code>, <code>lu = 3500 mm</code>, <code>&rho;máx = 1.5%</code>).</li>
+        <li>En el <strong>Paso 1</strong> verifica que el lado mínimo teórico es <code>474.83 mm</code> y que el programa descarta <code>450×450</code> y <code>470×470</code> por exceder <code>1.5%</code>, adoptando <code>480×480 mm</code>.</li>
+        <li>En el <strong>Paso 3</strong> compara las alternativas válidas (por ejemplo <code>16Ø16</code> con <code>Ast = 3216.99 mm²</code> o pulsa <strong>Config. A (4Ø20+8Ø18)</strong> con <code>Ast = 3292.39 mm²</code> y <code>&phi;Pn,máx = 2827.07 kN</code>).</li>
+        <li>Revisa en el <strong>Paso 5</strong> la verificación de esbeltez (<code>&lambda; = 24.31</code>) y el confinamiento sísmico (<code>4 ramas Ø10@100 mm</code> con <code>Ash,prov = 314.16 mm² &ge; 264.00 mm²</code> y <code>32</code> estribos reales).</li>
+        <li>Marca los apartados deseados en la sección 4 y pulsa <strong>Imprimir Memoria / PDF</strong>.</li>
       </ol>
+      <h3>Advertencias y errores frecuentes</h3>
+      <ul>
+        <li><strong>Signo de M1/M2 en ACI 318-25:</strong> en la expresión <span class="math">34 + 12(M<sub>1</sub>/M<sub>2</sub>)</span>, ingresa valor <strong>negativo</strong> para curvatura simple y <strong>positivo</strong> para doble curvatura.</li>
+        <li><strong>Diferencia entre NEC-SE-HM 2015 y ACI 318-25 §18.7.5.4:</strong> cuando <span class="math">P<sub>u</sub> &gt; 0.3 A<sub>g</sub> f&apos;<sub>c</sub></span>, ACI 318-25 exige adicionalmente la ecuación (c) de <span class="math">A<sub>sh</sub></span> y soporte lateral en cada barra perimetral (<span class="math">h<sub>x</sub> &le; 200 mm</span>). Selecciona en el Bloque B la norma exacta requerida por tu ejercicio o proyecto.</li>
+        <li><strong>Alcance estructural:</strong> la aprobación uniaxial del programa no sustituye la revisión biaxial, cortante por capacidad <span class="math">V<sub>e</sub></span> ni diseño de nudos en proyectos reales.</li>
+      </ul>
     </section>
   </main>
 </div>

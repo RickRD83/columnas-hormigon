@@ -795,8 +795,8 @@
   <section class="panel" id="secAciAbacus">
     <div class="panel-head">
       <div>
-        <h2>Comparador con Diagramas Adimensionales ACI (R3-60.6 a R3-60.9)</h2>
-        <span class="panel-sub">Ábacos ACI SP-17 (f&apos;c = 21 MPa [3 ksi], fy = 420 MPa [60 ksi]) superpuestos con tu columna</span>
+        <h2>Comparador con Diagramas Adimensionales Reconstruidos (Ref. R3-60.6 a R3-60.9)</h2>
+        <span class="panel-sub">Reconstrucción numérica por compatibilidad (f&apos;c = 21 MPa [3 ksi], fy = 420 MPa [60 ksi]) superpuesta con tu columna</span>
       </div>
       <div class="panel-head-actions">
         <button type="button" class="btn-help no-print" data-help="abacos-aci" aria-label="Qué significa el Comparador con Ábacos ACI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Qué significa</span></button>
@@ -853,12 +853,14 @@
   </div>
 </div>
 
+<script src="columnas_motor.js"></script>
 <script>
 (function() {
   'use strict';
 
-  const ES = 200000;
-  const ECU = 0.003;
+  const M = window.ColumnasMotor;
+  const ES = M.ES;
+  const ECU = M.ECU;
 
   const PRESETS = {
     clase18:  { pd: 400, pl: 1000,   mu: 65,  h: 360, b: 360, fc: 30, fy: 420, lu: 3200, caras: 4, ncara: 3, d1: 18, ninterm: 1, d2: 16, trans: 'estribos', braced: 'no', k: 1.0, m1m2: 0.5, r: 40, de: 10, dagg: 19 },
@@ -918,135 +920,34 @@
   }
 
   function buildReinforcement(p) {
-    const dp = p.r + p.de + p.d1 / 2;
-    const d = p.h - dp;
-    const d1 = Math.max(6, p.d1);
-    const is4 = p.caras === 4;
-    const d2 = is4 ? Math.max(6, p.d2 || d1) : d1;
-    const nCara = Math.max(2, Math.round(p.ncara));
-    const nInterm = is4 ? Math.max(0, Math.round(p.ninterm)) : 0;
-    const a1 = barArea(d1), a2 = barArea(d2);
-
-    const zMin = p.r + p.de + d1 / 2;
-    const zMax = p.b - zMin;
-    const makeFaceZs = count => {
-      if (count <= 1) return [p.b / 2];
-      const zs = [];
-      for (let i = 0; i < count; i++) zs.push(zMin + (zMax - zMin) * (i / (count - 1)));
-      return zs;
-    };
-
-    const numLayers = 2 + nInterm;
-    const yCoords = [];
-    for (let i = 0; i < numLayers; i++) yCoords.push(dp + (d - dp) * (i / (numLayers - 1)));
-
-    const useSecondaryOnInner = is4 && d2 !== d1;
-    const buildLayer = (idx, y, barSpecs, zs) => {
-      let c1 = 0, c2 = 0, area = 0;
-      const bars = barSpecs.map((sp, i) => {
-        if (sp.isPrimary) { c1++; area += a1; } else { c2++; area += a2; }
-        return { z: zs[i], y, dia: sp.dia, isPrimary: sp.isPrimary };
-      });
-      const parts = [];
-      if (c1 > 0) parts.push(c1 + 'Ø' + d1);
-      if (c2 > 0) parts.push(c2 + 'Ø' + d2);
-      return { index: idx, sym: layerSymbol(idx, numLayers), y, area, n1: c1, n2: c2, desc: parts.join(' + '), bars };
-    };
-
-    const makeExtremeSpecs = () => {
-      const specs = [];
-      for (let i = 0; i < nCara; i++) {
-        const isCorner = (i === 0 || i === nCara - 1);
-        if (isCorner || !useSecondaryOnInner) specs.push({ dia: d1, isPrimary: true });
-        else specs.push({ dia: d2, isPrimary: false });
-      }
-      return specs;
-    };
-
-    const layers = [];
-    const faceZs = makeFaceZs(nCara);
-    layers.push(buildLayer(1, yCoords[0], makeExtremeSpecs(), faceZs));
-    for (let k = 0; k < nInterm; k++) {
-      const sp = { dia: d2, isPrimary: d2 === d1 };
-      layers.push(buildLayer(k + 2, yCoords[k + 1], [sp, sp], [zMin, zMax]));
-    }
-    layers.push(buildLayer(numLayers, yCoords[numLayers - 1], makeExtremeSpecs(), faceZs));
-
-    const Ast = layers.reduce((s, L) => s + L.area, 0);
-    const actualN1 = layers.reduce((s, L) => s + L.n1, 0);
-    const actualN2 = layers.reduce((s, L) => s + L.n2, 0);
-    const nTot = actualN1 + actualN2;
-    const dbMax = actualN2 > 0 ? Math.max(d1, d2) : d1;
-    const dbMin = actualN2 > 0 ? Math.min(d1, d2) : d1;
-
-    const rightBars = layers[0].bars;
-    let sClearB = Infinity, hxMax = 0;
-    for (let i = 0; i < rightBars.length - 1; i++) {
-      const cc = rightBars[i + 1].z - rightBars[i].z;
-      const cl = cc - rightBars[i].dia / 2 - rightBars[i + 1].dia / 2;
-      if (cl < sClearB) sClearB = cl;
-      if (cc > hxMax) hxMax = cc;
-    }
-    let sClearH = Infinity;
-    for (let i = 0; i < layers.length - 1; i++) {
-      const cc = layers[i + 1].y - layers[i].y;
-      const cl = cc - layers[i].bars[0].dia / 2 - layers[i + 1].bars[0].dia / 2;
-      if (cl < sClearH) sClearH = cl;
-      if (is4 && cc > hxMax) hxMax = cc;
-    }
-    const sLibreReal = is4 ? Math.min(sClearB, sClearH) : sClearB;
-
-    return { dp, d, layers, Ast, nTot, actualN1, actualN2, d1, d2, nCara, nInterm, dbMax, dbMin, sLibreReal, hxMax };
+    return M.buildReinforcementSection(p);
   }
 
   function evalSectionAtC(c, p, reinf, beta1, ey) {
-    const a = Math.min(beta1 * c, p.h);
-    const Cc = 0.85 * p.fc * a * p.b / 1000;
-    let Cs = 0, Ts = 0, sumFsM = 0;
-
-    const layerRes = reinf.layers.map(L => {
-      const eps = ECU * (c - L.y) / c;
-      const fs = clamp(eps * ES, -p.fy, p.fy);
-      const F = L.area * fs / 1000;
-      if (F >= 0) Cs += F; else Ts += -F;
-      sumFsM += F * ((p.h / 2 - L.y) / 1000);
-      return { index: L.index, sym: L.sym, y: L.y, desc: L.desc, area: L.area, eps, fs, F, state: F >= 0 ? 'Compresión' : 'Tracción' };
-    });
-
-    const Pn = Cc + Cs - Ts;
-    const Mn = Cc * ((p.h / 2 - a / 2) / 1000) + sumFsM;
-    const et = ECU * (reinf.d - c) / c;
-    const epsPrime = ECU * (c - reinf.dp) / c;
-    const fsTens = clamp(et * ES, -p.fy, p.fy);
-    const fsComp = clamp(epsPrime * ES, -p.fy, p.fy);
-    const phi = calcPhi(et, ey, p.trans);
-
-    return { c, a, Cc, Cs, Ts, Pn, Mn, et, epsPrime, fsTens, fsComp, phi, phiMn: phi * Mn, phiPn: phi * Pn, layerRes };
+    return M.evalSectionAtC(c, p, reinf, beta1, ey);
   }
 
   function findPureBendingC(p, reinf, beta1, ey) {
-    let lo = 1.0, hi = p.h * 1.5;
-    for (let i = 0; i < 60; i++) {
-      const mid = (lo + hi) / 2;
-      if (evalSectionAtC(mid, p, reinf, beta1, ey).Pn > 0) hi = mid; else lo = mid;
-    }
-    return (lo + hi) / 2;
+    return M.findPureBendingC(p, reinf, beta1, ey);
   }
 
   function solveCapacityAtEcc(eDisMm, p, reinf, beta1, ey, Pmax) {
-    if (eDisMm <= 1e-6) return { phiPn: Pmax, phiMn: 0, c: Infinity, capped: true, phi: p.trans === 'espiral' ? 0.75 : 0.65 };
-    const eDisM = eDisMm / 1000;
-    const cZero = findPureBendingC(p, reinf, beta1, ey);
-    let lo = cZero, hi = p.h * 6;
-    for (let i = 0; i < 65; i++) {
-      const mid = (lo + hi) / 2;
-      const r = evalSectionAtC(mid, p, reinf, beta1, ey);
-      if (r.Mn - r.Pn * eDisM > 0) lo = mid; else hi = mid;
-    }
-    const cSol = (lo + hi) / 2;
-    const rSol = evalSectionAtC(cSol, p, reinf, beta1, ey);
-    const capP = Math.min(rSol.phiPn, Pmax);
-    return { phiPn: capP, phiMn: capP * eDisM, rawPhiPn: rSol.phiPn, c: cSol, capped: rSol.phiPn > Pmax, phi: rSol.phi };
+    const Pu = 1.2 * p.pd + 1.6 * p.pl;
+    const muEff = Pu > 0 && Number.isFinite(eDisMm) ? (Pu * eDisMm) / 1000 : p.mu;
+    const Ag = p.b * p.h;
+    const phiComp = p.trans === 'espiral' ? 0.75 : 0.65;
+    const Po = (0.85 * p.fc * (Ag - reinf.Ast) + reinf.Ast * p.fy) / 1000;
+    const env = M.verifyDemandOnEnvelope(Pu, muEff, { ...p, pu: Pu }, reinf, beta1, ey, Po, phiComp * Po, Pmax);
+    return {
+      phiPn: env.phiPn,
+      phiMn: env.phiMn,
+      phiMnAtPu: env.phiMnAtPu,
+      rawPhiPn: env.phiPn,
+      c: env.c,
+      capped: env.capped,
+      phi: env.phi,
+      insideEnvelope: env.insideEnvelope
+    };
   }
 
   function runAnalysis(p) {
@@ -2559,7 +2460,7 @@
     const maxRayR = eH > 1e-6 ? maxRayK * eH : 0;
     colOverlay += '<line x1="' + px(0).toFixed(1) + '" y1="' + py(0).toFixed(1) + '" x2="' + px(maxRayR).toFixed(1) + '" y2="' + py(maxRayK).toFixed(1) + '" stroke="#7c3aed" stroke-width="1.35" stroke-dasharray="4,3"/>';
 
-    const reqColor = res.pasa ? '#15803d' : '#dc2626';
+    const reqColor = res.isSafe ? '#15803d' : '#dc2626';
     const rx = px(colData.RnReq), ry = py(colData.KnReq);
     colOverlay += '<circle cx="' + rx.toFixed(1) + '" cy="' + ry.toFixed(1) + '" r="5" fill="' + reqColor + '" stroke="#ffffff" stroke-width="1.5"/>';
     const reqLblX = rx > xR - 110 ? rx - 8 : rx + 8;
@@ -2568,7 +2469,7 @@
 
     const header = '' +
       '<rect x="' + xL + '" y="10" width="' + (xR - xL) + '" height="64" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>' +
-      '<text x="' + (xL + 12) + '" y="29" font-size="12" font-weight="800" fill="#0f172a">INTERACTION DIAGRAM ' + codeName + '</text>' +
+      '<text x="' + (xL + 12) + '" y="29" font-size="11.5" font-weight="800" fill="#0f172a">REF. ' + codeName + ' (RECONSTRUIDO)</text>' +
       '<text x="' + (xL + 12) + '" y="46" font-size="10" font-weight="600" fill="#334155">f\'c = 21 MPa [3 ksi]   fy = 420 MPa [60 ksi]</text>' +
       '<text x="' + (xL + 12) + '" y="62" font-size="10" font-weight="700" fill="#1d4ed8">&gamma; = ' + gamma.toFixed(1) + '</text>' +
       '<rect x="466" y="18" width="40" height="48" fill="#e2e8f0" stroke="#334155" stroke-width="1.2"/>' +
@@ -2608,7 +2509,7 @@
       chip('e / h =', f3(eOverH), ''),
       chip('K<sub>n,req</sub> =', f3(KnReq), ''),
       chip('R<sub>n,req</sub> =', f3(RnReq), ''),
-      chip('K<sub>n,cap</sub> =', f3(KnCap), '', res.pasa ? 'ok' : 'fail'),
+      chip('K<sub>n,cap</sub> =', f3(KnCap), '', res.isSafe ? 'ok' : 'fail'),
       chip('&rho;<sub>g</sub> propuesta =', f4(res.rhog), '')
     ]);
 

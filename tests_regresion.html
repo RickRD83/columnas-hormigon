@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suite de Pruebas de Regresión — Motor de Columnas (NEC-2015 / ACI 318-25)</title>
+<style>
+  :root {
+    --bg: #f4f6f9; --surface: #ffffff; --ink: #0f172a; --ink-2: #334155;
+    --border: #cbd5e1; --ok: #15803d; --ok-bg: #dcfce7; --fail: #b91c1c; --fail-bg: #fee2e2;
+  }
+  body { margin: 0; padding: 20px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+  h1 { margin: 0 0 6px; font-size: 1.25rem; }
+  h2 { margin: 0 0 10px; font-size: 1.02rem; }
+  .summary { display: flex; gap: 12px; flex-wrap: wrap; font-weight: 700; margin-top: 10px; }
+  .pill { padding: 6px 12px; border-radius: 6px; font-variant-numeric: tabular-nums; }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); }
+  .pill.fail { background: var(--fail-bg); color: var(--fail); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 9px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+  th { background: #edf1f6; }
+  .st-pass { color: var(--ok); font-weight: 700; }
+  .st-fail { color: var(--fail); font-weight: 700; }
+  pre { background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; padding: 10px; overflow-x: auto; font-size: 0.8rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>Suite Automatizada de Pruebas de Regresión — <code>columnas_motor.js</code></h1>
+    <div>Verifica los 15 bloques exigidos + Caso de Referencia Taller_MB.pdf (Configuración A y B).</div>
+    <div class="summary" id="testSummary">Ejecutando pruebas...</div>
+  </div>
+
+  <div class="card">
+    <h2>Resultados por Caso de Prueba</h2>
+    <table>
+      <thead><tr><th>#</th><th>Categoría</th><th>Prueba</th><th>Detalle Observado</th><th>Estado</th></tr></thead>
+      <tbody id="testBody"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Comparación Exacta Caso Referencia Taller_MB.pdf (Pu = 2800 kN, Mu = 95 kN·m)</h2>
+    <pre id="tallerDump"></pre>
+  </div>
+</div>
+
+<script src="columnas_motor.js"></script>
+<script>
+(function() {
+  'use strict';
+  const M = window.ColumnasMotor;
+  const results = [];
+
+  function assert(category, name, cond, detail) {
+    results.push({ id: results.length + 1, category, name, pass: Boolean(cond), detail: String(detail || '') });
+  }
+  function near(a, b, tol) { return Math.abs(a - b) <= (tol || 1e-2); }
+
+  // 1. Predimensionamiento (cuadrada, rectangular y adopción de cuantía mínima)
+  const preSq = M.predimensionAndIterateSections({
+    pu: 2800, mu: 95, fc: 21, fy: 420, lu: 3500, r: 40, de: 10, dagg: 19,
+    rhoMin: 0.01, rhoMax: 0.015, stepMm: 10, shapeMode: 'cuadrada', k: 1.0, braced: 'si', m1m2: 0.5
+  });
+  assert('1. Predimensionamiento', 'Sección cuadrada óptima Taller_MB (480×480)',
+    preSq.selectedIter && preSq.selectedIter.b === 480 && preSq.selectedIter.h === 480 && near(preSq.bMinTeo, 474.83, 0.1),
+    'bMinTeo=' + preSq.bMinTeo.toFixed(2) + ' mm, elegida=' + (preSq.selectedIter ? preSq.selectedIter.b + 'x' + preSq.selectedIter.h : 'null'));
+
+  const preMinRho = M.evalAbacusDesign(600, 600, { pu: 500, mu: 20, fc: 28, fy: 420, r: 40, de: 10, rhoMin: 0.01 });
+  assert('1. Predimensionamiento', 'Adopta ρmín en lugar de descartar cuando ρcalc < ρmín',
+    preMinRho.adoptedMin === true && near(preMinRho.rhoReq, 0.01, 1e-6),
+    'rhoCalc=' + (preMinRho.rhoCalc * 100).toFixed(3) + '%, rhoReq=' + (preMinRho.rhoReq * 100).toFixed(2) + '%');
+
+  const preRect = M.predimensionAndIterateSections({
+    pu: 2200, mu: 180, fc: 28, fy: 420, lu: 3400, r: 40, de: 10, dagg: 19,
+    rhoMin: 0.01, rhoMax: 0.025, stepMm: 20, shapeMode: 'rectangular', fixedB: 350, aspectMax: 2.0, k: 1.0, braced: 'si', m1m2: 0.5
+  });
+  assert('1. Predimensionamiento', 'Generación de candidatas rectangulares con b fijo = 350 mm',
+    preRect.iterations.length > 0 && preRect.iterations.every(it => it.b === 350 && it.h >= 350),
+    'Candidatas=' + preRect.iterations.map(i => i.b + 'x' + i.h).join(', '));
+
+  // 2. Compresión pura y continuidad con Po
+  const colApuntes = M.analyzeDefinedColumn({
+    b: 300, h: 300, fc: 21, fy: 420, lu: 3000, r: 40, de: 10, dagg: 19,
+    caras: 2, ncara: 2, d1: 18, ninterm: 0, d2: 18, pu: 600, mu: 45, k: 1.0, braced: 'si', m1m2: 0.5
+  });
+  const evalHugeC = M.evalSectionAtC(1e7, colApuntes.p, colApuntes.reinf, colApuntes.beta1, colApuntes.ey);
+  assert('2. Compresión pura', 'Po exacto y continuidad c->inf con descuento de hormigón desplazado',
+    near(colApuntes.Po, 2015.84, 0.05) && near(colApuntes.Pmax, 1048.24, 0.05) && near(evalHugeC.Pn, colApuntes.Po, 0.05),
+    'Po=' + colApuntes.Po.toFixed(2) + ' kN, Pn(1e7)=' + evalHugeC.Pn.toFixed(2) + ' kN, Pmax=' + colApuntes.Pmax.toFixed(2) + ' kN');
+
+  // 3. Flexión pura
+  const eqPuro = colApuntes.eqPuro;
+  assert('3. Flexión pura', 'Equilibrio Pn=0 en cPuro y φ=0.90 por fluencia en tracción',
+    Math.abs(eqPuro.Pn) < 0.01 && near(eqPuro.phi, 0.90, 1e-4) && eqPuro.Mn > 0,
+    'cPuro=' + colApuntes.cPuro.toFixed(2) + ' mm, Pn=' + eqPuro.Pn.toFixed(5) + ' kN, φMn=' + eqPuro.phiMn.toFixed(2) + ' kN·m');
+
+  // 4. Flexocompresión sobre envolvente (φMn a nivel Pu)
+  assert('4. Flexocompresión', 'Aprobación dentro de envolvente mediante φMn(Pu) y D/C radial',
+    colApuntes.env.insideEnvelope === true && colApuntes.env.phiMnAtPu > colApuntes.MuEff,
+    'MuEff=' + colApuntes.MuEff.toFixed(2) + ' <= φMn(Pu)=' + colApuntes.env.phiMnAtPu.toFixed(2) + ' kN·m');
+
+  // 5. Cuantías mínimas y máximas
+  const colLowRho = M.analyzeDefinedColumn({
+    b: 500, h: 500, fc: 21, fy: 420, lu: 3000, r: 40, de: 10, dagg: 19,
+    caras: 2, ncara: 2, d1: 14, ninterm: 0, d2: 14, pu: 500, mu: 20, rhoMin: 0.01, rhoMax: 0.03, k: 1.0, braced: 'si', m1m2: 0.5
+  });
+  const colHighRho = M.analyzeDefinedColumn({
+    b: 300, h: 300, fc: 21, fy: 420, lu: 3000, r: 40, de: 10, dagg: 19,
+    caras: 4, ncara: 4, d1: 25, ninterm: 2, d2: 25, pu: 800, mu: 40, rhoMin: 0.01, rhoMax: 0.03, k: 1.0, braced: 'si', m1m2: 0.5
+  });
+  assert('5. Cuantías límite', 'Detecta incumplimiento por ρ < ρmín y ρ > ρmáx',
+    colLowRho.rhoState === M.STATES.NO_CUMPLE && colHighRho.rhoState === M.STATES.NO_CUMPLE,
+    'ρ_baja=' + (colLowRho.rhog * 100).toFixed(2) + '%, ρ_alta=' + (colHighRho.rhog * 100).toFixed(2) + '%');
+
+  // 6. Armados mixtos y Taller_MB Configuración A (4Ø20 + 8Ø18 en 480×480) y Configuración B (16Ø16)
+  const cfgA = M.analyzeDefinedColumn({
+    b: 480, h: 480, fc: 21, fy: 420, lu: 3500, r: 40, de: 10, dagg: 19,
+    caras: 4, ncara: 4, d1: 20, ninterm: 2, d2: 18,
+    pu: 2800, mu: 95, rhoMin: 0.01, rhoMax: 0.015, k: 1.0, braced: 'si', m1m2: 0.5, isManualMode: true
+  });
+  const cfgB = M.analyzeDefinedColumn({
+    b: 480, h: 480, fc: 21, fy: 420, lu: 3500, r: 40, de: 10, dagg: 19,
+    caras: 4, ncara: 5, d1: 16, ninterm: 3, d2: 16,
+    pu: 2800, mu: 95, rhoMin: 0.01, rhoMax: 0.015, k: 1.0, braced: 'si', m1m2: 0.5, isManualMode: true
+  });
+  assert('6. Armados mixtos', 'Sin doble conteo de esquinas (4Ø20 + 8Ø18 = 12 barras) y centroide ponderado y1=59.55 mm',
+    cfgA.reinf.nTot === 12 && cfgA.reinf.actualN1 === 4 && cfgA.reinf.actualN2 === 8 && near(cfgA.reinf.dp, 59.552, 0.01) && near(cfgA.reinf.Ast, 3292.39, 0.5),
+    'nTot=' + cfgA.reinf.nTot + ', Ast=' + cfgA.reinf.Ast.toFixed(2) + ' mm², y1=' + cfgA.reinf.dp.toFixed(3) + ' mm');
+
+  // 7. Secciones rectangulares
+  const colRect = M.analyzeDefinedColumn({
+    b: 350, h: 550, fc: 28, fy: 420, lu: 3500, r: 40, de: 10, dagg: 19,
+    caras: 4, ncara: 3, d1: 20, ninterm: 2, d2: 18, pu: 1800, mu: 220, k: 1.0, braced: 'si', m1m2: 0.5
+  });
+  assert('7. Sección rectangular', 'Dimensiones núcleo bcX != bcY y Ash diferenciado por dirección',
+    colRect.trans.bcY === 270 && colRect.trans.bcX === 470 && colRect.trans.AshReqY > colRect.trans.AshReqX,
+    'bcY=' + colRect.trans.bcY + ', bcX=' + colRect.trans.bcX + ', AshReqX=' + colRect.trans.AshReqX.toFixed(1) + ', AshReqY=' + colRect.trans.AshReqY.toFixed(1));
+
+  // 8. Separaciones insuficientes
+  const colCongested = M.analyzeDefinedColumn({
+    b: 250, h: 250, fc: 28, fy: 420, lu: 3000, r: 40, de: 10, dagg: 25,
+    caras: 4, ncara: 5, d1: 25, ninterm: 3, d2: 25, pu: 500, mu: 20, k: 1.0, braced: 'si', m1m2: 0.5
+  });
+  assert('8. Separación libre', 'Detecta congestión s_libre < s_libre,mín',
+    colCongested.trans.sLibreOk === false && colCongested.globalState === M.STATES.NO_CUMPLE,
+    's_libre=' + colCongested.reinf.sLibreReal.toFixed(1) + ' mm < mín=' + colCongested.trans.sLibreMin.toFixed(1) + ' mm');
+
+  // 9. Esbeltez y amplificación δns / estado PENDIENTE
+  const slendBraced = M.evalSlenderness(300, 300, { pu: 900, mu: 60, fc: 28, fy: 420, lu: 4200, k: 1.0, braced: 'si', m1m2: -0.5 });
+  const slendUnbraced = M.evalSlenderness(350, 350, { pu: 900, mu: 60, fc: 28, fy: 420, lu: 3500, k: 1.2, braced: 'no' });
+  assert('9. Esbeltez 2° orden', 'Amplifica Mc=δns·M2 en arriostrada esbelta y marca PENDIENTE en no arriostrada esbelta sin ΣPu',
+    !slendBraced.isShort && slendBraced.deltaNs > 1.0 && slendBraced.Mc > slendBraced.M2 && slendUnbraced.state === M.STATES.PENDIENTE,
+    'Arriostrada: λ=' + slendBraced.lambda.toFixed(1) + ', δns=' + slendBraced.deltaNs.toFixed(3) + '; No arriostrada: ' + slendUnbraced.state);
+
+  // 10. Confinamiento insuficiente y generación automática de alternativas
+  const badTie = M.designTransverseReinforcement(480, 480, {
+    pu: 2800, mu: 95, fc: 21, fy: 420, lu: 3500, r: 40, de: 10, dagg: 19,
+    isManualMode: true, sConfManual: 100, legsXManual: 2, legsYManual: 2
+  }, cfgA.reinf);
+  assert('10. Confinamiento', 'Detecta fallo con 2 ramas Ø10@100 y genera alternativas válidas de estribos/vinchas',
+    badTie.allOk === false && badTie.alternatives.length > 0 && badTie.alternatives[0].allOk === true,
+    '2 ramas AshProv=' + badTie.AshProvX.toFixed(1) + ' < AshReq=' + badTie.AshReqX.toFixed(1) + '; Alt[0]: ' + badTie.alternatives[0].legsX + ' ramas Ø' + badTie.alternatives[0].de + '@' + badTie.alternatives[0].sConf);
+
+  // 11. Límites axiales (Pu > 0.3 Ag f'c -> hx <= 200 mm y Pu > Pmax -> NO_CUMPLE)
+  const overAxial = M.analyzeDefinedColumn({
+    b: 480, h: 480, fc: 21, fy: 420, lu: 3500, r: 40, de: 10, dagg: 19,
+    caras: 4, ncara: 4, d1: 20, ninterm: 2, d2: 18, pu: 3100, mu: 50, k: 1.0, braced: 'si', m1m2: 0.5
+  });
+  assert('11. Límites axiales', 'Reduce hx,lím a 200 mm cuando Pu > 0.3Agf\'c y rechaza Pu > φPn,máx',
+    cfgA.trans.highAxial === true && cfgA.trans.hxLim === 200 && overAxial.env.insideEnvelope === false,
+    'hxLim=' + cfgA.trans.hxLim + ' mm; Pu=3100 > Pmax=' + overAxial.Pmax.toFixed(1) + ' -> ' + overAxial.env.state);
+
+  // 12. Transferencia de parámetros
+  const qs = M.buildTransferQuery({ b: 480, h: 480, fc: 21, fy: 420, lu: 3500, pu: 2800, mu: 95, caras: 4, ncara: 4, d1: 20, ninterm: 2, d2: 18 });
+  const parsedQs = new URLSearchParams(qs);
+  assert('12. Transferencia URL', 'Serializa ?transfer=1 preservando geometría, materiales, armado y cargas',
+    parsedQs.get('transfer') === '1' && parsedQs.get('b') === '480' && parsedQs.get('pu') === '2800' && parsedQs.get('d2') === '18',
+    qs);
+
+  // 13. Consistencia de posiciones de estribos (cero duplicación en transiciones)
+  const yPos = cfgA.trans.yPositions;
+  let strictlyIncreasing = true;
+  for (let i = 1; i < yPos.length; i++) {
+    if (yPos[i] <= yPos[i - 1] + 1e-3) strictlyIncreasing = false;
+  }
+  assert('13. Consistencia estribos', 'Posiciones reales estrictamente crecientes y suma exacta nBot + nMid + nTop',
+    strictlyIncreasing && yPos.length === (cfgA.trans.nBot + cfgA.trans.nMid + cfgA.trans.nTop),
+    'Total=' + yPos.length + ' (' + cfgA.trans.nBot + ' inf + ' + cfgA.trans.nMid + ' cent + ' + cfgA.trans.nTop + ' sup)');
+
+  // 14. Estados globales (PENDIENTE impide CUMPLE integral)
+  const colPending = M.analyzeDefinedColumn({
+    b: 350, h: 350, fc: 28, fy: 420, lu: 3600, r: 40, de: 10, dagg: 19,
+    caras: 4, ncara: 3, d1: 20, ninterm: 1, d2: 20, pu: 900, mu: 60, k: 1.2, braced: 'no'
+  });
+  assert('14. Estado global', 'No declara CUMPLE integral cuando esbeltez está PENDIENTE',
+    colPending.slend.state === M.STATES.PENDIENTE && colPending.globalState === M.STATES.PENDIENTE,
+    'slend=' + colPending.slend.state + ' => global=' + colPending.globalState);
+
+  // 15. Entradas inválidas
+  const badIn = M.validateBaseInputs({ b: 120, h: 120, fc: 5, fy: 100, lu: 100, r: 60, de: 10, pu: -50, mu: -10 });
+  assert('15. Entradas inválidas', 'Captura dimensiones, resistencias, recubrimiento y cargas inválidas',
+    badIn.valid === false && badIn.errors.length >= 5,
+    'Errores detectados: ' + badIn.errors.length);
+
+  // Render table
+  const passCount = results.filter(r => r.pass).length;
+  const failCount = results.length - passCount;
+  document.getElementById('testSummary').innerHTML =
+    '<span class="pill ok">Aprobadas: ' + passCount + ' / ' + results.length + '</span>' +
+    (failCount > 0 ? '<span class="pill fail">Fallidas: ' + failCount + '</span>' : '<span class="pill ok">0 Fallos</span>');
+
+  document.getElementById('testBody').innerHTML = results.map(r =>
+    '<tr><td>' + r.id + '</td><td>' + r.category + '</td><td>' + r.name + '</td><td>' + r.detail + '</td>' +
+    '<td class="' + (r.pass ? 'st-pass' : 'st-fail') + '">' + (r.pass ? 'PASS' : 'FAIL') + '</td></tr>'
+  ).join('');
+
+  // Dump Taller_MB Config A & Config B exact metrics
+  const dumpObj = {
+    Configuracion_A_4d20_8d18: {
+      Ast_mm2: +cfgA.reinf.Ast.toFixed(2),
+      rho_pct: +(cfgA.rhog * 100).toFixed(3),
+      y1_mm: +cfgA.reinf.dp.toFixed(2),
+      d_mm: +cfgA.reinf.d.toFixed(2),
+      gamma_exacto: +cfgA.reinf.gammaExact.toFixed(4),
+      Po_kN: +cfgA.Po.toFixed(2),
+      phiPnMax_kN: +cfgA.Pmax.toFixed(2),
+      holguraAxial_pct: +(((cfgA.Pmax - 2800) / 2800) * 100).toFixed(2),
+      phiMnAtPu_kNm: +cfgA.env.phiMnAtPu.toFixed(2),
+      cb_mm: +cfgA.cb.toFixed(2),
+      phiPb_kN: +cfgA.bal.phiPn.toFixed(2),
+      phiMb_kNm: +cfgA.bal.phiMn.toFixed(2),
+      lambda: +cfgA.slend.lambda.toFixed(2),
+      sConf_mm: cfgA.trans.sConf,
+      legs_per_dir: cfgA.trans.legsX,
+      AshReq_mm2: +cfgA.trans.AshReqGov.toFixed(2),
+      AshProv_mm2: +cfgA.trans.AshProvX.toFixed(2),
+      totalStirrups: cfgA.trans.totalStirrups,
+      globalState: cfgA.globalState
+    },
+    Configuracion_B_16d16: {
+      Ast_mm2: +cfgB.reinf.Ast.toFixed(2),
+      rho_pct: +(cfgB.rhog * 100).toFixed(3),
+      y1_mm: +cfgB.reinf.dp.toFixed(2),
+      d_mm: +cfgB.reinf.d.toFixed(2),
+      gamma_exacto: +cfgB.reinf.gammaExact.toFixed(4),
+      Po_kN: +cfgB.Po.toFixed(2),
+      phiPnMax_kN: +cfgB.Pmax.toFixed(2),
+      holguraAxial_pct: +(((cfgB.Pmax - 2800) / 2800) * 100).toFixed(2),
+      phiMnAtPu_kNm: +cfgB.env.phiMnAtPu.toFixed(2),
+      cb_mm: +cfgB.cb.toFixed(2),
+      phiPb_kN: +cfgB.bal.phiPn.toFixed(2),
+      phiMb_kNm: +cfgB.bal.phiMn.toFixed(2),
+      lambda: +cfgB.slend.lambda.toFixed(2),
+      sConf_mm: cfgB.trans.sConf,
+      legs_per_dir: cfgB.trans.legsX,
+      AshReq_mm2: +cfgB.trans.AshReqGov.toFixed(2),
+      AshProv_mm2: +cfgB.trans.AshProvX.toFixed(2),
+      totalStirrups: cfgB.trans.totalStirrups,
+      globalState: cfgB.globalState
+    }
+  };
+  document.getElementById('tallerDump').textContent = JSON.stringify(dumpObj, null, 2);
+  window.__TEST_SUMMARY__ = { total: results.length, pass: passCount, fail: failCount, dumpObj };
+})();
+</script>
+</body>
+</html>
