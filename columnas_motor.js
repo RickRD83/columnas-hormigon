@@ -48,41 +48,72 @@
     return phiComp + (0.90 - phiComp) * ((et - ey) / 0.003);
   }
 
-  function validateBaseInputs(raw) {
-    const errors = [];
-    const warnings = [];
-    const num = (k, def) => {
-      const v = Number(raw[k]);
-      return Number.isFinite(v) ? v : def;
-    };
-    const fc = num('fc', NaN);
-    const fy = num('fy', NaN);
-    const lu = num('lu', NaN);
-    const r = num('r', 40);
-    const de = num('de', 10);
-    const dagg = num('dagg', 19);
-    const pu = num('pu', 0);
-    const mu = num('mu', 0);
+  const blank = v => v == null || (typeof v === 'string' && v.trim() === '');
+  const numeric = v => (typeof v === 'number' || typeof v === 'string') && !blank(v) && Number.isFinite(Number(v));
+  const optionalNumber = v => blank(v) ? null : Number(v);
+  const normOf = p => p.normativaTransversal ?? 'sismico_nec';
+  const rhoCeiling = p => ({ sismico_nec: 0.03, sismico_aci318_25: 0.06, ordinario: 0.08 })[normOf(p)];
 
-    if (!Number.isFinite(fc) || fc < 14 || fc > 100) errors.push('La resistencia f\'c debe estar entre 14 MPa y 100 MPa.');
-    if (!Number.isFinite(fy) || fy < 240 || fy > 600) errors.push('La fluencia fy debe estar entre 240 MPa y 600 MPa.');
-    if (!Number.isFinite(lu) || lu < 400 || lu > 25000) errors.push('La longitud libre lu debe estar entre 400 mm y 25000 mm.');
-    if (!Number.isFinite(r) || r < 15 || r > 120) errors.push('El recubrimiento libre r debe estar entre 15 mm y 120 mm.');
-    if (!Number.isFinite(de) || de < 6 || de > 20) errors.push('El diámetro de estribo Øe debe estar entre 6 mm y 20 mm.');
-    if (!Number.isFinite(pu) || pu < 0) errors.push('La carga axial última Pu no puede ser negativa en este módulo de flexocompresión.');
-    if (!Number.isFinite(mu) || mu < 0) errors.push('El momento último Mu debe ingresarse en magnitud positiva (kN·m).');
-    if (raw.b !== undefined && raw.h !== undefined) {
-      const b = num('b', NaN), h = num('h', NaN);
-      if (!Number.isFinite(b) || b < 150 || !Number.isFinite(h) || h < 150) {
-        errors.push('Las dimensiones b y h deben ser al menos 150 mm.');
-      } else if (2 * (r + de + 16) >= Math.min(b, h)) {
-        errors.push('El recubrimiento y estribo dejan un núcleo nulo o inválido para las dimensiones b × h dadas.');
+  function needsMaterialReview(p) {
+    return p.fy > 550 || (normOf(p) === 'sismico_aci318_25' && ![420,550].includes(p.fy)) ||
+      (normOf(p) === 'sismico_nec' && Math.max(p.fy,p.fyt ?? p.fy) > 420);
+  }
+
+  function validateBaseInputs(raw, mode) {
+    const errors = [], warnings = [];
+    const check = (key, min, max, integer = false, optional = false) => {
+      const v = raw[key];
+      if (optional && blank(v)) return;
+      if (!numeric(v) || +v < min || +v > max || (integer && !Number.isSafeInteger(+v))) {
+        errors.push(key + ' requiere un ' + (integer ? 'entero' : 'número finito') + ' entre ' + min + ' y ' + max + '.');
       }
-      if (Math.min(b, h) < 300) {
-        warnings.push('Dimensión menor < 300 mm: para pórticos especiales sísmicos (NEC-SE-HM / ACI 318-25 §18.7.2.1) el lado mínimo es 300 mm.');
+    };
+    for (const [key, min, max] of [
+      ['fc',14,100], ['fy',240,600], ['lu',400,25000], ['pu',0,1e12], ['mu',0,1e12],
+      ['r',15,120], ['de',6,20], ['dagg',1,100]
+    ]) check(key, min, max);
+    // Las claves omitidas admiten los valores históricos. Un campo obligatorio enviado vacío es un error.
+    for (const [key, min, max] of [
+      ['k',0.01,10], ['fyt',100,600], ['rhoMin',0.01,rhoCeiling(raw)], ['rhoMax',0.01,rhoCeiling(raw)]
+    ]) if (key in raw) check(key,min,max);
+    for (const key of ['m1m2','m1m2Perp']) check(key,-1,1,false,true);
+    check('betaDns',0,1,false,true);
+    if (!(rhoCeiling(raw) > 0)) errors.push('Criterio transversal desconocido.');
+    if ('braced' in raw && !['si','no','arriostrado','no_arriostrado',true,false].includes(raw.braced)) errors.push('Condición de arriostramiento inválida.');
+    if (+(raw.rhoMin ?? 0.01) > +(raw.rhoMax ?? 0.03)) errors.push('ρmín supera ρmáx.');
+    if (mode === 'defined' || 'b' in raw || 'h' in raw) {
+      for (const key of ['b','h']) check(key,150,25000);
+      if (mode === 'defined' || 'caras' in raw) {
+        check('ncara',2,100,true); check('d1',8,36);
+        if (![2,4].includes(+raw.caras)) errors.push('Seleccione 2 o 4 caras.');
+        if (+raw.caras === 4) { check('d2',8,36); check('ninterm',0,98,true); }
       }
+      const db = Math.max(+raw.d1 || 0, +raw.caras === 4 ? +raw.d2 || 0 : 0);
+      if (2 * (+raw.r + +raw.de + db) >= Math.min(+raw.b,+raw.h)) errors.push('Recubrimiento, estribos y barras dejan un núcleo insuficiente.');
     }
-    return { valid: errors.length === 0, errors, warnings };
+    for (const key of ['sCentralManual','sConfManual']) check(key,Math.max(1,+raw.de || 1),25000,false,true);
+    for (const key of ['legsXManual','legsYManual']) check(key,2,100,true,true);
+    if (mode === 'search') {
+      for (const [key,min,max] of [['dimMin',150,25000],['dimMax',150,25000],['stepMm',10,25000],['aspectMax',1,100]]) {
+        if (key in raw) check(key,min,max,key !== 'aspectMax');
+      }
+      check('fixedB',150,25000,false,true);
+      if (+(raw.dimMin ?? 300) > +(raw.dimMax ?? 1200)) errors.push('La dimensión mínima supera la máxima.');
+      if (!blank(raw.fixedB) && (+raw.fixedB < +(raw.dimMin ?? 300) || +raw.fixedB > +(raw.dimMax ?? 1200))) errors.push('El ancho fijo está fuera del intervalo permitido.');
+      if ('shapeMode' in raw && !['cuadrada','rectangular','ambas'].includes(raw.shapeMode)) errors.push('Geometría de búsqueda desconocida.');
+      if ('sortBy' in raw && !['menor_seccion','menor_barras','menor_acero','facilidad_constructiva'].includes(raw.sortBy)) errors.push('Criterio de selección desconocido.');
+      if ('commercialDiams' in raw && (!Array.isArray(raw.commercialDiams) || !raw.commercialDiams.length ||
+          !raw.commercialDiams.every(d => Number.isFinite(d) && d >= 8 && d <= 36))) errors.push('Catálogo de diámetros longitudinales inválido.');
+    }
+    return { valid: !errors.length, errors, warnings };
+  }
+
+  function normalizeInputs(p) {
+    const out = { ...p };
+    for (const key of ['pu','mu','fc','fy','lu','r','de','dagg','b','h','d1','d2','caras','ncara','ninterm','k','fyt','rhoMin','rhoMax','stepMm','dimMin','dimMax','aspectMax']) {
+      if (key in p) out[key] = Number(p[key]);
+    }
+    return out;
   }
 
   function layerSymbol(idx, total) {
@@ -98,14 +129,20 @@
   function buildReinforcementSection(params) {
     const b = Number(params.b);
     const h = Number(params.h);
-    const r = Number(params.r || 40);
-    const de = Number(params.de || 10);
+    const r = Number(params.r ?? 40);
+    const de = Number(params.de ?? 10);
     const is4 = Number(params.caras) === 4;
-    const d1 = Math.max(8, Number(params.d1 || 18));
-    const d2 = is4 ? Math.max(8, Number(params.d2 || d1)) : d1;
-    const nCara = Math.max(2, Math.round(Number(params.ncara || params.nCara || 2)));
-    const nInterm = is4 ? Math.max(0, Math.round(Number(params.ninterm !== undefined ? params.ninterm : (params.nInterm || 0)))) : 0;
+    const d1 = Number(params.d1 ?? 18);
+    const d2 = is4 ? Number(params.d2 ?? d1) : d1;
+    const nCara = Number(params.ncara ?? params.nCara ?? 2);
+    const nInterm = is4 ? Number(params.ninterm ?? params.nInterm ?? 0) : 0;
 
+    if (![b,h,r,de,d1,d2].every(v => Number.isFinite(v) && v > 0) ||
+        !Number.isInteger(nCara) || nCara < 2 || nCara > 100 ||
+        !Number.isInteger(nInterm) || nInterm < 0 || nInterm > 98 ||
+        2 * (r + de + Math.max(d1,d2)) >= Math.min(b,h)) {
+      throw new RangeError('Geometría o cantidad de barras inválida.');
+    }
     const a1 = barArea(d1);
     const a2 = barArea(d2);
 
@@ -230,7 +267,7 @@
       hxH = cc;
     }
 
-    const sLibreReal = is4 ? Math.min(sClearB, sClearH) : sClearB;
+    const sLibreReal = Math.min(sClearB, sClearH);
     const hxMax = is4 ? Math.max(hxB, hxH) : hxB;
     const dp = layers[0].y;
     const d = layers[layers.length - 1].y;
@@ -585,22 +622,29 @@
   // ==========================================================================
   function evalSlenderness(b, h, p) {
     const braced = (p.braced === 'si' || p.braced === 'arriostrado' || p.braced === true);
-    const k = Number(p.k || 1.0);
-    const lu = Number(p.lu || p.H || 3000);
+    const k = Number(p.k ?? 1), lu = Number(p.lu ?? p.H);
+    if (![p.pu,p.mu].every(v => Number.isFinite(v) && v >= 0) ||
+        (!blank(p.betaDns) && (!numeric(p.betaDns) || +p.betaDns<0 || +p.betaDns>1)) ||
+        ![b,h,k,lu,p.fc].every(v => Number.isFinite(v) && v > 0) ||
+        [p.m1m2,p.m1m2Perp].some(v => !blank(v) && (!numeric(v) || Math.abs(Number(v))>1))) {
+      throw new RangeError('Dimensiones, k, longitud o relación de momentos inválidos.');
+    }
     const rGiro = 0.30 * h; // Análisis alrededor del eje perpendicular al peralte h
     const rGiroWeak = 0.30 * Math.min(b, h);
-    const lambda = (k * lu) / rGiro;
-    const lambdaWeak = (k * lu) / rGiroWeak;
-
-    // Convención ACI 318-25 §6.2.5.1(b): M1/M2 negativo en curvatura simple, positivo en doble curvatura
-    const hasM1M2 = p.m1m2 !== undefined && p.m1m2 !== '' && p.m1m2 !== null && !Number.isNaN(Number(p.m1m2));
-    const m1m2 = hasM1M2 ? clamp(Number(p.m1m2), -1, 1) : -0.5;
-    const lambdaLim = braced ? Math.min(40, 34 + 12 * m1m2) : 22;
+    const lambda = k * lu / rGiro;
+    const lambdaWeak = k * lu / rGiroWeak;
+    const lambdaPerp = k * lu / (0.30 * b);
+    const hasM1M2 = !blank(p.m1m2);
+    const m1m2 = optionalNumber(p.m1m2);
+    // Si falta la relación, 22 es el mínimo de 34 + 12 M1/M2 para [-1,1].
+    const limit = ratio => braced && !blank(ratio) ? Math.min(40, 34 + 12 * Number(ratio)) : 22;
+    const lambdaLim = limit(m1m2);
+    const perpLimit = limit(p.m1m2Perp);
     const isShort = lambda <= lambdaLim;
 
     const Ec = 4700 * Math.sqrt(p.fc);
     const Ig = (b * Math.pow(h, 3)) / 12;
-    const betaDns = Number.isFinite(Number(p.betaDns)) ? clamp(Number(p.betaDns), 0, 1) : 0.60;
+    const betaDns = !blank(p.betaDns) && Number.isFinite(Number(p.betaDns)) ? clamp(Number(p.betaDns), 0, 1) : 0.60;
     const EIeff = (0.40 * Ec * Ig) / (1 + betaDns); // ACI 318-25 Ec. 6.6.4.4.4a
     const Pc = (Math.PI * Math.PI * EIeff) / Math.pow(k * lu, 2) / 1000; // kN
 
@@ -615,13 +659,10 @@
     let Mc = M2;
     let reason = 'Columna corta en la dirección analizada (λ ≤ λ_lím); se desprecian efectos de segundo orden.';
 
-    if (!isShort) {
-      if (lambda > 100) {
-        state = STATES.NO_CUMPLE;
-        magState = STATES.NO_CUMPLE;
-        reason = 'Esbeltez excesiva λ = ' + lambda.toFixed(2) + ' > 100 (ACI 318-25 §6.2.6): requiere análisis estructural completo de segundo orden o aumentar sección.';
-      } else if (braced) {
-        Cm = clamp(0.60 - 0.40 * m1m2, 0.40, 1.0);
+    if (p.pu === 0) reason = 'Sin compresión axial en esta combinación. Se conserva el momento de primer orden.';
+    if (!isShort && p.pu > 0) {
+      if (braced) {
+        Cm = !hasM1M2 || M2min >= p.mu || p.transverseLoad ? 1 : 0.60 - 0.40 * m1m2;
         if (p.pu >= 0.75 * Pc) {
           state = STATES.NO_CUMPLE;
           magState = STATES.NO_CUMPLE;
@@ -633,13 +674,13 @@
           if (!hasM1M2) {
             state = STATES.PENDIENTE;
             magState = STATES.PENDIENTE;
-            reason = 'Columna esbelta (λ > λ_lím): se estimó δns con M1/M2 = -0.5 por defecto; confirme la relación real de momentos extremos M1/M2 y βdns.';
+            reason = 'Columna esbelta (λ > λ_lím): el cribado conservador no permite omitir la amplificación. Confirme los momentos extremos.';
           } else {
-            state = deltaNs <= 1.40 ? STATES.CUMPLE : STATES.NO_CUMPLE;
+            state = deltaNs <= 1.40 ? STATES.CUMPLE : STATES.PENDIENTE;
             magState = state;
             reason = deltaNs <= 1.40
               ? 'Columna esbelta arriostrada: momento amplificado Mc = δns·M2 calculado y aplicado (δns = ' + deltaNs.toFixed(3) + ' ≤ 1.40).'
-              : 'Factor de amplificación δns = ' + deltaNs.toFixed(3) + ' > 1.40 (ACI 318-25 §6.2.6): aumente la rigidez de la sección.';
+              : 'Factor de amplificación δns = ' + deltaNs.toFixed(3) + ' > 1.40. Se aplicó Mc a la envolvente. Verifique por análisis los momentos de extremo de primer y segundo orden (ACI §6.2.5.3).';
           }
         }
       } else {
@@ -650,28 +691,134 @@
       }
     }
 
+    const flexState = state;
+    const pcPerp = Pc * (b/h)**2;
+    let perpState = lambdaPerp <= perpLimit || p.pu === 0 ? STATES.CUMPLE : STATES.PENDIENTE;
+    if (braced && lambdaPerp > (blank(p.m1m2Perp) ? 40 : perpLimit) && p.pu >= 0.75*pcPerp) {
+      perpState = state = STATES.NO_CUMPLE;
+      reason += ' Inestabilidad perpendicular: Pu alcanza 0.75 Pc en ese eje.';
+    }
+    if (perpState === STATES.PENDIENTE) {
+      if (state === STATES.CUMPLE) state = STATES.PENDIENTE;
+      reason += ' Dirección perpendicular pendiente: confirme la relación de momentos de ese eje o evalúe demanda y segundo orden fuera del plano.';
+    }
     // Chequeo de columna corta sísmica cautiva (lu < 4*min(b,h))
-    const isCaptiveShort = lu < 4 * Math.min(b, h);
+    const isCaptiveShort = lu < 4 * Math.max(b, h);
+    if (isCaptiveShort && normOf(p) === 'sismico_nec') {
+      if (state === STATES.CUMPLE) state = STATES.PENDIENTE;
+      reason += ' Verifique si los muros interrumpidos producen columna cautiva (NEC §4.3.5) y si se requiere confinamiento en toda la altura.';
+    }
 
     return {
       braced, k, lu, rGiro, rGiroWeak, lambda, lambdaWeak,
-      m1m2, hasM1M2, lambdaLim, isShort,
+      m1m2, hasM1M2, lambdaLim, isShort, lambdaPerp, perpLimit, perpState, flexState, pcPerp,
       Ec, Ig, betaDns, EIeff, Pc,
       eMin, M2min, M2, Cm, deltaNs, Mc,
       state, magState, reason,
       isCaptiveShort,
-      weakAxisWarning: b < h && lambdaWeak > lambdaLim
+      weakAxisWarning: perpState !== STATES.CUMPLE
     };
   }
 
   // ==========================================================================
   // Diseño y Detallado del Refuerzo Transversal (NEC-SE-HM 2015 / ACI 318-25)
   // ==========================================================================
+  // Índices sobre dos caras opuestas. Una vincha necesita una barra real en cada extremo.
+  function makeCrosstie(a,b,axis,size,de) {
+    const direction = a[axis] < size/2 ? -1 : 1;
+    const along = axis === 'z' ? 'y' : 'z';
+    const innerR = (de <= 16 ? 2 : 3)*de;
+    const radius = innerR + de/2;
+    const extension = Math.max(6*de,75);
+    const point = (u,v) => ({ [along]:u, [axis]:v });
+    // Dos ganchos de 135°. La superficie interior en la corona apoya sobre la barra.
+    const bend = (bar,end) => {
+      const u = bar[along] - end*(innerR-bar.dia/2);
+      const v = bar[axis], diagonal = Math.SQRT1_2;
+      const arcEnd = point(u+end*radius*diagonal,v-direction*radius*diagonal);
+      const tip = point(arcEnd[along]-end*extension*diagonal,arcEnd[axis]-direction*extension*diagonal);
+      return { center:point(u,v), tangent:point(u,v+direction*radius), arcEnd,tip,
+        // El SVG de la sección usa y horizontal y z vertical.
+        sweep:Number((along === 'y' ? 1 : -1)*end*direction < 0) };
+    };
+    const near = bend(a,-1), far = bend(b,1);
+    return { a,b,axis,coord:near.tangent[axis],near,far,radius,extension,
+      fits:near.tip[along] < far.tip[along] && innerR >= a.dia/2 };
+  }
+
+  function tieFace(near, far, axis, count, size, cover, de, allBarsRequired) {
+    const n = near.length;
+    const indices = Array.from({ length: Math.min(count,n) }, (_,i) =>
+      Math.round(i * (n - 1) / (Math.min(count,n) - 1)));
+    const hooks = [];
+    const coords = [], supported = [];
+    let maxBarGap = 0, maxLegGap = 0, supportOk = count <= n;
+    for (const [i,index] of indices.entries()) {
+      const a = near[index], b = far[index];
+      const exterior = index === 0 || index === n - 1;
+      const hook = exterior ? null : makeCrosstie(a,b,axis,size,de);
+      const coord = hook ? hook.coord : (index === 0 ? cover + de/2 : size-cover-de/2);
+      coords.push(coord);
+      supported.push(a[axis]);
+      if (hook) {
+        hooks.push(hook);
+        if (!hook.fits || [hook.near,hook.far].some(bend =>
+          [bend.tip[axis],coord].some(v => v-de/2 < cover+de || v+de/2 > size-cover-de))) supportOk = false;
+      }
+      if (i) {
+        const prev = indices[i-1];
+        if (coord - coords[i-1] < de) supportOk = false;
+        maxLegGap = Math.max(maxLegGap, coord - coords[i-1]);
+        maxBarGap = Math.max(maxBarGap, a[axis] - near[prev][axis]);
+        if (index - prev > (allBarsRequired ? 1 : 2)) supportOk = false;
+        for (let j = prev + 1; j < index; j++) {
+          const bar = near[j];
+          if ([near[prev],a].some(end => Math.abs(bar[axis] - end[axis]) - (bar.dia + end.dia)/2 > 150)) supportOk = false;
+        }
+      }
+    }
+    return { coords, supported, hooks, maxBarGap, maxLegGap, supportOk };
+  }
+
+  function tiePositions(lu, lo, sConf, sCentral, seismic, minPitch) {
+    if (![lu,sConf,sCentral].every(v => Number.isFinite(v) && v >= 1) || lu > 25000) {
+      throw new RangeError('Longitud o separación inválida para el despiece.');
+    }
+    if (!seismic) {
+      const count = Math.max(1,Math.ceil(lu / sCentral));
+      const step = lu / count;
+      return { yPositions: Array.from({length: count}, (_,i) => (i+0.5)*step), nBot: 0, nMid: count, nTop: 0,
+        totalStirrups: count, LconfReal: 0, LcentReal: lu, sConfReal: null, sCentralReal: count > 1 ? step : null };
+    }
+    const first = Math.min(50,sConf/2);
+    let n = Math.max(1,Math.ceil((Math.min(lo,lu/2) - first) / sConf));
+    let end = Math.min(lu/2, first + n*sConf);
+    if (lu-2*end < minPitch) {
+      end = lu/2;
+      n = Math.ceil((end-first)/sConf);
+    }
+    const endStep = (end-first)/n;
+    const bottom = Array.from({length:n+1}, (_,i) => i === n ? end : first + i*endStep);
+    const center = lu - 2*end;
+    const gaps = Math.ceil(center / sCentral);
+    const mid = Array.from({length: Math.max(0,gaps-1)}, (_,i) => end + (i+1)*center/gaps);
+    const top = bottom.slice().reverse().filter(y => lu-y > end).map(y => lu-y);
+    const yPositions = bottom.concat(mid,top);
+    return { yPositions, totalStirrups: yPositions.length, nBot: bottom.length, nMid: mid.length, nTop: top.length,
+      LconfReal: end, LcentReal: center, sConfReal: endStep, sCentralReal: gaps ? center/gaps : null };
+  }
+
   function evalTransverseConfig(b, h, p, reinf, deTry, sConfTry, legsXTry, legsYTry) {
+    if (!Number.isFinite(p.pu) || p.pu < 0 || !(rhoCeiling(p) > 0) ||
+        ![p.fc,p.fyt ?? p.fy,p.dagg ?? 19].every(v => Number.isFinite(v) && v > 0) ||
+        ![b,h,deTry,p.r].every(v => Number.isFinite(v) && v > 0) ||
+        [sConfTry,p.sCentralManual].some(v => !blank(v) && (!numeric(v) || +v < deTry))) {
+      throw new RangeError('La geometría y las separaciones deben ser finitas y físicamente positivas.');
+    }
     const normLevel = p.normativaTransversal || 'sismico_nec'; // 'sismico_nec' | 'sismico_aci318_25' | 'ordinario'
     const Ag = b * h;
-    const fyt = Number(p.fyt || p.fy || 420);
-    const lu = Number(p.lu || p.H || 3000);
+    const fyt = Number(p.fyt ?? p.fy);
+    const lu = Number(p.lu ?? p.H);
     const bcY = b - 2 * p.r; // Dimensión núcleo paralela a b (perpendicular a ramas en dirección h)
     const bcX = h - 2 * p.r; // Dimensión núcleo paralela a h (perpendicular a ramas en dirección b)
     const Ach = bcX * bcY;
@@ -679,37 +826,52 @@
 
     const highAxial = (p.pu * 1000) > (0.30 * Ag * p.fc);
     const isSeismic = normLevel !== 'ordinario';
-    const hxLim = isSeismic ? (highAxial ? 200 : 350) : 300;
-
-    // Ramas mínimas por apoyo lateral y separación máxima hx entre ramas soportadas
-    const minLegsByHxB = Math.max(2, Math.ceil((b - 2 * (p.r + deTry)) / hxLim) + 1);
-    const minLegsByHxH = Math.max(2, Math.ceil((h - 2 * (p.r + deTry)) / hxLim) + 1);
-    // Si Pu > 0.3*Ag*f'c en pórtico especial sísmico, toda barra perimetral debe tener soporte lateral (ACI 18.7.5.2f)
-    const minLegsSupportX = (isSeismic && highAxial) ? reinf.nBarsAlongB : Math.min(reinf.nBarsAlongB, Math.max(2, minLegsByHxB));
-    const minLegsSupportY = (isSeismic && highAxial && reinf.caras === 4) ? reinf.nBarsAlongH : Math.min(reinf.nBarsAlongH, Math.max(2, minLegsByHxH));
-
-    const legsX = legsXTry !== undefined && legsXTry !== null ? Number(legsXTry) : minLegsSupportX;
-    const legsY = legsYTry !== undefined && legsYTry !== null ? Number(legsYTry) : minLegsSupportY;
-
-    // hx efectivo con las ramas dispuestas
-    const hxEffB = legsX > 1 ? (b - 2 * (p.r + deTry)) / (legsX - 1) : b;
-    const hxEffH = legsY > 1 ? (h - 2 * (p.r + deTry)) / (legsY - 1) : h;
-    const hxEff = reinf.caras === 4 ? Math.max(hxEffB, hxEffH) : hxEffB;
-
+    const aci = normLevel === 'sismico_aci318_25';
+    const enhanced = isSeismic && (highAxial || (aci && p.fc > 70));
+    const hxLim = isSeismic ? (enhanced ? 200 : 350) : Infinity;
+    const first = reinf.layers[0].bars, last = reinf.layers[reinf.layers.length-1].bars;
+    const left = reinf.layers.map(l => l.bars[0]);
+    const right = reinf.layers.map(l => l.bars[l.bars.length-1]);
+    const choose = (near,far,axis,size,requested) => {
+      const make = count => tieFace(near,far,axis,count,size,p.r,deTry,enhanced);
+      const gap = face => aci ? face.maxBarGap : face.maxLegGap;
+      const needsInteriorHook = normLevel === 'sismico_nec' && size >= 500;
+      let min = enhanced ? near.length : Math.min(near.length,needsInteriorHook ? 3 : 2);
+      let face = make(min);
+      while (min < near.length && (!face.supportOk || gap(face) > hxLim)) face = make(++min);
+      if (!blank(requested)) {
+        if (!numeric(requested) || !Number.isSafeInteger(+requested) || +requested < 2) throw new RangeError('Cantidad de ramas inválida.');
+        face = make(+requested);
+      }
+      return { ...face, supportOk:face.supportOk && (!needsInteriorHook || face.hooks.length > 0), min, gap: gap(face) };
+    };
+    const xFace = choose(first,last,'z',b,legsXTry);
+    const yFace = choose(left,right,'y',h,legsYTry);
+    const minLegsSupportX = xFace.min, minLegsSupportY = yFace.min;
+    const legsX = optionalNumber(legsXTry) ?? xFace.min, legsY = optionalNumber(legsYTry) ?? yFace.min;
+    const hxEffB = xFace.gap, hxEffH = yFace.gap, hxEff = Math.max(hxEffB,hxEffH);
+    const geometryOk = xFace.supportOk && yFace.supportOk;
+    const concreteOk = p.fc >= (isSeismic ? 21 : 17);
+    const dimensionsOk = !isSeismic || (Math.min(b,h) >= 300 &&
+      (aci ? Math.min(b,h)/Math.max(b,h) >= 0.4 :
+       Math.min(b,h)/Math.max(b,h) > 0.4 || lu > 4*Math.max(b,h)));
+    const diameterOk = deTry >= (reinf.dbMax > 32 && normLevel !== 'sismico_nec' ? 13 : 10) &&
+      (normLevel !== 'sismico_nec' || deTry <= 16);
+    const longitudinalFactor = aci && p.fy > 420 ? 5 : 6;
     const Lo = isSeismic ? Math.max(h, b, lu / 6, 450) : 0;
     const so = clamp(100 + (350 - hxEff) / 3, 100, 150);
     const hMin = Math.min(b, h);
     const sConfLim = isSeismic
-      ? Math.min(hMin / 4, 6 * reinf.dbMin, so, 100)
+      ? Math.min(hMin / 4, longitudinalFactor * reinf.dbMin, so, aci ? Infinity : 100)
       : Math.min(16 * reinf.dbMin, 48 * deTry, hMin);
     const sCentralLim = isSeismic
-      ? Math.min(6 * reinf.dbMax, 150)
+      ? Math.min(longitudinalFactor * reinf.dbMin, 150)
       : Math.min(16 * reinf.dbMin, 48 * deTry, hMin);
 
-    const sConf = sConfTry !== undefined && sConfTry !== null
+    const sConf = !blank(sConfTry)
       ? Number(sConfTry)
       : Math.max(50, Math.floor(sConfLim / 5) * 5);
-    const sCentral = p.sCentralManual
+    const sCentral = !blank(p.sCentralManual)
       ? Number(p.sCentralManual)
       : Math.max(50, Math.floor(sCentralLim / 10) * 10);
 
@@ -724,7 +886,7 @@
       Ash2Y = 0.09 * sConf * bcX * (p.fc / fyt);
 
       if (normLevel === 'sismico_aci318_25' && (highAxial || p.fc > 70)) {
-        const nl = Math.max(4, (legsX >= reinf.nBarsAlongB ? reinf.nTot : 4 + 2 * Math.max(0, legsX - 2) + 2 * Math.max(0, legsY - 2)));
+        const nl = 4 + 2*(xFace.hooks.length + yFace.hooks.length);
         kf = Math.max(1.0, p.fc / 175 + 0.6);
         kn = nl > 4 ? nl / (nl - 2) : 2.0;
         Ash3X = 0.20 * kf * kn * ((p.pu * 1000) / (fyt * Ach)) * sConf * bcY;
@@ -734,60 +896,28 @@
       AshReqY = Math.max(Ash1Y, Ash2Y, Ash3Y);
     }
 
-    const AshProvX = legsX * AbEst;
-    const AshProvY = legsY * AbEst;
+    const AshProvX = xFace.coords.length * AbEst;
+    const AshProvY = yFace.coords.length * AbEst;
 
     const ashOk = !isSeismic || (AshProvX >= AshReqX - 1e-4 && AshProvY >= AshReqY - 1e-4);
-    const sConfOk = sConf <= sConfLim + 1e-4 && sConf >= 40;
-    const sCentOk = sCentral <= sCentralLim + 1e-4;
-    const hxOk = hxEff <= hxLim + 1e-4 && legsX >= minLegsSupportX && legsY >= minLegsSupportY;
+    const sConfOk = sConf <= sConfLim + 1e-8 && sConf >= 40;
+    const sCentOk = sCentral <= sCentralLim + 1e-8;
+    const hxOk = geometryOk && hxEff <= hxLim + 1e-4 && legsX >= minLegsSupportX && legsY >= minLegsSupportY;
     const sLibreMin = Math.max(40, 1.5 * reinf.dbMax, (4 / 3) * (p.dagg || 19));
     const sLibreOk = reinf.sLibreReal >= sLibreMin - 1e-4;
 
-    // Posiciones físicas reales de estribos en la altura libre lu (cero duplicación en transiciones)
-    const yPositions = [];
-    let nBot = 0, nMid = 0, nTop = 0, LconfReal = 0, LcentReal = lu;
-    if (isSeismic) {
-      const botPts = [50];
-      while (botPts[botPts.length - 1] < Lo - 1e-4 && botPts[botPts.length - 1] + sConf <= lu / 2) {
-        botPts.push(botPts[botPts.length - 1] + sConf);
-      }
-      LconfReal = botPts[botPts.length - 1];
-      const topFirst = lu - LconfReal;
-      const topPts = [];
-      for (let i = botPts.length - 1; i >= 0; i--) {
-        const yT = lu - botPts[i];
-        if (yT > LconfReal + 1e-4) topPts.push(yT);
-      }
-      LcentReal = Math.max(0, topFirst - LconfReal);
-      const midPts = [];
-      if (LcentReal > sCentral) {
-        const nSpaces = Math.ceil(LcentReal / sCentral);
-        const stepMid = LcentReal / nSpaces;
-        for (let k = 1; k < nSpaces; k++) {
-          midPts.push(LconfReal + k * stepMid);
-        }
-      }
-      nBot = botPts.length;
-      nMid = midPts.length;
-      nTop = topPts.length;
-      yPositions.push(...botPts, ...midPts, ...topPts);
-    } else {
-      for (let y = sCentral / 2; y <= lu - sCentral / 2 + 1e-4; y += sCentral) {
-        yPositions.push(y);
-      }
-      nMid = yPositions.length;
-    }
-
-    const dIntHook = 4 * deTry;
+    const minPitch = deTry + 4*(p.dagg ?? 19)/3;
+    const positions = tiePositions(lu,Lo,sConf,sCentral,isSeismic,minPitch);
+    const dIntHook = (deTry <= 16 ? 4 : 6) * deTry;
     const lExtHook = Math.max(6 * deTry, 75);
-    const allOk = ashOk && sConfOk && sCentOk && hxOk;
+    const pitchOk = [positions.sConfReal,positions.sCentralReal].every(v => v === null || v >= minPitch - 1e-8);
+    const allOk = ashOk && (!isSeismic || sConfOk) && sCentOk && hxOk && dimensionsOk && diameterOk && pitchOk && concreteOk;
 
     return {
       normLevel, isSeismic, de: deTry, AbEst, fyt,
       bcX, bcY, Ach, highAxial, hxLim, hxEffB, hxEffH, hxEff,
       minLegsSupportX, minLegsSupportY,
-      legsX, legsY,
+      legsX, legsY, xFace, yFace, geometryOk, dimensionsOk, diameterOk, pitchOk, concreteOk,
       crosstiesX: Math.max(0, legsX - 2),
       crosstiesY: Math.max(0, legsY - 2),
       Lo, so, sConfLim, sCentralLim, sConf, sCentral,
@@ -798,65 +928,44 @@
       ashOk, sConfOk, sCentOk, hxOk, allOk,
       ashState: isSeismic ? (ashOk ? STATES.CUMPLE : STATES.NO_CUMPLE) : STATES.NO_APLICA,
       state: allOk ? STATES.CUMPLE : STATES.NO_CUMPLE,
-      yPositions, totalStirrups: yPositions.length,
-      nBot, nMid, nTop, LconfReal, LcentReal,
+      ...positions,
       dIntHook, lExtHook
     };
   }
 
   function designTransverseReinforcement(b, h, p, reinf) {
-    const manualS = p.sConfManual ? Number(p.sConfManual) : null;
-    const manualLegsX = p.legsXManual ? Number(p.legsXManual) : null;
-    const manualLegsY = p.legsYManual ? Number(p.legsYManual) : null;
-
-    // Si es modo automático (sin override manual de ramas/separación), buscar ramas/s que cumplan con de actual
-    let base = evalTransverseConfig(b, h, p, reinf, p.de, manualS, manualLegsX, manualLegsY);
-    if (!p.isManualMode && !base.allOk && base.isSeismic) {
-      // Ajustar automáticamente ramas (hasta barras disponibles) o reducir sConf (hasta 60 mm) o subir Øe
-      const tryDes = [p.de, 10, 12];
-      const trySpacings = [base.sConf, 90, 80, 75, 70, 65, 60];
-      let found = null;
-      for (let dIdx = 0; dIdx < tryDes.length && !found; dIdx++) {
-        const deC = tryDes[dIdx];
-        if (deC < p.de) continue;
-        for (let lx = base.minLegsSupportX; lx <= Math.max(base.minLegsSupportX, reinf.nBarsAlongB) && !found; lx++) {
-          for (let ly = base.minLegsSupportY; ly <= Math.max(base.minLegsSupportY, reinf.nBarsAlongH) && !found; ly++) {
-            for (let sIdx = 0; sIdx < trySpacings.length && !found; sIdx++) {
-              const sC = Math.min(trySpacings[sIdx], Math.floor(base.sConfLim / 5) * 5);
-              if (sC < 55) continue;
-              const cand = evalTransverseConfig(b, h, p, reinf, deC, sC, lx, ly);
-              if (cand.allOk) found = cand;
-            }
+    const base = evalTransverseConfig(b,h,p,reinf,p.de,p.sConfManual,p.legsXManual,p.legsYManual);
+    base.alternatives = [];
+    if (base.allOk || !base.isSeismic) return base;
+    if (!base.dimensionsOk || !base.concreteOk || (!p.isManualMode && !base.diameterOk)) return base;
+    const manual = p.isManualMode;
+    const spacings = [...new Set([base.sConf,100,90,80,75,70,65,60,55,50,45,40])];
+    for (const de of manual ? [...new Set([p.de,10,12])] : [p.de]) {
+      if (de < 10 || (!blank(p.sCentralManual) && +p.sCentralManual < de) || 2*(p.r+de+reinf.dbMax) >= Math.min(b,h)) continue;
+      const section = de === p.de ? reinf : buildReinforcementSection({ ...p,b,h,de,caras:reinf.caras,
+        ncara:reinf.nCara,ninterm:reinf.nInterm,d1:reinf.d1,d2:reinf.d2 });
+      if (de === p.de && ((base.legsX === section.nBarsAlongB && base.hxEffB > base.hxLim) ||
+          (base.legsY === section.nBarsAlongH && base.hxEffH > base.hxLim))) continue;
+      for (let lx=base.minLegsSupportX; lx<=section.nBarsAlongB; lx++) {
+        for (let ly=base.minLegsSupportY; ly<=section.nBarsAlongH; ly++) {
+          for (const spacing of spacings) {
+            if (spacing > base.sConfLim) continue;
+            const cand = evalTransverseConfig(b,h,p,section,de,spacing,lx,ly);
+            if (!cand.allOk || !cand.sLibreOk) continue;
+            if (!manual) return { ...cand, alternatives: [] };
+            base.alternatives.push(cand);
+            if (base.alternatives.length === 5) return base;
           }
         }
       }
-      if (found && found.de === p.de) base = found;
     }
-
-    // Generar alternativas válidas cuando la configuración actual no cumple (Sección 10)
-    const alternatives = [];
-    if (!base.allOk) {
-      [8, 10, 12].forEach(deAlt => {
-        for (let lx = 2; lx <= Math.max(4, reinf.nBarsAlongB); lx++) {
-          const ly = Math.min(Math.max(2, reinf.nBarsAlongH), Math.max(lx, 2));
-          [100, 90, 80, 75, 65, 60].forEach(sAlt => {
-            if (alternatives.length >= 5) return;
-            const c = evalTransverseConfig(b, h, p, reinf, deAlt, sAlt, lx, ly);
-            if (c.allOk && !alternatives.some(a => a.de === deAlt && a.sConf === c.sConf && a.legsX === lx && a.legsY === ly)) {
-              alternatives.push(c);
-            }
-          });
-        }
-      });
-    }
-    base.alternatives = alternatives;
     return base;
   }
 
   // ==========================================================================
   // Búsqueda y Comparación de Armado Comercial (Sección 6)
   // ==========================================================================
-  function searchCommercialRebar(b, h, p, abacusRef) {
+  function searchCommercialRebar(b, h, p, abacusRef, bestOnly = false) {
     const Ag = b * h;
     const rhoMin = p.rhoMin !== undefined ? p.rhoMin : 0.01;
     const rhoMax = p.rhoMax !== undefined ? p.rhoMax : 0.03;
@@ -886,6 +995,7 @@
     ];
 
     const candidates = [];
+    let best = null;
     layouts.forEach(ly => {
       // En secciones cuadradas mantener simetría rotacional cuando sea posible, pero permitir 6/10/12/16
       if (b === h && ly.nCara - 2 !== ly.nInterm && Math.abs((ly.nCara - 2) - ly.nInterm) > 1) return;
@@ -893,39 +1003,56 @@
         diams.forEach(d2 => {
           if (d2 > d1 || d1 - d2 > 6) return;
           if (ly.nCara === 2 && ly.nInterm === 0 && d1 !== d2) return;
+          const n = 2*(ly.nCara + ly.nInterm);
+          const Ast = 4*barArea(d1) + (n-4)*barArea(d2);
+          const rho = Ast/Ag;
+          if (2*(p.r+p.de+Math.max(d1,d2)) >= Math.min(b,h)) return;
+          if (bestOnly) {
+            if (rho < rhoMin || rho > rhoMax ||
+                alpha*phiComp*(0.85*p.fc*(Ag-Ast)+Ast*p.fy)/1000 < p.pu) return;
+            if (best && p.sortBy !== 'facilidad_constructiva' &&
+                compareCombos({ Ag, Ast, nTot:n },best,p.sortBy) >= 0) return;
+          }
           const reinf = buildReinforcementSection({
             b, h, r: p.r, de: p.de, caras: 4,
             ncara: ly.nCara, d1, ninterm: ly.nInterm, d2
           });
           const rhoReal = reinf.Ast / Ag;
-          if (rhoReal < rhoMin * 0.80 || rhoReal > rhoMax * 1.25) return;
+          if (reinf.sLibreReal <= 0 || rhoReal < rhoMin * 0.80 || rhoReal > rhoMax * 1.25) return;
 
           const sLibreMin = Math.max(40, 1.5 * reinf.dbMax, (4 / 3) * (p.dagg || 19));
           const spacingOk = reinf.sLibreReal >= sLibreMin - 1e-4;
-          const rhoOk = rhoReal >= rhoMin - 1e-6 && rhoReal <= rhoMax + 1e-6;
+          const rhoOk = rhoReal >= rhoMin && rhoReal <= rhoMax;
 
+          if (bestOnly && !spacingOk) return;
+          const scoreBeforeTies = (d1 === d2 ? 20 : 0) +
+            Math.min(30, Math.max(0,reinf.sLibreReal - sLibreMin)*0.3) - reinf.nTot*1.5;
+          if (bestOnly && best && p.sortBy === 'facilidad_constructiva') {
+            const enhanced = normOf(p) !== 'ordinario' && (p.pu*1000 > 0.30*Ag*p.fc || (normOf(p) === 'sismico_aci318_25' && p.fc > 70));
+            const minHooks = n => enhanced ? n-2 : Math.ceil((n-1)/2)-1;
+            const upperScore = scoreBeforeTies - 4*(minHooks(reinf.nBarsAlongB)+minHooks(reinf.nBarsAlongH));
+            if (upperScore < best.constructibilityScore) return;
+          }
           const Po = (0.85 * p.fc * (Ag - reinf.Ast) + reinf.Ast * p.fy) / 1000;
           const phiPo = phiComp * Po;
           const Pmax = alpha * phiPo;
-          const env = verifyDemandOnEnvelope(p.pu, muDesign, { ...p, b, h }, reinf, beta1, ey, Po, phiPo, Pmax);
           const trans = designTransverseReinforcement(b, h, { ...p, isManualMode: false }, reinf);
 
-          const isValid = rhoOk && spacingOk && env.insideEnvelope && trans.allOk;
+          if (bestOnly && !trans.allOk) return;
           // Índice de facilidad constructiva (menor N° barras, un solo diámetro, mayor separación libre)
-          const constructibilityScore =
-            (d1 === d2 ? 20 : 0) +
-            Math.min(30, Math.max(0, reinf.sLibreReal - sLibreMin) * 0.3) -
-            reinf.nTot * 1.5 -
-            (trans.crosstiesX + trans.crosstiesY) * 4;
-
+          const constructibilityScore = scoreBeforeTies - (trans.crosstiesX + trans.crosstiesY)*4;
+          if (bestOnly && best && compareCombos({Ag,Ast:reinf.Ast,nTot:reinf.nTot,constructibilityScore},best,p.sortBy) >= 0) return;
+          const env = verifyDemandOnEnvelope(p.pu, muDesign, { ...p, b, h }, reinf, beta1, ey, Po, phiPo, Pmax);
+          const isValid = rhoOk && spacingOk && env.insideEnvelope && trans.allOk && slend.state !== STATES.NO_CUMPLE;
           const failReasons = [];
           if (rhoReal < rhoMin - 1e-6) failReasons.push('ρ < ρmín');
           if (rhoReal > rhoMax + 1e-6) failReasons.push('ρ > ρmáx');
           if (!spacingOk) failReasons.push('s_libre insuficiente');
+          if (slend.state === STATES.NO_CUMPLE) failReasons.push('Estabilidad insuficiente');
           if (!env.insideEnvelope) failReasons.push('Capacidad insuficiente');
           if (!trans.allOk) failReasons.push('Confinamiento no factible');
 
-          candidates.push({
+          const candidate = {
             key: b + 'x' + h + '_' + ly.nCara + '_' + ly.nInterm + '_' + d1 + '_' + d2,
             b, h, Ag,
             nCara: ly.nCara, nInterm: ly.nInterm, d1, d2,
@@ -941,35 +1068,39 @@
             dcGov: env.dcGov,
             holguraAxialPct: p.pu > 0 ? ((Pmax - p.pu) / p.pu) * 100 : 0,
             isValid,
-            state: isValid ? STATES.CUMPLE : STATES.NO_CUMPLE,
-            statusLabel: isValid ? 'VÁLIDA' : failReasons.join(', '),
+            state: isValid ? slend.state : STATES.NO_CUMPLE,
+            statusLabel: isValid ? (slend.state === STATES.CUMPLE ? 'VÁLIDA' : 'Estabilidad pendiente') : failReasons.join(', '),
             constructibilityScore,
             reinf, env, trans
-          });
+          };
+          if (!bestOnly) candidates.push(candidate);
+          else if (isValid && (!best || compareCombos(candidate,best,p.sortBy) < 0)) best = candidate;
         });
       });
     });
 
-    return candidates;
+    return bestOnly ? (best ? [best] : []) : candidates;
+  }
+
+  function compareCombos(a,b,criterion) {
+    if (criterion === 'menor_seccion' && a.Ag !== b.Ag) return a.Ag-b.Ag;
+    if (criterion === 'menor_barras' && a.nTot !== b.nTot) return a.nTot-b.nTot;
+    if (criterion === 'facilidad_constructiva' && a.constructibilityScore !== b.constructibilityScore)
+      return b.constructibilityScore-a.constructibilityScore;
+    return a.Ast-b.Ast || a.nTot-b.nTot || a.Ag-b.Ag;
   }
 
   function sortRebarAlternatives(list, criterion) {
-    const arr = list.slice();
-    arr.sort((a, b) => {
-      if (a.isValid !== b.isValid) return a.isValid ? -1 : 1;
-      if (criterion === 'menor_seccion') return (a.Ag - b.Ag) || (a.Ast - b.Ast) || (a.nTot - b.nTot);
-      if (criterion === 'menor_barras') return (a.nTot - b.nTot) || (a.Ast - b.Ast);
-      if (criterion === 'facilidad_constructiva') return (b.constructibilityScore - a.constructibilityScore) || (a.Ast - b.Ast);
-      // Por defecto: menor área de acero Ast
-      return (a.Ast - b.Ast) || (a.nTot - b.nTot);
-    });
-    return arr;
+    return list.slice().sort((a,b) => Number(b.isValid)-Number(a.isValid) || compareCombos(a,b,criterion));
   }
 
   // ==========================================================================
   // Predimensionamiento Automático e Iteración de Secciones (Sección 5)
   // ==========================================================================
-  function predimensionAndIterateSections(p) {
+  function predimensionAndIterateSections(p, referenceOnly = false) {
+    const validation = validateBaseInputs(p,'search');
+    if (!validation.valid) return { validation, iterations: [], selectedIter: null, reason: validation.errors.join(' ') };
+    p = normalizeInputs(p);
     const rhoMin = p.rhoMin !== undefined ? p.rhoMin : 0.01;
     const rhoMax = p.rhoMax !== undefined ? p.rhoMax : 0.03;
     const alpha = p.trans === 'espiral' ? 0.85 : 0.80;
@@ -978,97 +1109,69 @@
 
     const PnReq = p.pu / phiAlpha;
     const fpMax = (1 - rhoMax) * (0.85 * p.fc) + rhoMax * p.fy;
-    const AgReqAxial = p.pu > 0 ? (PnReq * 1000) / fpMax : 90000;
+    const AgReqAxial = (PnReq * 1000) / fpMax;
     const bMinTeo = Math.sqrt(AgReqAxial);
     const AgSismo = (p.pu * 1000) / (0.44 * p.fc);
     const AgRap = (p.pu * 1000) / (0.50 * p.fc);
 
-    const step = Math.max(10, Number(p.stepMm || 10));
-    const dimMin = Math.max(250, Number(p.dimMin || 300));
-    const dimMax = Math.max(dimMin + step, Number(p.dimMax || 1200));
-    const shapeMode = p.shapeMode || 'cuadrada'; // 'cuadrada' | 'rectangular' | 'ambas'
-    const aspectMax = Math.max(1.0, Number(p.aspectMax || 2.0));
-    const fixedB = p.fixedB ? Number(p.fixedB) : null;
-
-    const baseSide = clamp(Math.ceil(bMinTeo / step) * step, dimMin, dimMax);
-    const candidatePairs = [];
-    const addPair = (b, h) => {
-      if (b < dimMin || h < dimMin || b > dimMax || h > dimMax) return;
-      const ratio = Math.max(b, h) / Math.min(b, h);
-      if (ratio > aspectMax + 1e-6) return;
-      if (!candidatePairs.some(x => x.b === b && x.h === h)) candidatePairs.push({ b, h });
-    };
-
-    if (shapeMode === 'cuadrada' || shapeMode === 'ambas') {
-      [-3, -2, -1, 0, 1, 2, 3].forEach(k => {
-        const s = baseSide + k * step;
-        addPair(s, s);
-      });
-    }
-    if (shapeMode === 'rectangular' || shapeMode === 'ambas') {
-      const bChoices = fixedB ? [fixedB] : [
-        Math.max(dimMin, Math.floor((baseSide * 0.8) / step) * step),
-        Math.max(dimMin, Math.floor((baseSide * 0.9) / step) * step),
-        baseSide
-      ];
-      bChoices.forEach(bVal => {
-        const hEst = Math.ceil((AgReqAxial / bVal) / step) * step;
-        [-2, -1, 0, 1, 2, 3].forEach(k => {
-          const hVal = hEst + k * step;
-          if (hVal < bVal) return;
-          if (shapeMode === 'rectangular' && bVal === hVal && !fixedB) return;
-          addPair(bVal, hVal);
-        });
-      });
-    }
-
-    candidatePairs.sort((a, b) => (a.b * a.h - b.b * b.h) || (a.h - b.h));
-
-    const iterations = candidatePairs.map(pair => {
-      const slend = evalSlenderness(pair.b, pair.h, p);
-      const ab = evalAbacusDesign(pair.b, pair.h, { ...p, muMagnified: slend.Mc, rhoMin });
-      const rebarList = sortRebarAlternatives(searchCommercialRebar(pair.b, pair.h, p, ab), p.sortBy || 'menor_acero');
-      const validCombos = rebarList.filter(c => c.isValid);
-
-      let accepted = false;
-      let reason = '';
-      if (slend.state === STATES.NO_CUMPLE) {
-        reason = 'Descartada por esbeltez / pandeo (' + slend.reason + ').';
-      } else if (ab.rhoCalc > rhoMax + 0.003 && validCombos.length === 0) {
-        reason = 'Descartada: cuantía requerida (' + (ab.rhoCalc * 100).toFixed(2) + '%) supera ρmáx (' + (rhoMax * 100).toFixed(2) + '%).';
-      } else if (validCombos.length === 0) {
-        reason = 'Descartada: ninguna combinación comercial cumple simultáneamente envolvente (M,P), ρmáx, s_libre y confinamiento.';
-      } else {
-        accepted = true;
-        reason = ab.adoptedMin
-          ? 'Aceptada (adopta cuantía mínima normativa ρmín = ' + (rhoMin * 100).toFixed(2) + '%; ' + validCombos.length + ' armados válidos).'
-          : 'Aceptada: cumple flexocompresión, cuantía y detallado (' + validCombos.length + ' alternativas válidas).';
+    const summary = { validation, PnReq, fpMax, AgReqAxial, bMinTeo, AgSismo, AgRap };
+    const iterations = [];
+    if (referenceOnly) return { ...summary, iterations, selectedIter: null };
+    const step = p.stepMm ?? 10, lo = p.dimMin ?? 300, hi = p.dimMax ?? 1200;
+    const mode = p.shapeMode ?? 'cuadrada', ratio = p.aspectMax ?? 2;
+    const fixed = optionalNumber(p.fixedB), criterion = p.sortBy ?? 'menor_acero';
+    const diameters = p.commercialDiams ?? COMMERCIAL_DIAMS_DEFAULT;
+    const maxArea = 16*barArea(Math.max(...diameters))/rhoMin;
+    const widths = [];
+    if (fixed !== null) widths.push(fixed);
+    else for (let b=lo; b<=hi && b*b<=maxArea; b+=step) widths.push(b);
+    const pairs = [];
+    for (const b of widths) {
+      if (mode !== 'rectangular' && b*b <= maxArea) pairs.push([b,b]);
+      if (mode === 'cuadrada') continue;
+      const start = lo + step*Math.max(0,Math.ceil((Math.max(b,AgReqAxial/b)-lo)/step));
+      for (let h=start; h<=Math.min(hi,b*ratio,maxArea/b); h+=step) {
+        if (h !== b || (mode === 'rectangular' && fixed !== null)) pairs.push([b,h]);
       }
-
-      return {
-        b: pair.b, h: pair.h, Ag: pair.b * pair.h,
-        slend, ab,
-        validCombos,
-        allCombos: rebarList,
-        bestCombo: validCombos[0] || rebarList[0] || null,
-        accepted,
-        state: accepted ? (slend.state === STATES.PENDIENTE ? STATES.PENDIENTE : STATES.CUMPLE) : STATES.NO_CUMPLE,
-        reason
+    }
+    pairs.sort(([a,b],[c,d]) => a*b-c*d || b-d);
+    let selectedIter = null, pendingIter = null;
+    for (const [b,h] of pairs) {
+      const Ag = b*h;
+      if ((p.pu > 0 && Ag < AgReqAxial) || Ag > maxArea || 2*(p.r+p.de+Math.min(...diameters)) >= b) continue;
+      if (p.de < 10 || p.fc < (normOf(p) === 'ordinario' ? 17 : 21)) continue;
+      if (normOf(p) !== 'ordinario' && b < 300) continue;
+      if (selectedIter && criterion === 'menor_seccion' && Ag > selectedIter.Ag) break;
+      if (selectedIter && criterion === 'menor_acero' && rhoMin*Ag > selectedIter.bestCombo.Ast) break;
+      const slend = evalSlenderness(b,h,p);
+      if (slend.state === STATES.NO_CUMPLE) continue;
+      const best = searchCommercialRebar(b,h,p,null,true)[0];
+      const provisional = slend.state === STATES.PENDIENTE || p.trans === 'espiral' || needsMaterialReview(p);
+      const state = !best ? STATES.NO_CUMPLE : provisional ? STATES.PENDIENTE : STATES.CUMPLE;
+      let abacus, combos;
+      const it = { b,h,Ag,slend,state,bestCombo:best ?? null,accepted:state === STATES.CUMPLE,
+        reason: !best ? 'Ningún armado del catálogo satisface resistencia, cuantía y detallado.' :
+          provisional ? 'Sección provisional. ' + slend.reason : 'Cumple los controles evaluados.',
+        get ab() { return abacus ??= evalAbacusDesign(b,h,{...p,muMagnified:slend.Mc}); },
+        get allCombos() { return combos ??= sortRebarAlternatives(searchCommercialRebar(b,h,p),criterion); },
+        get validCombos() { return this.allCombos.filter(c => c.isValid); }
       };
-    });
-
-    const selectedIter = iterations.find(it => it.accepted) || iterations[iterations.length - 1];
-    return {
-      PnReq, fpMax, AgReqAxial, bMinTeo, AgSismo, AgRap,
-      iterations, selectedIter
-    };
+      iterations.push(it);
+      if (it.accepted && (!selectedIter || compareCombos(best,selectedIter.bestCombo,criterion)<0)) selectedIter=it;
+      if (state === STATES.PENDIENTE && (!pendingIter || compareCombos(best,pendingIter.bestCombo,criterion)<0)) pendingIter=it;
+    }
+    return { ...summary, iterations, selectedIter, pendingIter,
+      reason: selectedIter ? selectedIter.reason : pendingIter ? 'Sin solución verificada en el rango. Existen secciones pendientes de evaluación.' :
+        'Sin solución dentro del rango, la malla de dimensiones y el catálogo definidos.' };
   }
 
   // ==========================================================================
   // Análisis Integral de una Sección Definida (Examen, Completo o Manual)
   // ==========================================================================
   function analyzeDefinedColumn(p, opts) {
-    const valCheck = validateBaseInputs(p);
+    const valCheck = validateBaseInputs(p, 'defined');
+    if (!valCheck.valid) return { validation: valCheck, globalState: STATES.NO_CUMPLE, diagnostics: [] };
+    p = normalizeInputs(p);
     const Ag = p.b * p.h;
     const beta1 = calcBeta1(p.fc);
     const ey = p.fy / ES;
@@ -1077,6 +1180,7 @@
     const phiComp = isSpiral ? 0.75 : 0.65;
 
     const reinf = buildReinforcementSection(p);
+    if (reinf.sLibreReal <= 0) return { validation: { valid:false, errors:['Las barras se tocan o se superponen.'], warnings:[] }, globalState:STATES.NO_CUMPLE, diagnostics:[] };
     const rhog = reinf.Ast / Ag;
     const rhoMin = p.rhoMin !== undefined ? p.rhoMin : 0.01;
     const rhoMax = p.rhoMax !== undefined ? p.rhoMax : 0.03;
@@ -1151,16 +1255,17 @@
     const abacus = evalAbacusDesign(p.b, p.h, { ...p, muMagnified: MuEff, rhoMin, d1Ref: reinf.d1 });
 
     // Anclaje y traslapo a compresión (ACI 318-25 §25.4.9 / §25.5.5)
-    const ldc1 = (0.24 * p.fy / Math.sqrt(p.fc)) * reinf.dbMax;
+    const ldc1 = (0.24 * p.fy / Math.min(8.3,Math.sqrt(p.fc))) * reinf.dbMax;
     const ldc2 = 0.043 * p.fy * reinf.dbMax;
     const ldc = Math.max(ldc1, ldc2, 200);
-    let lsc = Math.max(0.071 * p.fy * reinf.dbMax, 300);
+    let lsc = Math.max((p.fy <= 420 ? 0.071*p.fy : 0.13*p.fy - 24)*reinf.dbMax, 300);
     const lowFcSurcharge = p.fc < 21;
     if (lowFcSurcharge) lsc *= 4 / 3;
+    if (p.fy > 550) lsc = null; // También gobierna el traslapo a tracción (§25.5.5.1).
 
     // Diagnóstico detallado de incumplimientos para Modo Manual (Sección 4.2 y 13)
     const diagnostics = [];
-    const rhoState = (rhog >= rhoMin - 1e-6 && rhog <= rhoMax + 1e-6) ? STATES.CUMPLE : STATES.NO_CUMPLE;
+    const rhoState = (rhog >= rhoMin && rhog <= rhoMax) ? STATES.CUMPLE : STATES.NO_CUMPLE;
     if (rhoState === STATES.NO_CUMPLE) {
       diagnostics.push({
         check: 'Cuantía longitudinal ρg',
@@ -1190,32 +1295,44 @@
       });
     }
     if (!trans.allOk) {
+      const causes = [
+        [!trans.concreteOk,'Resistencia de hormigón inferior al mínimo del modo seleccionado'],
+        [!trans.dimensionsOk,'Dimensiones sísmicas fuera de límites'],
+        [!trans.diameterOk,'Diámetro del estribo fuera de límites'],
+        [!trans.geometryOk,'Las ramas solicitadas carecen de barras de apoyo o dejan barras sin sujetar'],
+        [!trans.sCentOk,'Separación central adoptada '+trans.sCentral+' mm superior a '+trans.sCentralLim+' mm'],
+        [!trans.pitchOk,'Separación libre insuficiente para colocar los estribos']
+      ].filter(([failed]) => failed).map(([,message]) => message);
       diagnostics.push({
         check: 'Refuerzo transversal y confinamiento sísmico',
         obtained: 'Ash,prov = (' + trans.AshProvX.toFixed(0) + ', ' + trans.AshProvY.toFixed(0) + ') mm²; s = ' + trans.sConf + ' mm; hx = ' + trans.hxEff.toFixed(0) + ' mm',
         limit: 'Ash,req = (' + trans.AshReqX.toFixed(0) + ', ' + trans.AshReqY.toFixed(0) + ') mm²; s_máx = ' + trans.sConfLim.toFixed(0) + ' mm; hx,máx = ' + trans.hxLim + ' mm',
-        fix: 'Reduzca la separación s_conf, aumente el diámetro de estribo a Ø12 o añada ganchos suplementarios (vinchas).'
+        fix: causes.join('. ') || 'Revise Ash, las ramas apoyadas y la separación en los extremos.'
       });
     }
     if (slend.state !== STATES.CUMPLE) {
       diagnostics.push({
-        check: 'Esbeltez y efectos de segundo orden',
-        obtained: 'λ = ' + slend.lambda.toFixed(2) + (Number.isFinite(slend.deltaNs) && !slend.isShort ? ' (δns = ' + slend.deltaNs.toFixed(3) + ')' : ''),
-        limit: 'λ_lím = ' + slend.lambdaLim.toFixed(2),
-        fix: slend.state === STATES.PENDIENTE
-          ? 'Ingrese la relación de momentos extremos M1/M2 o datos de entrepiso no arriostrado, o aumente el peralte h.'
-          : 'Aumente el peralte h de la columna para reducir λ y incrementar la carga crítica de pandeo Pc.'
+        check: slend.perpState !== STATES.CUMPLE ? 'Estabilidad en la dirección perpendicular' : 'Esbeltez y estabilidad del elemento',
+        obtained: 'λ en flexión = '+slend.lambda.toFixed(2)+'; λ perpendicular = '+slend.lambdaPerp.toFixed(2),
+        limit: 'Flexión '+slend.lambdaLim.toFixed(2)+'; perpendicular '+slend.perpLimit.toFixed(2)+
+          (blank(p.m1m2Perp) ? ' (cribado conservador sin M1/M2 perpendicular)' : ''),
+        fix: slend.reason
       });
     }
 
     // Estado global estricto (Sección 13: nunca declarar CUMPLE si hay NO_CUMPLE o PENDIENTE)
+    if (isSpiral || needsMaterialReview(p)) {
+      diagnostics.push({check:'Alcance del modelo', obtained:'Grado de acero o espiral fuera del detallado verificado.',
+        limit:'Estribos rectilíneos y grados documentados.',fix:trans.normLevel === 'sismico_nec' && Math.max(p.fy,trans.fyt)>420 ? 'Identifique las posibles rótulas. En sus secciones NEC §9.2.5 limita la fluencia a 420 MPa.' : 'Verifique el detallado aplicable con la edición normativa del proyecto.'});
+    }
     const mandatoryStates = [
       valCheck.valid ? STATES.CUMPLE : STATES.NO_CUMPLE,
       rhoState,
       env.state,
       trans.sLibreOk ? STATES.CUMPLE : STATES.NO_CUMPLE,
       trans.state,
-      slend.state
+      slend.state,
+      (isSpiral || needsMaterialReview(p)) ? STATES.PENDIENTE : STATES.CUMPLE
     ];
     let globalState = STATES.CUMPLE;
     if (mandatoryStates.includes(STATES.NO_CUMPLE)) globalState = STATES.NO_CUMPLE;
@@ -1242,13 +1359,14 @@
     const keys = [
       'h', 'b', 'fc', 'fy', 'lu', 'r', 'de', 'dagg', 'k', 'braced', 'm1m2',
       'caras', 'ncara', 'd1', 'ninterm', 'd2', 'pd', 'pl', 'pu', 'mu',
-      'rhomin', 'rhomax', 'mode'
+      'rhomin', 'rhomax', 'mode', 'm1m2Perp', 'normativaTransversal', 'sConfManual', 'sCentralManual', 'legsXManual', 'legsYManual'
     ];
     keys.forEach(k => {
       if (data[k] !== undefined && data[k] !== null && data[k] !== '') {
         qp.set(k, String(data[k]));
       }
     });
+    if ('m1m2' in data && blank(data.m1m2)) qp.set('m1m2','');
     return qp.toString();
   }
 

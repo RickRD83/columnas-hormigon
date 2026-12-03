@@ -1,0 +1,83 @@
+{
+  "browser": "158.0.8127.91",
+  "origen": "file://",
+  "checks": [
+    {
+      "name": "Regresiones HTML",
+      "detail": "89/89"
+    },
+    {
+      "name": "Carga inicial",
+      "detail": "540 × 540 mm — 4Ø18 + 10Ø16 (1.04%)"
+    },
+    {
+      "name": "btnPresetRect",
+      "detail": "350 × 525 mm — 12Ø14 (1.01%)"
+    },
+    {
+      "name": "btnPresetTallerAuto",
+      "detail": "540 × 540 mm — 4Ø18 + 10Ø16 (1.04%)"
+    },
+    {
+      "name": "btnPresetCfgA",
+      "detail": "480 × 480 mm — 4Ø20 + 8Ø18 (1.43%)"
+    },
+    {
+      "name": "btnPresetCfgB",
+      "detail": "480 × 480 mm — 16Ø16 (1.40%)"
+    },
+    {
+      "name": "Cambio de gráficos",
+      "detail": "12 y 16 barras en secciones distintas"
+    },
+    {
+      "name": "Selección y adopción manual",
+      "detail": "540x540_5_2_18_16"
+    },
+    {
+      "name": "Entrada negativa",
+      "detail": "Separación s_central (mm) fuera de rango. Revise el valor ingresado."
+    },
+    {
+      "name": "Alternativa transversal",
+      "detail": "Ramas insuficientes, alternativa aplicada y recalculada"
+    },
+    {
+      "name": "Corrección de entrada y paso real",
+      "detail": "lu = 3500 mm (34 estribos)\nLo sup (650 mm): 7 estribos @ 100.00 mm\nTramo central (2200 mm): 20 estribos int. (paso real 104.76 mm)\nLo inf (650 mm): 7 uds, paso 100.00 mm\nTraslapo sísmico a tracción pendiente de verificación\nGANCHO SÍSMICO 135°\nlext = 75 mm\nDint = 40 mm\nDesarrollo compresión ldc = 439.9 mm"
+    },
+    {
+      "name": "Ida y vuelta por URL",
+      "detail": "Diseño → Integral → Examen → Diseño. Pu=2800, Ø20/18, separación 108 mm y M1/M2 perpendicular=0,5."
+    },
+    {
+      "name": "Impresión",
+      "detail": "13 páginas A4, 7 apartados de memoria visibles, 315758 bytes PDF; ambos botones invocaron impresión."
+    },
+    {
+      "name": "Móvil y teclado",
+      "detail": "360 × 800, ancho de documento 360 px, ayuda abre y cierra con Escape."
+    },
+    {
+      "name": "Sin solución",
+      "detail": "Sin solución dentro del rango, la malla de dimensiones y el catálogo definidos."
+    },
+    {
+      "name": "Cargas de servicio conocidas",
+      "detail": "Se conservan PD=400 y PL=1000 pese a tener distintos coeficientes."
+    },
+    {
+      "name": "Transferencia de espiral",
+      "detail": "El taller explicita su alcance y devuelve la espiral a Diseño Integral."
+    },
+    {
+      "name": "URL inválida",
+      "detail": "Separación s_central (mm) fuera de rango. Revise el valor ingresado."
+    },
+    {
+      "name": "Consola y excepciones",
+      "detail": "0 errores"
+    }
+  ],
+  "errors": []
+}

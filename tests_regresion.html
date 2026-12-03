@@ -49,6 +49,7 @@
 </div>
 
 <script src="columnas_motor.js"></script>
+<script src="tests/etapa2.js"></script>
 <script>
 (function() {
   'use strict';
@@ -63,9 +64,9 @@
   // 1. Predimensionamiento (cuadrada, rectangular y adopción de cuantía mínima)
   const preSq = M.predimensionAndIterateSections({
     pu: 2800, mu: 95, fc: 21, fy: 420, lu: 3500, r: 40, de: 10, dagg: 19,
-    rhoMin: 0.01, rhoMax: 0.015, stepMm: 10, shapeMode: 'cuadrada', k: 1.0, braced: 'si', m1m2: 0.5
+    rhoMin: 0.01, rhoMax: 0.015, stepMm: 10, shapeMode: 'cuadrada', sortBy:'menor_seccion', m1m2Perp:0.5, k: 1.0, braced: 'si', m1m2: 0.5
   });
-  assert('1. Predimensionamiento', 'Sección cuadrada óptima Taller_MB (480×480)',
+  assert('1. Predimensionamiento', 'Menor sección con relaciones de momentos declaradas en ambos planos (480×480)',
     preSq.selectedIter && preSq.selectedIter.b === 480 && preSq.selectedIter.h === 480 && near(preSq.bMinTeo, 474.83, 0.1),
     'bMinTeo=' + preSq.bMinTeo.toFixed(2) + ' mm, elegida=' + (preSq.selectedIter ? preSq.selectedIter.b + 'x' + preSq.selectedIter.h : 'null'));
 
@@ -205,6 +206,8 @@
   assert('15. Entradas inválidas', 'Captura dimensiones, resistencias, recubrimiento y cargas inválidas',
     badIn.valid === false && badIn.errors.length >= 5,
     'Errores detectados: ' + badIn.errors.length);
+
+  runStageTwo(M,assert);
 
   // Render table
   const passCount = results.filter(r => r.pass).length;

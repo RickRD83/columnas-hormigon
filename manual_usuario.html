@@ -229,6 +229,8 @@
       <ul>
         <li><strong>Diseño Automático (<code>columnas_diseno.html</code>):</strong> ingresa únicamente solicitaciones (<span class="math">P<sub>u</sub>, M<sub>u</sub></span>), materiales (<span class="math">f&apos;<sub>c</sub>, f<sub>y</sub></span>), longitud libre <span class="math">l<sub>u</sub></span>, rango de cuantías (<span class="math">&rho;<sub>mín</sub>, &rho;<sub>máx</sub></span>) y restricciones opcionales (cuadrada/rectangular, paso en mm, <span class="math">b<sub>mín</sub>, b<sub>máx</sub></span>). El programa itera secciones, adopta <span class="math">&rho;<sub>mín</sub></span> si el requerimiento teórico es inferior, verifica la envolvente <span class="math">(M, P)</span> y propone estribos válidos.</li>
         <li><strong>Diseño y Verificación Manual:</strong> fija libremente <span class="math">b, h</span>, número de barras, diámetros <span class="math">Ø<sub>1</sub>, Ø<sub>2</sub></span>, estribo <span class="math">Ø<sub>e</sub></span>, separaciones y número de ramas. El programa <strong>nunca sobrescribe tus datos</strong>; si algo incumple, despliega un diagnóstico indicando qué condición falla, valor obtenido, límite aplicable y cómo corregirlo.</li>
+        <li><strong>Direcciones de cálculo.</strong> El peralte h corresponde al plano de Mu y b al plano perpendicular. El formulario aplica k, longitud y arriostramiento a ambos. Usa la relación perpendicular del análisis estructural si está disponible. Si los apoyos difieren por eje o el plano perpendicular requiere amplificación, completa la estabilidad en el modelo estructural.</li>
+        <li><strong>Interpretación de los pasos.</strong> La separación adoptada es el máximo especificado para colocar estribos. El plano y la memoria muestran el paso real entre cotas consecutivas. Una alternativa de vinchas indica cuántas barras pueden abrazarse en cada cara.</li>
         <li><strong>Transición en un clic:</strong> pulsa <strong>Editar solución actual en Modo Manual</strong> para copiar instantáneamente la propuesta automática al formulario manual y refinarla.</li>
       </ul>
     </section>
@@ -237,6 +239,7 @@
       <h2>3. Datos de Entrada y Barra Rápida Sincronizada</h2>
       <p>Cada calculadora cuenta con una barra superior de texto separada por espacios sincronizada bidireccionalmente con las casillas individuales:</p>
 
+      <p>Introduce cada dato obligatorio, incluso un cero legítimo en Pu o Mu. Los puntos decimales se admiten en magnitudes continuas. Barras y ramas requieren enteros. En el taller, dejar vacío el ancho fijo libera el ancho. Dejar vacío M1/M2 conserva la incertidumbre de ese eje. Al corregir un valor inválido reaparecen el dibujo y la memoria.</p>
       <h3>Orden en columnas_diseno.html (9 valores base)</h3>
       <div class="code-sample">Pu  Mu  f'c  fy  lu  rho_max  r  phi_est  d_agg</div>
       <div class="code-sample">2800 95 21 420 3500 1.5 40 10 19</div>
@@ -273,7 +276,7 @@
       <ul>
         <li><strong>Cuatro estados normativos diferenciados:</strong> <code>Cumple</code>, <code>No cumple</code>, <code>Pendiente de evaluación</code> (por ejemplo, columna esbelta en pórtico desplazable sin datos de entrepiso <span class="math">&Sigma;P<sub>u</sub></span>) y <code>No aplica</code> (por ejemplo, <span class="math">A<sub>sh</sub></span> sísmico en elementos ordinarios o <span class="math">&delta;<sub>ns</sub></span> en columna corta). El sistema nunca declara cumplimiento integral si existe un requisito obligatorio incumplido o pendiente.</li>
         <li><strong>Diagramas de interacción y reconstrucción adimensional:</strong> el diagrama <span class="math">(M, P)</span> evalúa la capacidad de momento <span class="math">&phi;M<sub>n</sub>(P<sub>u</sub>)</span> al nivel exacto de <span class="math">P<sub>u</sub></span>; los diagramas adimensionales se identifican explícitamente como <em>reconstrucciones numéricas por compatibilidad</em> (referencia tipo <code>R3-60</code> / <code>R4-60</code>).</li>
-        <li><strong>Navegación unificada:</strong> las pestañas superiores transfieren todos los parámetros activos entre las tres calculadoras mediante <code>?transfer=1</code>.</li>
+        <li><strong>Navegación unificada:</strong> las pestañas superiores transfieren la sección y las solicitaciones mediante <code>?transfer=1</code>.</li>
       </ul>
     </section>
 
@@ -282,15 +285,15 @@
       <h3>Ejemplo paso a paso (Caso Taller_MB: Pu = 2800 kN, Mu = 95 kN·m)</h3>
       <ol>
         <li>Abre <code>columnas_diseno.html</code> y pulsa <strong>Taller_MB (Auto)</strong> (<code>f&apos;c = 21 MPa</code>, <code>fy = 420 MPa</code>, <code>lu = 3500 mm</code>, <code>&rho;máx = 1.5%</code>).</li>
-        <li>En el <strong>Paso 1</strong> verifica que el lado mínimo teórico es <code>474.83 mm</code> y que el programa descarta <code>450×450</code> y <code>470×470</code> por exceder <code>1.5%</code>, adoptando <code>480×480 mm</code>.</li>
+        <li>Comprueba el lado teórico de 474,83 mm. Con las condiciones iniciales y la opción «Menor área de acero», la búsqueda selecciona 540 × 540 mm. Puedes cambiar el criterio en el paso 3. Las dimensiones se ensayan desde el mínimo con el incremento indicado hasta el máximo permitido. Una propuesta pendiente aparece identificada como provisional.</li>
         <li>En el <strong>Paso 3</strong> compara las alternativas válidas (por ejemplo <code>16Ø16</code> con <code>Ast = 3216.99 mm²</code> o pulsa <strong>Config. A (4Ø20+8Ø18)</strong> con <code>Ast = 3292.39 mm²</code> y <code>&phi;Pn,máx = 2827.07 kN</code>).</li>
-        <li>Revisa en el <strong>Paso 5</strong> la verificación de esbeltez (<code>&lambda; = 24.31</code>) y el confinamiento sísmico (<code>4 ramas Ø10@100 mm</code> con <code>Ash,prov = 314.16 mm² &ge; 264.00 mm²</code> y <code>32</code> estribos reales).</li>
+        <li>En la configuración A, el paso 5 indica λ = 24,31 en ambos planos. Sin la relación perpendicular, la evaluación queda pendiente. Los 100 mm introducidos en el centro están dentro del límite de 108 mm y producen 35 estribos. Prueba 108 mm y revisa el alzado: el centro se divide en 21 intervalos de 104,76 mm y el total baja a 34. Con 110 mm aparece un incumplimiento.</li>
         <li>Marca los apartados deseados en la sección 4 y pulsa <strong>Imprimir Memoria / PDF</strong>.</li>
       </ol>
       <h3>Advertencias y errores frecuentes</h3>
       <ul>
         <li><strong>Signo de M1/M2 en ACI 318-25:</strong> en la expresión <span class="math">34 + 12(M<sub>1</sub>/M<sub>2</sub>)</span>, ingresa valor <strong>negativo</strong> para curvatura simple y <strong>positivo</strong> para doble curvatura.</li>
-        <li><strong>Diferencia entre NEC-SE-HM 2015 y ACI 318-25 §18.7.5.4:</strong> cuando <span class="math">P<sub>u</sub> &gt; 0.3 A<sub>g</sub> f&apos;<sub>c</sub></span>, ACI 318-25 exige adicionalmente la ecuación (c) de <span class="math">A<sub>sh</sub></span> y soporte lateral en cada barra perimetral (<span class="math">h<sub>x</sub> &le; 200 mm</span>). Selecciona en el Bloque B la norma exacta requerida por tu ejercicio o proyecto.</li>
+        <li><strong>Diferencia entre NEC-SE-HM 2015 y ACI 318-25 §18.7.5.4:</strong> cuando <span class="math">P<sub>u</sub> &gt; 0.3 A<sub>g</sub> f&apos;<sub>c</sub></span>, ACI 318-25 exige adicionalmente la ecuación (c) de <span class="math">A<sub>sh</sub></span> y soporte lateral en cada barra perimetral (<span class="math">h<sub>x</sub> &le; 200 mm</span>). Selecciona en el Bloque B el criterio transversal requerido. El taller conserva también un control conservador de apoyo por carga elevada en el modo NEC.</li>
         <li><strong>Alcance estructural:</strong> la aprobación uniaxial del programa no sustituye la revisión biaxial, cortante por capacidad <span class="math">V<sub>e</sub></span> ni diseño de nudos en proyectos reales.</li>
       </ul>
     </section>

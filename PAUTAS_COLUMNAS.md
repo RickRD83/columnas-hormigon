@@ -1,8 +1,9 @@
 # Pautas Técnicas — Diseño y Verificación de Columnas de Hormigón Armado (NEC-2015 / ACI 318-25)
 
-Guía de referencia para el conjunto de 4 páginas web offline autocontenidas:
+Manual técnico de las calculadoras offline. Las tres páginas de cálculo cargan el archivo local `columnas_motor.js`. La memoria metodológica está en `manual_ejercicios.html`.
 - **`columnas_examen.html`** — Modo Taller / Lección / Examen (verificación rápida y módulos activables).
 - **`columnas_completo.html`** — Modo Diseño Integral (desde cargas de servicio $P_D, P_L$ hasta detallado y esbeltez, con soporte para estribos y espirales).
+- **`columnas_diseno.html`** — Diseño automático, verificación manual, alzado y memoria de cálculo.
 - **`manual_usuario.html`** — Manual de Usuario de las calculadoras (modo lectura `Read`, acceso directo y retorno inteligente `?from=examen|completo`).
 - **`manual_ejercicios.html`** — Manual Metodológico con diccionario completo de símbolos, pasos en orden de cuaderno e interpretación de diagramas, conectado mediante anclas directas desde las ventanas flotantes de ayuda contextual.
 
@@ -82,16 +83,17 @@ La capacidad $\phi P_n(e_{\text{dis}})$ se resuelve por bisección sobre el diag
 - Longitud de confinamiento: $L_o = \max(h,\; b,\; l_u/6,\; 450\text{ mm})$.
 - Parámetro $s_o = \text{clamp}\!\left(100 + \frac{350 - h_x}{3},\; 100,\; 150\right)$.
 - Estribos en $L_o$: $s_{\text{conf}} \le \min(h_{\min}/4,\; 6 d_{b,\min},\; s_o,\; 100\text{ mm})$.
-- Estribos en zona central: $s_{\text{central}} \le \min(6 d_{b,\max},\; 150\text{ mm})$.
+- Estribos en zona central: $s_{\text{central}} \le \min(6 d_{b,\min},\; 150\text{ mm})$.
 
 ### Esbeltez, Pandeo y Columna Corta
-- Radio de giro: $r = 0.30 h_{\min}$; esbeltez $\lambda = k l_u / r$.
+- Radio de giro: $r_h = 0.30h,\quad r_b = 0.30b$; esbeltez $\lambda = k l_u / r$.
 - Límite de esbeltez: $\lambda \le 22$ (no arriostrada) o $\lambda \le \min(40,\; 34 + 12 M_1/M_2)$ (arriostrada).
-- Carga crítica de Euler: $P_c = \frac{\pi^2 (0.40 E_c I_g)}{(k l_u)^2}$.
-- **Columna Corta ($l_u < 4 h_{\min}$):** activa alerta crítica exigiendo $s \le \min(4 d_{b,\min},\; 100\text{ mm})$ en toda la altura libre y $P_u \le 0.20 f'_c A_g$.
+- Carga crítica de Euler: $P_c = \frac{\pi^2 (0.40 E_c I_g)/(1+\beta_{dns})}{(k l_u)^2}$.
+- **Columna cautiva.** La baja relación de altura a peralte pide revisar la presencia de muros interrumpidos. La aplicación de NEC §4.3.5 depende de ese dato y de la dirección sísmica.
 
 ### Desarrollo y Traslapo a Compresión (ACI 25.4.9 / 25.5.5)
 $$l_{dc} = \max\!\left(\frac{0.24 f_y \psi_r}{\lambda\sqrt{f'_c}} d_b,\; 0.043 f_y \psi_r d_b,\; 200\text{ mm}\right)$$
+Para $f_y \le 420$ MPa,
 $$l_{sc} = \max(0.071 f_y d_b,\; 300\text{ mm}) \quad \text{(incrementar } 1/3 \text{ si } f'_c < 21\text{ MPa)}$$
 
 ### Predimensionamiento Axial (`columnas_completo.html`)
@@ -210,9 +212,9 @@ Herramienta 100% offline orientada a resolver talleres de diseño desde solicita
 
 - **Entrada rápida (9 valores):** `Pu Mu f'c fy H rho_max r phi_est d_agg` (caso base: `2800 95 21 420 3500 1.5 40 10 19`).
 - **Flujo en 5 pasos:**
-  1. Predimensionamiento (axial con $\rho_{\max,\text{taller}}$, sísmico $0.44 f'_c$ y rápido $0.50 f'_c$) e iteración de secciones cuadradas candidatas.
+  1. Predimensionamiento (axial con $\rho_{\max,\text{taller}}$, sísmico $0.44 f'_c$ y rápido $0.50 f'_c$) e iteración de secciones cuadradas y rectangulares dentro de la malla permitida.
   2. Diseño por ábacos ACI (`R3-60.x` si $f'_c \le 24\text{ MPa}$, `R4-60.x` si $f'_c > 24\text{ MPa}$) con interpolación en $\gamma$ y control de meseta $\rho_{K_{\max}}$.
-  3. Selección comercial simétrica en 4 caras (8, 12 o 16 varillas $\phi 14\text{–}\phi 25$) marcando la opción **ÓPTIMA** e interactiva.
+  3. Selección comercial simétrica en 4 caras (4 a 16 varillas $\phi 12\text{–}\phi 32$) ordenada por el criterio seleccionado.
   4. Verificación exacta multicapa por compatibilidad de deformaciones (centroide ponderado $y_1$, holgura de $\phi P_{n,\max}$ frente a $P_u$, punto balanceado y capacidad en $e_{\text{dis}}$).
   5. Esbeltez, umbral axial $P_u > 0.3 A_g f'_c$, área transversal de confinamiento $A_{sh}$ (NEC / ACI 18.7.5.4), vinchas suplementarias, despiece exacto en altura $H$, $l_{dc}$, $l_{sc}$ y gancho sísmico a $135^\circ$.
 - **4 gráficos SVG:** Ábacos ACI seleccionados, Diagrama de Interacción con zoom en $\phi P_{n,\max}$, Sección Transversal Confinada y Alzado Longitudinal con Gancho $135^\circ$.
@@ -222,3 +224,29 @@ Herramienta 100% offline orientada a resolver talleres de diseño desde solicita
 Las tres calculadoras (`columnas_examen.html`, `columnas_diseno.html` y `columnas_completo.html`) comparten un selector segmentado en `<header class="topbar">` (`role="navigation"`, `aria-label="Cambiar tipo de programa"`). Al alternar entre programas, la URL destino recibe `?transfer=1&...` con geometría, materiales, detallado, armado y solicitaciones (`Pu` se convierte a $P_D = P_L = P_u / 2.8$ al pasar a `Diseño Integral`, y viceversa usando $P_u = 1.2 P_D + 1.6 P_L$), rellenando los campos automáticamente y mostrando el aviso *"Datos importados desde el programa anterior"*.
 
 
+
+
+## 12. Auditoría de la segunda etapa
+
+| Control | NEC-SE-HM 2015 | ACI 318-25 y modo ordinario |
+|---|---|---|
+| Material y sección | Hormigón normal desde 21 MPa. §4.3.1 exige lado menor ≥ 300 mm. La condición geométrica es lado menor/mayor > 0,40, o luz libre > 4 veces el lado mayor. §4.3.3 limita la cuantía a 1–3 %. La aplicación presupone que se ha seleccionado el sistema y la combinación sísmica de §4.3.1. Cuando la fluencia supera 420 MPa se debe revisar la ubicación de rótulas conforme a §9.2.5. | En pórtico especial, §18.7.2.1 exige 300 mm y razón ≥ 0,40. §18.7.4.1 limita la cuantía a 1–6 %. Para el detallado ordinario se admite 1–8 % y se omiten los controles de pórtico especial. El usuario puede estrechar el intervalo. |
+| Estribo | La tabla 13 especifica diámetros de 10 a 16 mm. | §25.7.2.2 exige barra No. 10 para longitudinales hasta No. 32 y No. 13 para barras mayores. En esta herramienta los números se representan mediante diámetros métricos nominales. Comprobar la equivalencia comercial del producto real. |
+| Extremos | §4.3.4, figura 9. En cada extremo se toma el mayor de b, h, lu/6 y 450 mm. El paso máximo es el menor de lado mínimo/4, 6 db menor, so y 100 mm. | §§18.7.5.1–3. Para grado 420 se comparan lado mínimo/4, 6 db menor y so. Para grado 550 se emplean 5 db menor. Se calcula so = 100 + (350 − hx)/3, limitado al intervalo 100–150 mm. |
+| Centro | §4.3.4, figura 9 y texto posterior. El párrafo fuera de Lo da 150 mm y el resumen siguiente menciona 200 mm. Se aplica la condición más restrictiva junto con seis veces el diámetro menor. | §18.7.5.5. Máximo de 150 mm, limitado además por 6 db menor para grado 420 o 5 db menor para grado 550. Las exigencias de cortante y traslapo pueden gobernar. En ordinario §25.7.2 se usa min(16 db menor, 48 Øe, lado menor). |
+| Apoyo y área | Las dos expresiones de §4.3.4 son 0,30 s bc (f′c/fyt)(Ag/Ach−1) y 0,09 s bc f′c/fyt. En una cara de 500 mm o más se exige amarre suplementario (§4.3.4). Se conserva como hipótesis adicional del programa el apoyo de cada barra y un máximo de 200 mm para Pu > 0,30 Ag f′c. | §§18.7.5.2 y 18.7.5.4. Si Pu > 0,30 Ag f′c o f′c > 70 MPa, se requiere apoyo de todas las barras, hx ≤ 200 mm y comprobar 0,20 kf kn Pu s bc/(fyt Ach), con Pu en N. kf = max(1, f′c/175 + 0,6). kn = nl/(nl−2), donde nl cuenta barras efectivamente apoyadas. En ordinario se revisan las esquinas, barras alternas y distancia libre de 150 mm a las apoyadas. |
+| Anclajes y ganchos | §4.3.4 impide traslapos en zonas de confinamiento especial. El dibujo identifica una zona central de referencia. | Definición de gancho sísmico y §25.3. En el rango usual Øe ≤ 16 mm, doblado interior mínimo 4 Øe y extensión max(6 Øe, 75 mm). Para los diámetros superiores admitidos se usa 6 Øe de doblado. §§25.4.9, 25.5.5 dan longitudes a compresión con λ = ψr = 1. Para desarrollo se limita √f′c a 8,3. Para 420 < fy ≤ 550 se usa max[(0,13 fy−24)db, 300 mm] antes del recargo por baja resistencia. Para fy > 550 falta la comprobación a tracción. |
+
+La geometría se representa en milímetros. El perímetro abraza las cuatro esquinas. Cada vincha une barras enfrentadas en una misma posición de cara. El motor conserva centros, tangencias, arcos de 135°, colas y eje del tramo recto. Para NEC mide hx entre ejes de ramas y para ACI entre centros de las barras lateralmente apoyadas. Las dos orientaciones son capas de un juego de estribos. El SVG representa su proyección. Los diámetros de mandril disponibles, el escalonamiento vertical del juego, las interferencias con armaduras de nudos y las tolerancias de fabricación requieren un detalle de obra.
+
+El primer estribo se sitúa a min(50, s extremo/2) de la cara. Cada extremo cubre al menos Lo o llega al centro si las zonas se unen. Para un tramo central de longitud L, el número de intervalos es ceil(L/s adoptada) y el paso real es L dividido por ese número. Se cuentan una sola vez las fronteras. Un hueco residual demasiado pequeño se absorbe extendiendo las regiones extremas. En modo ordinario se distribuyen juegos uniformes con medio paso a cada cara. Los límites se comprueban sobre la especificación adoptada y las cotas se calculan sin redondear.
+
+**Estabilidad.** Para el plano h se emplea Ig = b h³/12. En el plano b se intercambian las dimensiones. El formulario presupone la misma luz, k y condición lateral en ambas direcciones. Se compara cada λ con 22 en pórticos desplazables o con min(40, 34 + 12 M1/M2) en los arriostrados. El cociente firmado usa el menor momento en valor absoluto en el numerador, negativo en curvatura simple. Sin relación de momentos se prueba primero el límite conservador 22. El motor aplica Mc = δns max(Mu, Pu emin) en el plano h, con unidades compatibles, EI = 0,40 Ec Ig/(1+βdns), Cm = 0,60−0,40 M1/M2 y δns ≥ 1. Toma Cm = 1 cuando gobierna M2 mínimo o hay carga transversal entre apoyos. Se adopta βdns = 0,60 salvo valor explícito en el motor. El dominio uniaxial de la interfaz presupone cargas de extremo. Si Pu alcanza 0,75 Pc en la dirección que requiere amplificación, falla el método. Un factor local mayor que 1,40 requiere comparar los momentos de extremo del análisis conforme a §6.2.5.3. Si el cribado perpendicular no es concluyente o falta análisis del entrepiso desplazable, el estado del elemento queda pendiente. Véanse §§6.2.5 y 6.6.4.
+
+**Búsqueda.** El catálogo predeterminado contiene diámetros 12, 14, 16, 18, 20, 22, 25, 28 y 32 mm y diez distribuciones simétricas de 4 a 16 barras. Las esquinas admiten diámetro igual o mayor al intermedio con diferencia de hasta 6 mm. El ancho fijo es explícito. El resto de las dimensiones sigue la malla anclada al mínimo. El corte axial, el máximo Ast del catálogo y la cota inferior ρmín Ag permiten descartar secciones. Se compara el mejor armado viable de cada sección para el criterio activo. Las alternativas de una sección se materializan al consultarla. Un resultado «Sin solución» se refiere a esa malla, catálogo, diámetro de estribo y condiciones del ejercicio.
+
+**Alcance.** El estado global reúne las verificaciones obligatorias modeladas y conserva la prioridad de fallo sobre pendiente. La mayoración de cargas sísmicas del edificio, cortante por capacidad, nudos, rótulas interiores, pisos irregulares o elementos discontinuos, resistencia biaxial, longitudes disponibles de anclaje y empalme a tracción deben verificarse por separado. En ACI §18.7.4.4 el empalme de columna especial se diseña a tracción en la mitad central con confinamiento. Las cifras de lsc a compresión son referencias de cálculo. Un material fuera del grado cotejado o un detalle en espiral requiere verificación específica. La resistencia axial de espirales se mantiene en Diseño Integral.
+
+**Fuentes primarias consultadas.** [NEC-SE-HM del ministerio, capítulos 3 y 4](https://www.mit.gob.ec/wp-content/uploads/downloads/2026/03/5.-NEC-SE-HM-Estructuras-de-Hormigon-Armado.pdf) · [Ficha de ACI CODE-318-25](https://www.concrete.org/store/productdetail.aspx?ItemID=318U25) · [Texto de ACI 318-25, capítulo 18](https://www.cozing.com.bo/uploads/document/file/17/1743943769.9478.pdf#page=340) · [Guía técnica NIST, 2.ª edición, esquema de apoyo y despiece](https://nvlpubs.nist.gov/nistpubs/gcr/2016/NIST.GCR.16-917-40.pdf). Las constantes de cálculo se expresan en SI. El taller universitario proporciona el ejercicio para contrastar magnitudes.
+
+Los resultados de las corridas y los criterios de aceptación se encuentran en el [manual de validación](VALIDACION.md).

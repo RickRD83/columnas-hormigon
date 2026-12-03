@@ -480,6 +480,7 @@
     .prog-tab { flex: 1 1 0; min-height: 40px; padding: 6px 4px; font-size: 0.76rem; text-align: center; white-space: normal; line-height: 1.15; }
     .topbar-actions { width: 100%; }
   }
+  .invalid-input .panel:not(.input-panel), .invalid-input #presSummaryGrid { display:none !important; }
 </style>
 </head>
 <body>
@@ -950,7 +951,7 @@
     };
   }
 
-  function runAnalysis(p) {
+  function runAnalysis(p, checked) {
     const Ag = p.b * p.h;
     const beta1 = calcBeta1(p.fc);
     const ey = p.fy / ES;
@@ -972,7 +973,7 @@
     const phiPo = phiComp * Po;
     const Pmax = alpha * phiPo;
 
-    const cb = reinf.d * ECU / (ECU + ey);
+    const cb = reinf.dt * ECU / (ECU + ey);
     const bal = evalSectionAtC(cb, p, reinf, beta1, ey);
 
     const AsTracc = reinf.layers[reinf.layers.length - 1].area;
@@ -1023,11 +1024,11 @@
       const r = evalSectionAtC(cv, p, reinf, beta1, ey);
       if (r.Pn >= 0) curvePts.push({ Mn: r.Mn, Pn: r.Pn, phiMn: r.phiMn, phiPn: Math.min(r.phiPn, Pmax), rawPhiPn: r.phiPn });
     });
-    curvePts.push({ Mn: Mo, Pn: 0, phiMn: phiMo, phiPn: 0, rawPhiPn: 0 });
+    curvePts.push({ Mn: eqPuro.Mn, Pn: 0, phiMn: eqPuro.phiMn, phiPn: 0, rawPhiPn: 0 });
 
     const eMin = 15 + 0.03 * p.h;
     const eReal = Pu > 0 ? (p.mu * 1000 / Pu) : Infinity;
-    const eDis = Pu > 0 ? Math.max(eReal, eMin) : Infinity;
+    const eDis = checked.eDis;
     const MuDis = Pu > 0 ? (Pu * eDis / 1000) : p.mu;
     let capRes, dcRatio, isSafe;
     if (Pu > 0) {
@@ -1035,37 +1036,32 @@
       dcRatio = capRes.phiPn > 0 ? (Pu / capRes.phiPn) : Infinity;
       isSafe = dcRatio <= 1.0 && Pu <= Pmax;
     } else {
-      capRes = { phiPn: 0, phiMn: phiMo, c: cPuro, capped: false };
-      dcRatio = phiMo > 0 ? (p.mu / phiMo) : Infinity;
+      capRes = { ...checked.env, c: cPuro };
+      dcRatio = checked.env.dcGov;
       isSafe = dcRatio <= 1.0;
     }
 
     const hMin = Math.min(p.h, p.b);
     const sLibreMin = Math.max(40, 1.5 * reinf.dbMax, (4 / 3) * p.dagg);
     const highAxial = (Pu * 1000) > (0.30 * Ag * p.fc);
-    const hxLim = highAxial ? 200 : 350;
-    const Lo = Math.max(p.h, p.b, p.lu / 6, 450);
-    const so = clamp(100 + (350 - reinf.hxMax) / 3, 100, 150);
-    const sConf = Math.min(hMin / 4, 6 * reinf.dbMin, so, 100);
-    const sCentral = Math.min(6 * reinf.dbMax, 150);
+    const hxLim = checked.trans.hxLim;
+    const Lo = checked.trans.Lo;
+    const so = checked.trans.so;
+    const sConf = checked.trans.sConfLim;
+    const sCentral = checked.trans.sCentralLim;
 
-    const rGiro = 0.30 * hMin;
+    const rGiro = checked.slend.rGiro;
     const lambdaEsb = (p.k * p.lu) / rGiro;
-    const lambdaLim = p.braced === 'si' ? Math.min(40, 34 + 12 * p.m1m2) : 22;
+    const lambdaLim = checked.slend.lambdaLim;
     const isEsbelta = lambdaEsb > lambdaLim;
     const Ec = 4700 * Math.sqrt(p.fc);
     const Ig = p.b * Math.pow(p.h, 3) / 12;
-    const Pc = (Math.PI * Math.PI * (0.40 * Ec * Ig)) / Math.pow(p.k * p.lu, 2) / 1000;
+    const Pc = checked.slend.Pc;
     const isShortCol = p.lu < 4 * hMin;
     const sShortCol = Math.min(4 * reinf.dbMin, 100);
     const puShortLim = 0.20 * p.fc * Ag / 1000;
 
-    const ldc1 = (0.24 * p.fy / Math.sqrt(p.fc)) * reinf.dbMax;
-    const ldc2 = 0.043 * p.fy * reinf.dbMax;
-    const ldc = Math.max(ldc1, ldc2, 200);
-    let lsc = Math.max(0.071 * p.fy * reinf.dbMax, 300);
-    const lowFcSurcharge = p.fc < 21;
-    if (lowFcSurcharge) lsc = lsc * (4 / 3);
+    const { ldc1,ldc2,ldc,lsc,lowFcSurcharge } = checked;
 
     return {
       p, Ag, beta1, ey, reinf, rhog, isSpiral, alpha, phiComp,
@@ -1073,7 +1069,7 @@
       Po, phiPo, Pmax, cb, bal, AsTracc, Mo, phiMo, cPuro, eqPuro,
       pts, curvePts,
       eMin, eReal, eDis, MuDis, capRes, dcRatio, isSafe,
-      hMin, sLibreMin, highAxial, hxLim, Lo, so, sConf, sCentral,
+      tie:checked.trans, slend:checked.slend, hMin, sLibreMin, highAxial, hxLim, Lo, so, sConf, sCentral,
       rGiro, lambdaEsb, lambdaLim, isEsbelta, Ec, Ig, Pc,
       isShortCol, sShortCol, puShortLim,
       ldc, ldc1, ldc2, lsc, lowFcSurcharge
@@ -1164,26 +1160,26 @@
 
     // Card 4: Condiciones de Funcionamiento, Separaciones y Estribos
     const sLibreOk = r.sLibreReal >= res.sLibreMin;
-    const hxOk = r.hxMax <= res.hxLim;
+    const hxOk = res.tie.hxOk;
     cards.push({
       helpId: 'paso-detallado',
       title: 'Condiciones de Funcionamiento, Separaciones y Estribos',
       norm: 'ACI 18.7.5.3 y NEC-2015',
-      statusText: (sLibreOk && hxOk) ? 'CUMPLE' : 'REVISAR',
-      statusType: (sLibreOk && hxOk) ? 'ok' : 'warn',
+      statusText: (sLibreOk && res.tie.allOk) ? 'CUMPLE' : 'REVISAR',
+      statusType: (sLibreOk && res.tie.allOk) ? 'ok' : 'warn',
       formula: '<div class="math-stack">' +
         mathWrap('s<sub>libre</sub> &ge; max(40, 1.5 d<sub>b,max</sub>, ' + frac('4', '3') + ' d<sub>agg</sub>), &nbsp; L<sub>o</sub> = max(h, b, ' + frac('l<sub>u</sub>', '6') + ', 450)') +
-        mathWrap('s<sub>o</sub> = 100 + ' + frac('350 &minus; h<sub>x</sub>', '3') + ' &isin; [100, 150], &nbsp; s<sub>conf</sub> = min(' + frac('h<sub>min</sub>', '4') + ', 6 d<sub>b,min</sub>, s<sub>o</sub>, 100)') +
+        mathWrap('Separación límite según '+res.tie.normLevel+' en el extremo y en el centro') +
       '</div>',
       subst: '<div class="math-stack">' +
         mathWrap('s<sub>libre,min</sub> = max(40, ' + f2(1.5 * r.dbMax) + ', ' + f2((4/3) * p.dagg) + ') = ' + f2(res.sLibreMin) + ' mm') +
-        mathWrap('s<sub>o</sub> = ' + f2(res.so) + ' mm, &nbsp; s<sub>conf</sub> = min(' + f2(res.hMin/4) + ', ' + f2(6*r.dbMin) + ', ' + f2(res.so) + ', 100) = ' + f2(res.sConf) + ' mm') +
+        mathWrap('Límites extremo / centro: '+f2(res.sConf)+' / '+f2(res.sCentral)+' mm') +
       '</div>',
       results: chipsWrap([
         chip('s<sub>libre</sub> =', f2(r.sLibreReal), 'mm', sLibreOk ? 'ok' : 'fail'),
         chip('s<sub>libre,min</sub> =', f2(res.sLibreMin), 'mm'),
-        chip('h<sub>x</sub> =', f2(r.hxMax), 'mm', hxOk ? 'ok' : 'warn'),
-        chip('h<sub>x,max</sub> =', res.hxLim, 'mm'),
+        chip('h<sub>x</sub> =', f2(res.tie.hxEff), 'mm', hxOk ? 'ok' : 'warn'),
+        chip('h<sub>x,max</sub> =', Number.isFinite(res.hxLim) ? res.hxLim : 'No aplica', Number.isFinite(res.hxLim) ? 'mm' : ''),
         chip('L<sub>o</sub> =', f2(res.Lo), 'mm'),
         chip('s<sub>o</sub> =', f2(res.so), 'mm'),
         chip('s<sub>conf</sub> &le;', f2(res.sConf), 'mm', 'accent'),
@@ -1289,8 +1285,8 @@
     });
 
     // Card 9: Esbeltez, Pandeo y Columna Corta
-    const esbStatus = res.isShortCol ? 'FALLA' : (res.isEsbelta ? 'REVISAR' : 'CUMPLE');
-    const esbTone = res.isShortCol ? 'fail' : (res.isEsbelta ? 'warn' : 'ok');
+    const esbStatus = M.stateLabel(res.slend.state).toUpperCase();
+    const esbTone = M.stateTone(res.slend.state);
     cards.push({
       helpId: 'paso-esbeltez',
       title: 'Esbeltez, Pandeo de Euler y Columna Corta',
@@ -1298,8 +1294,8 @@
       statusText: esbStatus,
       statusType: esbTone,
       formula: '<div class="math-stack">' +
-        mathWrap('r = 0.30 h<sub>min</sub>, &nbsp; &lambda; = ' + frac('k l<sub>u</sub>', 'r') + ', &nbsp; P<sub>c</sub> = ' + frac('&pi;<sup>2</sup>(0.40 E<sub>c</sub> I<sub>g</sub>)', '(k l<sub>u</sub>)<sup>2</sup>')) +
-        mathWrap('Columna corta si l<sub>u</sub> &lt; 4 h<sub>min</sub>') +
+        mathWrap('r = 0.30 h, &nbsp; &lambda; = ' + frac('k l<sub>u</sub>', 'r') + ', &nbsp; P<sub>c</sub> = ' + frac('&pi;<sup>2</sup>(EI)<sub>ef</sub>', '(k l<sub>u</sub>)<sup>2</sup>')) +
+        mathWrap('Eje perpendicular: λ = '+f2(res.slend.lambdaPerp)+', '+M.stateLabel(res.slend.perpState)) +
       '</div>',
       subst: '<div class="math-stack">' +
         mathWrap('r = ' + f2(res.rGiro) + ' mm, &nbsp; &lambda; = ' + frac(f2(p.k) + ' &times; ' + p.lu, f2(res.rGiro)) + ' = ' + f2(res.lambdaEsb) + ' (límite = ' + f2(res.lambdaLim) + ')') +
@@ -1320,15 +1316,15 @@
       helpId: 'paso-anclaje',
       title: 'Anclaje y Traslapo a Compresión',
       norm: 'ACI 25.4.9 y 25.5.5',
-      statusText: res.lowFcSurcharge ? 'RECARGO +1/3' : 'CUMPLE',
+      statusText: res.lowFcSurcharge ? 'RECARGO +1/3' : 'REFERENCIA A COMPRESIÓN',
       statusType: res.lowFcSurcharge ? 'warn' : 'ok',
       formula: '<div class="math-stack">' +
         mathWrap('l<sub>dc</sub> = max(' + frac('0.24 f<sub>y</sub> &psi;<sub>r</sub>', '&lambda;&radic;f&apos;<sub>c</sub>') + ' d<sub>b</sub>, 0.043 f<sub>y</sub> &psi;<sub>r</sub> d<sub>b</sub>, 200)') +
-        mathWrap('l<sub>sc</sub> = max(0.071 f<sub>y</sub> d<sub>b</sub>, 300)' + (res.lowFcSurcharge ? ' &times; ' + frac('4', '3') : '')) +
+        mathWrap('l<sub>sc</sub> = max('+(p.fy <= 420 ? '0.071 fy' : '(0.13 fy − 24)')+' db, 300)' + (res.lowFcSurcharge ? ' &times; ' + frac('4', '3') : '')) +
       '</div>',
       subst: '<div class="math-stack">' +
         mathWrap('d<sub>b,max</sub> = ' + r.dbMax + ' mm &rarr; l<sub>dc</sub> = max(' + f2(res.ldc1) + ', ' + f2(res.ldc2) + ', 200) mm') +
-        mathWrap('l<sub>sc</sub> = max(' + f2(0.071 * p.fy * r.dbMax) + ', 300)' + (res.lowFcSurcharge ? ' &times; 1.333' : '') + ' mm') +
+        mathWrap('l<sub>sc</sub> = max(' + f2((p.fy <= 420 ? 0.071*p.fy : 0.13*p.fy-24)*r.dbMax) + ', 300)' + (res.lowFcSurcharge ? ' &times; 1.333' : '') + ' mm') +
       '</div>',
       results: chipsWrap([
         chip('d<sub>b,max</sub> =', r.dbMax, 'mm'),
@@ -1884,7 +1880,7 @@
       ['fy', p.fy + ' MPa', ''],
       ['Armado (' + r.layers.length + ' capas)', arm, ''],
       ['Cuantía &rho;g', f2(res.rhog * 100) + ' %', ''],
-      ['Verificación', (res.isSafe ? 'CUMPLE' : 'NO CUMPLE') + ' (D/C = ' + f2(res.dcRatio) + ')', res.isSafe ? 'pres-card-ok' : 'pres-card-fail']
+      ['Flexocompresión uniaxial', (res.isSafe ? 'CUMPLE' : 'NO CUMPLE') + ' (D/C = ' + f2(res.dcRatio) + ')', res.isSafe ? 'pres-card-ok' : 'pres-card-fail']
     ];
     $('presSummaryGrid').innerHTML = cards.map(([k, v, cls]) =>
       '<div class="pres-card ' + cls + '"><span class="pres-k">' + k + '</span><span class="pres-v">' + v + '</span></div>'
@@ -1892,31 +1888,15 @@
   }
 
   function readParams() {
-    const num = (id, def) => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : def; };
-    const caras = parseInt($('in_caras').value, 10) === 4 ? 4 : 2;
-    const d1 = Math.max(8, num('in_d1', 18));
-    return {
-      pd: Math.max(0, num('in_pd', 400)),
-      pl: Math.max(0, num('in_pl', 1000)),
-      mu: Math.max(0, num('in_mu', 65)),
-      h: Math.max(150, num('in_h', 360)),
-      b: Math.max(150, num('in_b', 360)),
-      fc: Math.max(14, num('in_fc', 30)),
-      fy: Math.max(240, num('in_fy', 420)),
-      lu: Math.max(500, num('in_lu', 3200)),
-      caras,
-      ncara: Math.max(2, Math.round(num('in_ncara', 3))),
-      d1,
-      ninterm: caras === 4 ? Math.max(0, Math.round(num('in_ninterm', 1))) : 0,
-      d2: caras === 4 ? Math.max(8, num('in_d2', d1)) : d1,
-      trans: $('in_trans').value === 'espiral' ? 'espiral' : 'estribos',
-      braced: $('in_braced').value === 'si' ? 'si' : 'no',
-      k: Math.max(0.5, num('in_k', 1.0)),
-      m1m2: clamp(num('in_m1m2', 0.5), -1, 1),
-      r: Math.max(20, num('in_r', 40)),
-      de: Math.max(6, num('in_de', 10)),
-      dagg: Math.max(10, num('in_dagg', 19))
-    };
+    const num = key => $('in_'+key).value === '' ? NaN : Number($('in_'+key).value);
+    const caras = num('caras');
+    const p = { caras, braced:$('in_braced').value, m1m2:$('in_m1m2').value === '' ? null : num('m1m2') };
+    for (const key of ['b', 'h', 'fc', 'fy', 'lu', 'r', 'k', 'de', 'dagg', 'ncara', 'd1', 'mu', 'pd', 'pl']) p[key] = num(key);
+    p.ninterm = caras === 4 ? num('ninterm') : 0;
+    p.d2 = caras === 4 ? num('d2') : p.d1;
+    p.trans = $('in_trans').value;
+    p.pu = 1.2*p.pd + 1.6*p.pl;
+    return p;
   }
 
   function syncQuickFromFields() {
@@ -1933,12 +1913,12 @@
     if (!is4) {
       $('in_ninterm').value = 0;
       $('in_d2').value = $('in_d1').value;
-    } else if (parseInt($('in_ninterm').value, 10) === 0 && parseInt($('in_ncara').value, 10) <= 2) {
-      $('in_ninterm').value = 1;
     }
   }
 
+  let preserveTransferredDetail = true;
   function applyPreset(key) {
+    preserveTransferredDetail = false;
     const pr = PRESETS[key];
     if (!pr) return;
     $('in_pd').value = pr.pd; $('in_pl').value = pr.pl; $('in_mu').value = pr.mu;
@@ -1955,10 +1935,39 @@
   }
 
   function updateAll() {
-    const res = runAnalysis(readParams());
+    const p = readParams();
+    const detailParams = {};
+    const query = new URLSearchParams(location.search);
+    if (preserveTransferredDetail && query.get('transfer') === '1') {
+      for (const key of ['normativaTransversal','m1m2Perp','sConfManual','sCentralManual','legsXManual','legsYManual']) {
+        if (query.has(key)) detailParams[key] = query.get(key);
+      }
+      if (query.has('rhomin')) detailParams.rhoMin = Number(query.get('rhomin'))/100;
+      if (query.has('rhomax')) detailParams.rhoMax = Number(query.get('rhomax'))/100;
+      detailParams.isManualMode = true;
+    }
+    const checked = M.analyzeDefinedColumn({ ...p,...detailParams });
+    const errors = checked.validation.errors.slice();
+    const invalid = Array.from(document.querySelectorAll('.input-panel input[type=number]')).find(el =>
+      !el.closest('.is-hidden-field') && (el.validity.badInput || el.validity.rangeOverflow || el.validity.rangeUnderflow));
+    if (invalid) errors.push((invalid.labels[0]?.textContent || invalid.id)+' fuera de rango.');
+    if ('pd' in p && !(p.pd >= 0 && p.pl >= 0)) errors.push('PD y PL deben ser magnitudes válidas.');
+    document.body.classList.toggle('invalid-input',errors.length > 0);
+    if (errors.length) {
+      lastRes = null;
+      currentCards = [];
+      activeStepIdx = 0;
+      $('alertStack').textContent = errors.join(' ');
+      $('armadoSummaryBox').replaceChildren();
+      return;
+    }
+    const res = runAnalysis(p,checked);
     lastRes = res;
     renderArmadoSummary(res);
     renderAlerts(res);
+    const detail = document.createElement('div');
+    detail.textContent = 'Controles del motor: '+M.stateLabel(checked.globalState)+'. '+checked.slend.reason;
+    $('alertStack').append(detail);
     renderPresentationStrip(res);
     renderStepCards(res);
     renderTable20(res);
@@ -1991,7 +2000,7 @@
   $('quickInput').addEventListener('input', () => {
     const parts = $('quickInput').value.trim().split(/[\s,;]+/).filter(Boolean);
     const st = $('quickStatus');
-    if (parts.length < 13) {
+    if (parts.length !== 13) {
       st.textContent = 'Se esperan 13 valores (ingresados: ' + parts.length + ').';
       st.className = 'quick-status err';
       return;
@@ -2003,7 +2012,7 @@
       return;
     }
     QUICK_IDS.forEach((id, i) => {
-      $(id).value = id === 'in_caras' ? (nums[i] === 4 ? '4' : '2') : nums[i];
+      $(id).value = nums[i];
     });
     syncCarasVisibility();
     st.textContent = 'Entrada rápida aplicada correctamente.';
@@ -2611,9 +2620,9 @@
   function buildTransferUrl(targetHref) {
     const pd = parseFloat($('in_pd').value) || 0;
     const pl = parseFloat($('in_pl').value) || 0;
-    const pu = +(1.2 * pd + 1.6 * pl).toFixed(2);
+    const pu = 1.2*pd + 1.6*pl;
     const qp = new URLSearchParams({
-      transfer: '1',
+      transfer: '1', trans: $('in_trans').value,
       h: $('in_h').value, b: $('in_b').value, fc: $('in_fc').value, fy: $('in_fy').value, lu: $('in_lu').value,
       r: $('in_r').value, de: $('in_de').value, dagg: $('in_dagg').value, k: $('in_k').value,
       braced: $('in_braced').value, m1m2: $('in_m1m2').value,
@@ -2621,6 +2630,11 @@
       ninterm: $('in_ninterm').value, d2: $('in_d2').value,
       pd: String(pd), pl: String(pl), pu: String(pu), mu: $('in_mu').value
     });
+    if (!lastRes) return targetHref;
+    const incoming = new URLSearchParams(location.search);
+    for (const key of ['m1m2Perp','normativaTransversal','sConfManual','sCentralManual','legsXManual','legsYManual','rhomin','rhomax']) {
+      if (preserveTransferredDetail && incoming.get('transfer') === '1' && incoming.has(key)) qp.set(key,incoming.get(key));
+    }
     return targetHref + '?' + qp.toString();
   }
   document.querySelectorAll('.prog-tab[data-prog]').forEach(tab => {
@@ -2634,6 +2648,7 @@
   function applyTransferParams() {
     const qp = new URLSearchParams(window.location.search);
     if (qp.get('transfer') !== '1') return false;
+    if (!qp.has('m1m2')) $('in_m1m2').value = '';
     const map = {
       h: 'in_h', b: 'in_b', fc: 'in_fc', fy: 'in_fy', lu: 'in_lu',
       r: 'in_r', de: 'in_de', dagg: 'in_dagg', k: 'in_k', braced: 'in_braced', m1m2: 'in_m1m2',
@@ -2650,19 +2665,20 @@
         }
       }
     });
+    if (qp.has('trans')) $('in_trans').value = qp.get('trans');
     if (qp.has('pd') && qp.has('pl')) {
       $('in_pd').value = qp.get('pd');
       $('in_pl').value = qp.get('pl');
     } else if (qp.has('pu')) {
-      const puVal = parseFloat(qp.get('pu')) || 0;
-      const est = +(puVal / 2.8).toFixed(2);
+      const puVal = qp.get('pu').trim() === '' ? NaN : Number(qp.get('pu'));
+      const est = puVal / 2.8;
       $('in_pd').value = est;
       $('in_pl').value = est;
     }
     syncCarasVisibility();
     syncQuickFromFields();
     updateAll();
-    $('quickStatus').textContent = 'Datos importados desde el programa anterior.';
+    $('quickStatus').textContent = 'Datos importados. '+(!qp.has('pd') && qp.has('pu') ? 'Reparto supuesto PD = PL = Pu/2.8.' : '');
     $('quickStatus').className = 'quick-status ok';
     return true;
   }

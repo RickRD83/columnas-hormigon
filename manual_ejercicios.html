@@ -372,7 +372,7 @@
         <div class="method-box"><div class="method-lbl">Objetivo del paso</div><p>Comprobar si el par demandado (M<sub>u</sub>, P<sub>u</sub>) cae dentro de la región segura limitada por la curva de diseño (&phi;M<sub>n</sub>, &phi;P<sub>n</sub>) y el tope P<sub>max</sub>.</p></div>
         <div class="method-box"><div class="method-lbl">De dónde vienen los datos</div><p>Cargas mayoradas P<sub>u</sub> y M<sub>u</sub>, peralte h y la curva de interacción reducida.</p></div>
         <div class="method-box full"><div class="method-lbl">Fórmulas normativas</div><span class="math">e<sub>min</sub> = 15 + 0.03 h, &nbsp; e<sub>dis</sub> = max(<span class="frac"><span class="num">M<sub>u</sub></span><span class="den">P<sub>u</sub></span></span>, e<sub>min</sub>), &nbsp; D/C = <span class="frac"><span class="num">P<sub>u</sub></span><span class="den">&phi;P<sub>n</sub>(e<sub>dis</sub>)</span></span> &le; 1.00</span></div>
-        <div class="method-box full"><div class="method-lbl">Para qué sirven los resultados</div><p>Emiten el dictamen final estructural (CUMPLE si D/C &le; 1.00 y P<sub>u</sub> &le; P<sub>max</sub>; de lo contrario requiere rediseñar sección o acero).</p></div>
+        <div class="method-box full"><div class="method-lbl">Para qué sirven los resultados</div><p>Emiten el resultado de resistencia uniaxial (CUMPLE si D/C &le; 1.00 y P<sub>u</sub> &le; P<sub>max</sub>; de lo contrario requiere rediseñar sección o acero).</p></div>
       </div>
     </section>
 
@@ -381,7 +381,7 @@
       <div class="method-grid">
         <div class="method-box"><div class="method-lbl">Objetivo del paso</div><p>Garantizar ductilidad sísmica, evitar pandeo local de barras longitudinales y asegurar un colado adecuado del hormigón.</p></div>
         <div class="method-box"><div class="method-lbl">De dónde vienen los datos</div><p>Dimensiones b, h, altura libre l<sub>u</sub>, diámetros de barras, agregado d<sub>agg</sub>, separación h<sub>x</sub> y carga P<sub>u</sub>.</p></div>
-        <div class="method-box full"><div class="method-lbl">Fórmulas normativas</div><div class="math-stack"><span class="math">s<sub>libre</sub> &ge; max(40, 1.5 d<sub>b,max</sub>, <span class="frac"><span class="num">4</span><span class="den">3</span></span> d<sub>agg</sub>), &nbsp; L<sub>o</sub> = max(h, b, <span class="frac"><span class="num">l<sub>u</sub></span><span class="den">6</span></span>, 450)</span><span class="math">s<sub>o</sub> = 100 + <span class="frac"><span class="num">350 &minus; h<sub>x</sub></span><span class="den">3</span></span> &isin; [100, 150], &nbsp; s<sub>conf</sub> &le; min(<span class="frac"><span class="num">h<sub>min</sub></span><span class="den">4</span></span>, 6 d<sub>b,min</sub>, s<sub>o</sub>, 100), &nbsp; s<sub>c</sub> &le; min(6 d<sub>b,max</sub>, 150)</span></div></div>
+        <div class="method-box full"><div class="method-lbl">Fórmulas normativas</div><div class="math-stack"><span class="math">s<sub>libre</sub> &ge; max(40, 1.5 d<sub>b,max</sub>, <span class="frac"><span class="num">4</span><span class="den">3</span></span> d<sub>agg</sub>), &nbsp; L<sub>o</sub> = max(h, b, <span class="frac"><span class="num">l<sub>u</sub></span><span class="den">6</span></span>, 450)</span><span class="math">s<sub>o</sub> = 100 + <span class="frac"><span class="num">350 &minus; h<sub>x</sub></span><span class="den">3</span></span> &isin; [100, 150], &nbsp; s<sub>conf</sub> &le; min(<span class="frac"><span class="num">h<sub>min</sub></span><span class="den">4</span></span>, 6 d<sub>b,min</sub>, s<sub>o</sub>, 100), &nbsp; s<sub>c</sub> &le; min(6 d<sub>b,min</sub>, 150) para NEC y acero ACI grado 420</span></div></div>
         <div class="method-box full"><div class="method-lbl">Para qué sirven los resultados</div><p>Definen el plano constructivo de estribos en las zonas críticas de extremos (L<sub>o</sub>) y en el tramo central de la columna.</p></div>
       </div>
     </section>
@@ -391,8 +391,8 @@
       <div class="method-grid">
         <div class="method-box"><div class="method-lbl">Objetivo del paso</div><p>Determinar si la columna requiere amplificación de momentos por esbeltez o si presenta riesgo frágil por cortante (columna corta).</p></div>
         <div class="method-box"><div class="method-lbl">De dónde vienen los datos</div><p>Altura libre l<sub>u</sub>, factor k, condición de pórtico, relación M<sub>1</sub>/M<sub>2</sub>, E<sub>c</sub> e inercia I<sub>g</sub>.</p></div>
-        <div class="method-box full"><div class="method-lbl">Fórmulas normativas</div><div class="math-stack"><span class="math">r = 0.30 h<sub>min</sub>, &nbsp; &lambda; = <span class="frac"><span class="num">k l<sub>u</sub></span><span class="den">r</span></span>, &nbsp; P<sub>c</sub> = <span class="frac"><span class="num">&pi;<sup>2</sup>(0.40 E<sub>c</sub> I<sub>g</sub>)</span><span class="den">(k l<sub>u</sub>)<sup>2</sup></span></span></span><span class="math">Alerta de columna corta si l<sub>u</sub> &lt; 4 h<sub>min</sub> &rarr; s &le; min(4 d<sub>b,min</sub>, 100) y P<sub>u</sub> &le; 0.20 f&apos;<sub>c</sub> A<sub>g</sub></span></div></div>
-        <div class="method-box full"><div class="method-lbl">Para qué sirven los resultados</div><p>Verifican estabilidad global frente a pandeo (P<sub>u</sub> &lt; 0.75 P<sub>c</sub>) y disparan refuerzo sísmico especial en columnas cortas.</p></div>
+        <div class="method-box full"><div class="method-lbl">Fórmulas normativas</div><div class="math-stack"><span class="math">r = 0.30 h en flexión y 0.30 b en el plano perpendicular, &nbsp; &lambda; = <span class="frac"><span class="num">k l<sub>u</sub></span><span class="den">r</span></span>, &nbsp; P<sub>c</sub> = <span class="frac"><span class="num">&pi;<sup>2</sup>(EI)<sub>ef</sub></span><span class="den">(k l<sub>u</sub>)<sup>2</sup></span></span></span><span class="math">Para una columna cautiva por muros, NEC §4.3.5 exige confinamiento en toda la altura. Verificar además el umbral geométrico en la dirección sísmica y las combinaciones de carga.</span></div></div>
+        <div class="method-box full"><div class="method-lbl">Para qué sirven los resultados</div><p>El cociente Pu/(0.75 Pc) controla el denominador de la amplificación local. La estabilidad del entrepiso desplazable requiere un análisis del pórtico.</p></div>
       </div>
     </section>
 
@@ -401,7 +401,7 @@
       <div class="method-grid">
         <div class="method-box"><div class="method-lbl">Objetivo del paso</div><p>Calcular la longitud mínima de empotramiento y de empalme por traslapo para transferir la compresión de las barras al concreto.</p></div>
         <div class="method-box"><div class="method-lbl">De dónde vienen los datos</div><p>Diámetro máximo de barra longitudinal d<sub>b,max</sub>, f<sub>y</sub> y f&apos;<sub>c</sub>.</p></div>
-        <div class="method-box full"><div class="method-lbl">Fórmulas normativas</div><span class="math">l<sub>dc</sub> = max(<span class="frac"><span class="num">0.24 f<sub>y</sub> &psi;<sub>r</sub></span><span class="den">&lambda;&radic;f&apos;<sub>c</sub></span></span> d<sub>b</sub>, 0.043 f<sub>y</sub> &psi;<sub>r</sub> d<sub>b</sub>, 200), &nbsp; l<sub>sc</sub> = max(0.071 f<sub>y</sub> d<sub>b</sub>, 300) (+1/3 si f&apos;<sub>c</sub> &lt; 21 MPa)</span></div>
+        <div class="method-box full"><div class="method-lbl">Fórmulas normativas</div><span class="math">l<sub>dc</sub> = max(<span class="frac"><span class="num">0.24 f<sub>y</sub> &psi;<sub>r</sub></span><span class="den">&lambda;&radic;f&apos;<sub>c</sub></span></span> d<sub>b</sub>, 0.043 f<sub>y</sub> &psi;<sub>r</sub> d<sub>b</sub>, 200), &nbsp; l<sub>sc</sub> = max(0.071 f<sub>y</sub> d<sub>b</sub>, 300) para fy ≤ 420 MPa (+1/3 si f&apos;<sub>c</sub> &lt; 21 MPa)</span></div>
         <div class="method-box full"><div class="method-lbl">Para qué sirven los resultados</div><p>Permiten detallar arranques desde zapatas/pedestales y longitudes de traslapo en obra.</p></div>
       </div>
     </section>
@@ -433,7 +433,7 @@
         <li><strong>Curva azul (Nominal):</strong> representa las combinaciones teóricas (<span class="math">M<sub>n</sub></span>, <span class="math">P<sub>n</sub></span>) sin factores de seguridad.</li>
         <li><strong>Curva verde con área sombreada (Diseño):</strong> aplica el factor de reducción <span class="math">&phi;</span> (Tabla 21.2.2 ACI) y el corte horizontal <span class="math">P<sub>max</sub> = &alpha;&phi;P<sub>o</sub></span> (línea roja punteada) que descuenta excentricidades accidentales de construcción.</li>
         <li><strong>Línea radial violeta (Balanceada):</strong> divide la zona superior controlada por compresión (<span class="math">&phi; = 0.65</span> en estribos) de la zona inferior de transición y tracción (<span class="math">&phi;</span> crece hasta <span class="math">0.90</span>).</li>
-        <li><strong>Punto de Solicitación [M<sub>u</sub>, P<sub>u</sub>]:</strong> si aparece en <strong>verde dentro del área sombreada</strong> y debajo de <span class="math">P<sub>max</sub></span>, la columna cumple (<span class="math">D/C &le; 1.00</span>); si aparece en <strong>rojo fuera del área</strong>, la sección falla.</li>
+        <li><strong>Punto de Solicitación [M<sub>u</sub>, P<sub>u</sub>]:</strong> si aparece en <strong>verde dentro del área sombreada</strong> y debajo de <span class="math">P<sub>max</sub></span>, la demanda uniaxial cumple (<span class="math">D/C &le; 1.00</span>); si aparece en <strong>rojo fuera del área</strong>, la sección falla.</li>
       </ul>
     </section>
 
@@ -471,6 +471,14 @@
       </ul>
     </section>
 
+    <section class="doc-card" id="auditoria-calculo">
+      <h3>Cálculo del detallado y alcance por dirección</h3>
+      <p>En NEC §4.3.4 se combinan los límites de la figura 9 y el texto. En ACI §18.7.5.5, el grado 420 utiliza seis diámetros de la barra menor y el grado 550 utiliza cinco. Para 4Ø20 + 8Ø18 de grado 420, 6 × 18 = 108 mm. La separación adoptada se compara antes de redistribuir. En 2200 mm, 21 espacios dan 104,76 mm cuando se especifican 108 mm.</p>
+      <p>En cada cara se sitúan primero las esquinas, luego los ganchos sobre pares de barras opuestas. Se mide la mayor distancia entre ramas para NEC y entre centros de barras apoyadas para ACI. El área provista en cada dirección es el número de ramas realizables multiplicado por πØe²/4. El área requerida usa el ancho del núcleo perpendicular a esas ramas. ACI incorpora el término adicional de la tabla 18.7.5.4 cuando Pu supera 0,30 Ag f′c o f′c supera 70 MPa.</p>
+      <p>La comprobación perpendicular usa b en el radio de giro. Si se desconoce M1/M2 se adopta 22 para el cribado. Si la dirección perpendicular requiere segundo orden, la demanda uniaxial calculada se mantiene identificada y queda pendiente el análisis del otro plano. Para el plano de flexión arriostrado, EI efectivo = 0,40 Ec Ig/(1+βdns) y δns = max(1, Cm/(1−Pu/(0,75 Pc))). La aplicación usa βdns = 0,60 por defecto y supone cargas aplicadas en los extremos.</p>
+      <p>Las longitudes a compresión son valores de referencia para hormigón normal y barras rectas. Entre 420 y 550 MPa se usa lsc = max[(0,13 fy − 24) db, 300 mm]. Por encima de 550 MPa se necesita también la longitud a tracción. Para columnas especiales, ACI §18.7.4.4 exige diseñar el empalme a tracción dentro de la mitad central. La longitud disponible, el cortante, los nudos y la colocación efectiva de los ganchos se revisan en el proyecto.</p>
+      <p><a href="PAUTAS_COLUMNAS.md">Fórmulas y referencias por modo</a> · <a href="VALIDACION.md">Ensayos reproducibles</a></p>
+    </section>
   </main>
 </div>
 

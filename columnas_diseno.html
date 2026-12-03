@@ -371,7 +371,7 @@
             <button type="button" class="btn btn-sm" id="btnPresetTallerAuto">Taller_MB (Auto)</button>
             <button type="button" class="btn btn-sm" id="btnPresetCfgA">Config. A (4Ø20+8Ø18)</button>
             <button type="button" class="btn btn-sm" id="btnPresetCfgB">Config. B (16Ø16)</button>
-            <button type="button" class="btn btn-sm" id="btnPresetRect">Rectangular (350×550)</button>
+            <button type="button" class="btn btn-sm" id="btnPresetRect">Rectangular (b = 350 mm)</button>
           </div>
         </div>
         <div class="panel-body">
@@ -402,8 +402,8 @@
                 <div class="field"><label for="inFc">Hormigón f&apos;c (MPa)</label><input type="number" id="inFc" value="21" step="1" min="14" max="100"></div>
                 <div class="field"><label for="inFy">Acero fy (MPa)</label><input type="number" id="inFy" value="420" step="10" min="240" max="600"></div>
                 <div class="field"><label for="inH">Longitud libre lu (mm)</label><input type="number" id="inH" value="3500" step="50" min="500"></div>
-                <div class="field"><label for="inRhoMin">Cuantía mín. &rho;mín (%)</label><input type="number" id="inRhoMin" value="1.0" step="0.1" min="0.5" max="3.0"></div>
-                <div class="field"><label for="inRhoMax">Cuantía máx. &rho;máx (%)</label><input type="number" id="inRhoMax" value="1.5" step="0.1" min="1.0" max="6.0"><span class="field-hint">NEC sísmico: 1.0% a 3.0%</span></div>
+                <div class="field"><label for="inRhoMin">Cuantía mín. &rho;mín (%)</label><input type="number" id="inRhoMin" value="1.0" step="0.1" min="1.0" max="3.0"></div>
+                <div class="field"><label for="inRhoMax">Cuantía máx. &rho;máx (%)</label><input type="number" id="inRhoMax" value="1.5" step="0.1" min="1.0" max="8.0"><span class="field-hint">NEC sísmico: 1.0% a 3.0%</span></div>
               </div>
             </div>
 
@@ -411,9 +411,10 @@
             <div class="input-block">
               <p class="input-block-title">Bloque B — Esbeltez, Arriostramiento y Nivel Normativo</p>
               <div class="form-grid">
-                <div class="field"><label for="inK">Factor longitud efectiva k</label><input type="number" id="inK" value="1.0" step="0.05" min="0.5" max="2.5"></div>
-                <div class="field"><label for="inBraced">Condición del pórtico</label><select id="inBraced"><option value="arriostrado" selected>Arriostrado (indesplazable)</option><option value="no_arriostrado">No arriostrado (desplazable)</option></select></div>
-                <div class="field"><label for="inM1M2">Relación M1/M2 (ACI 318-25)</label><input type="number" id="inM1M2" value="0.5" step="0.1" min="-1" max="1"><span class="field-hint">+ doble curv. / &minus; simple</span></div>
+                <div class="field"><label for="inK">Factor k (ambas direcciones)</label><input type="number" id="inK" value="1.0" step="0.05" min="0.5" max="2.5"></div>
+                <div class="field"><label for="inBraced">Arriostramiento (ambas direcciones)</label><select id="inBraced"><option value="arriostrado" selected>Arriostrado (indesplazable)</option><option value="no_arriostrado">No arriostrado (desplazable)</option></select></div>
+                <div class="field"><label for="inM1M2">M1/M2 en flexión</label><input type="number" id="inM1M2" value="0.5" step="0.1" min="-1" max="1"><span class="field-hint">+ doble curv. / &minus; simple</span></div>
+                <div class="field"><label for="inM1M2Perp">M1/M2 perpendicular (opcional)</label><input type="number" id="inM1M2Perp" placeholder="Desconocido" min="-1" max="1" step="any"></div>
                 <div class="field"><label for="inR">Recubrimiento libre r (mm)</label><input type="number" id="inR" value="40" step="5" min="20" max="80"></div>
                 <div class="field"><label for="inEst">Estribo base &phi;est (mm)</label><select id="inEst"><option value="8">8 mm</option><option value="10" selected>10 mm</option><option value="12">12 mm</option></select></div>
                 <div class="field"><label for="inDagg">Agregado máx. d_agg (mm)</label><input type="number" id="inDagg" value="19" step="1" min="10" max="40"></div>
@@ -428,7 +429,7 @@
                 <div class="field"><label for="inShapeMode">Geometría permitida</label><select id="inShapeMode"><option value="cuadrada" selected>Cuadrada (b = h)</option><option value="rectangular">Rectangular (h &ge; b)</option><option value="ambas">Cuadrada y Rectangular</option></select></div>
                 <div class="field"><label for="inStepMm">Incremento constructivo</label><select id="inStepMm"><option value="10" selected>10 mm</option><option value="20">20 mm</option><option value="25">25 mm</option><option value="50">50 mm</option></select></div>
                 <div class="field"><label for="inDimMin">Dimensión mín. (mm)</label><input type="number" id="inDimMin" value="300" step="10" min="200"></div>
-                <div class="field"><label for="inDimMax">Dimensión máx. (mm)</label><input type="number" id="inDimMax" value="900" step="50" min="350"></div>
+                <div class="field"><label for="inDimMax">Dimensión máx. (mm)</label><input type="number" id="inDimMax" value="900" step="10" min="200"></div>
                 <div class="field"><label for="inAspectMax">Relación máx. h/b</label><input type="number" id="inAspectMax" value="2.0" step="0.1" min="1.0" max="3.0"></div>
                 <div class="field"><label for="inFixedB">Ancho b fijo opcional (mm)</label><input type="number" id="inFixedB" placeholder="Libre" step="10" min="250"></div>
               </div>
@@ -564,7 +565,7 @@
           <div class="legend-strip">
             <span class="leg-item"><span class="leg-swatch" style="background:#1d4ed8;"></span> Extremos Lo</span>
             <span class="leg-item"><span class="leg-swatch" style="background:#64748b;"></span> Zona central</span>
-            <span class="leg-item"><span class="leg-swatch" style="background:#15803d;"></span> Tercio central (empalme)</span>
+            <span class="leg-item"><span class="leg-swatch" style="background:#15803d;"></span> Zona de referencia para empalmes</span>
           </div>
         </article>
       </div>
@@ -681,42 +682,46 @@
     });
   }
 
-  function readBaseInputs() {
-    const fixedBRaw = parseFloat($('inFixedB').value);
-    return {
-      pu: Math.max(0, parseFloat($('inPu').value) || 0),
-      mu: Math.max(0, parseFloat($('inMu').value) || 0),
-      fc: parseFloat($('inFc').value) || 21,
-      fy: parseFloat($('inFy').value) || 420,
-      lu: parseFloat($('inH').value) || 3500,
-      rhoMin: (parseFloat($('inRhoMin').value) || 1.0) / 100,
-      rhoMax: (parseFloat($('inRhoMax').value) || 1.5) / 100,
-      k: parseFloat($('inK').value) || 1.0,
-      braced: $('inBraced').value === 'arriostrado' ? 'si' : 'no',
-      m1m2: $('inM1M2').value === '' ? null : parseFloat($('inM1M2').value),
-      r: parseFloat($('inR').value) || 40,
-      de: parseFloat($('inEst').value) || 10,
-      dagg: parseFloat($('inDagg').value) || 19,
-      normativaTransversal: $('inNormTrans').value,
-      shapeMode: $('inShapeMode').value,
-      stepMm: parseInt($('inStepMm').value, 10) || 10,
-      dimMin: parseFloat($('inDimMin').value) || 300,
-      dimMax: parseFloat($('inDimMax').value) || 900,
-      aspectMax: parseFloat($('inAspectMax').value) || 2.0,
-      fixedB: Number.isFinite(fixedBRaw) && fixedBRaw >= 200 ? fixedBRaw : null,
-      sortBy: sortCriterion
+  function readBaseInputs(includeSearch = designMode === 'auto') {
+    const required = id => $(id).value.trim() === '' ? NaN : Number($(id).value);
+    const optional = id => $(id).validity.badInput ? NaN : ($(id).value === '' ? null : Number($(id).value));
+    const params = {
+      pu: required('inPu'), mu: required('inMu'), fc: required('inFc'), fy: required('inFy'), lu: required('inH'),
+      rhoMin: required('inRhoMin')/100, rhoMax: required('inRhoMax')/100, k: required('inK'),
+      braced: ({arriostrado:'si',no_arriostrado:'no'})[$('inBraced').value], m1m2: optional('inM1M2'),
+      m1m2Perp: optional('inM1M2Perp'), r: required('inR'), de: required('inEst'), dagg: required('inDagg'),
+      normativaTransversal: $('inNormTrans').value
     };
+    if (includeSearch) Object.assign(params, {
+      shapeMode: $('inShapeMode').value, stepMm: required('inStepMm'), dimMin: required('inDimMin'),
+      dimMax: required('inDimMax'), aspectMax: required('inAspectMax'), fixedB: optional('inFixedB'), sortBy: sortCriterion
+    });
+    return params;
+  }
+
+  let cachedSearchKey, cachedSearch, importedSpiral = false, serviceLoads = {};
+  function cachedPredimension(base) {
+    const key = JSON.stringify(base);
+    if (cachedSearchKey !== key) {
+      cachedSearch = M.predimensionAndIterateSections(base);
+      cachedSearchKey = key;
+    }
+    return cachedSearch;
   }
 
   function computeFullState() {
+    if (importedSpiral) return { error:'La sección importada tiene espiral. Consulte Diseño Integral para ese armado o seleccione un caso con estribos.' };
     const base = readBaseInputs();
     if (designMode === 'auto') {
-      const predim = M.predimensionAndIterateSections(base);
+      const validation = M.validateBaseInputs(base,'search');
+      if (!validation.valid) return { error: validation.errors.join(' ') };
+      const predim = cachedPredimension(base);
+      if (!predim.selectedIter && !predim.pendingIter) return { error: predim.reason };
       const activeIter = (selectedSectionKey && predim.iterations.find(it => (it.b + 'x' + it.h) === selectedSectionKey))
         || predim.selectedIter
-        || predim.iterations[0];
+        || predim.pendingIter;
 
-      const sortedCombos = M.sortRebarAlternatives(activeIter.allCombos, sortCriterion);
+      const sortedCombos = activeIter.allCombos;
       const activeCombo = (selectedComboKey && sortedCombos.find(c => c.key === selectedComboKey))
         || sortedCombos.find(c => c.isValid)
         || sortedCombos[0];
@@ -739,24 +744,17 @@
 
       return { mode: 'auto', base, predim, activeIter, sortedCombos, activeCombo, col: colAnalysis };
     } else {
-      const caras = parseInt($('inManCaras').value, 10) === 2 ? 2 : 4;
-      const manParams = {
-        ...base,
-        b: parseFloat($('inManB').value) || 480,
-        h: parseFloat($('inManH').value) || 480,
-        caras,
-        ncara: parseInt($('inManNCara').value, 10) || 4,
-        d1: parseFloat($('inManD1').value) || 20,
-        ninterm: caras === 4 ? (parseInt($('inManNInterm').value, 10) || 0) : 0,
-        d2: caras === 4 ? (parseFloat($('inManD2').value) || 18) : (parseFloat($('inManD1').value) || 20),
-        sConfManual: parseFloat($('inManSConf').value) || 100,
-        sCentralManual: parseFloat($('inManSCent').value) || 100,
-        legsXManual: parseInt($('inManLegsX').value, 10) || 2,
-        legsYManual: parseInt($('inManLegsY').value, 10) || 2,
-        isManualMode: true
-      };
+      const val = id => $(id).value === '' ? NaN : Number($(id).value);
+      const caras = val('inManCaras');
+      const manParams = { ...base, b:val('inManB'), h:val('inManH'), caras, ncara:val('inManNCara'),
+        d1:val('inManD1'), ninterm:caras === 4 ? val('inManNInterm') : 0,
+        d2:caras === 4 ? val('inManD2') : val('inManD1'), sConfManual:val('inManSConf'),
+        sCentralManual:val('inManSCent'), legsXManual:val('inManLegsX'), legsYManual:val('inManLegsY'), isManualMode:true };
       const colAnalysis = M.analyzeDefinedColumn(manParams);
-      const predimRef = M.predimensionAndIterateSections(base);
+      if (!colAnalysis.validation.valid) return { error: colAnalysis.validation.errors.join(' ') };
+      const restrictions = readBaseInputs(true);
+      const predimRef = M.validateBaseInputs(restrictions,'search').valid ?
+        cachedPredimension(restrictions) : M.predimensionAndIterateSections(base,true);
       const sortedCombos = M.sortRebarAlternatives(M.searchCommercialRebar(manParams.b, manParams.h, base, colAnalysis.abacus), sortCriterion);
       return { mode: 'manual', base, predim: predimRef, activeIter: null, sortedCombos, activeCombo: null, col: colAnalysis };
     }
@@ -797,10 +795,11 @@
     if (!col.validation.valid) {
       html.push('<div class="alert-box fail"><strong>Entradas fuera de rango:</strong> ' + col.validation.errors.join(' ') + '</div>');
     }
+    if (st.mode === 'auto' && !st.predim.selectedIter) html.push('<div class="alert-box warn">'+st.predim.reason+'</div>');
     const gTone = M.stateTone(col.globalState);
     html.push(
       '<div class="alert-box ' + gTone + '">' +
-        '<div><strong>Estado integral (' + (st.mode === 'auto' ? 'Modo Automático' : 'Modo Verificación Manual') + '): ' + M.stateLabel(col.globalState).toUpperCase() + '</strong> — ' +
+        '<div><strong>Estado de los controles evaluados (' + (st.mode === 'auto' ? 'Modo Automático' : 'Modo Verificación Manual') + '): ' + M.stateLabel(col.globalState).toUpperCase() + '</strong> — ' +
         'Sección ' + col.p.b + '&times;' + col.p.h + ' mm con ' + col.reinf.label + ' (&rho; = ' + f2(col.rhog * 100) + '%), ' +
         '&phi;Pn,máx = ' + f2(col.Pmax) + ' kN, &phi;Mn(Pu) = ' + f2(col.env.phiMnAtPu) + ' kN&middot;m, ' +
         'estribos &Oslash;' + col.trans.de + '@' + col.trans.sConf + ' mm (' + col.trans.legsX + '&times;' + col.trans.legsY + ' ramas).</div>' +
@@ -820,7 +819,7 @@
 
     html.push(
       '<div class="alert-box info">' +
-        '<strong>Alcance de la verificación:</strong> Esta comprobación cubre flexocompresión uniaxial, esbeltez en el plano, cuantías, separaciones y confinamiento transversal (' +
+        '<strong>Alcance de la verificación:</strong> Esta comprobación cubre flexocompresión uniaxial, cribado de esbeltez en ambas direcciones, cuantías, separaciones y confinamiento transversal (' +
         (col.trans.normLevel === 'sismico_aci318_25' ? 'ACI 318-25 §18.7.5.4' : (col.trans.normLevel === 'sismico_nec' ? 'NEC-SE-HM 2015' : 'ACI 318-25 §25.7.2')) +
         '). Para un proyecto estructural real deben verificarse adicionalmente flexión biaxial, cortante por capacidad Ve, nudos viga-columna y transferencia a cimentación.' +
       '</div>'
@@ -839,7 +838,7 @@
       return '<tr class="' + (isCur ? 'row-selected ' : '') + (it.accepted ? 'row-valid ' : '') + (st.mode === 'auto' ? 'clickable' : '') + '" data-sec-key="' + it.b + 'x' + it.h + '">' +
         '<td><strong>' + it.b + ' &times; ' + it.h + ' mm</strong></td>' +
         '<td>' + f0(it.Ag) + ' mm²</td>' +
-        '<td>' + f2(it.ab.rhoReq * 100) + '%' + (it.ab.adoptedMin ? ' (mín)' : '') + '</td>' +
+        '<td>' + (it.bestCombo ? f2(it.bestCombo.rhoReal * 100)+'%' : '—') + '</td>' +
         '<td>' + stBadge(it.state) + '</td>' +
         '<td>' + it.reason + '</td></tr>';
     }).join('');
@@ -887,7 +886,7 @@
           chip('Ag,sismo =', f0(pre.AgSismo), 'mm²'),
           chip('Sección activa =', p.b + '×' + p.h, 'mm', 'accent')
         ],
-        extra: '<div class="table-scroll"><table class="data-table" id="secIterTable"><thead><tr><th>Sección candidata</th><th>Ag</th><th>ρreq</th><th>Estado</th><th>Justificación técnica</th></tr></thead><tbody>' + iterRows + '</tbody></table></div>'
+        extra: '<div class="table-scroll"><table class="data-table" id="secIterTable"><thead><tr><th>Sección candidata</th><th>Ag</th><th>ρ del armado</th><th>Estado</th><th>Justificación técnica</th></tr></thead><tbody>' + iterRows + '</tbody></table></div>'
       },
       {
         helpId: 'diseno-abacos',
@@ -943,7 +942,7 @@
           mathWrap('P<sub>o</sub> = 0.85 f\'<sub>c</sub>(A<sub>g</sub> &minus; A<sub>st</sub>) + A<sub>st</sub> f<sub>y</sub>, &nbsp; &phi;P<sub>n,máx</sub> = &alpha;&phi; P<sub>o</sub>') +
           mathWrap('Aprobación en envolvente: P<sub>u</sub> &le; &phi;P<sub>n,máx</sub> &nbsp; y &nbsp; M<sub>u,ef</sub> &le; &phi;M<sub>n</sub>(P<sub>u</sub>)') +
         '</div>',
-        subst: mathWrap('y<sub>1,pond</sub> = ' + f2(r.dp) + ' mm, &nbsp; d = ' + f2(r.d) + ' mm, &nbsp; &gamma;<sub>exacto</sub> = ' + f4(r.gammaExact) + ', &nbsp; M<sub>u,ef</sub> = ' + f2(col.MuEff) + ' kN&middot;m &le; &phi;M<sub>n</sub>(P<sub>u</sub>) = ' + f2(col.env.phiMnAtPu) + ' kN&middot;m'),
+        subst: mathWrap('y<sub>1,pond</sub> = ' + f2(r.dp) + ' mm, &nbsp; d = ' + f2(r.d) + ' mm, &nbsp; &gamma;<sub>exacto</sub> = ' + f4(r.gammaExact) + ', &nbsp; M<sub>u,ef</sub> = ' + f2(col.MuEff) + ' kN&middot;m frente a &phi;M<sub>n</sub>(P<sub>u</sub>) = ' + f2(col.env.phiMnAtPu) + ' kN&middot;m'),
         chips: [
           chip('y1 pond. =', f2(r.dp), 'mm'),
           chip('γ exacto =', f4(r.gammaExact), ''),
@@ -973,8 +972,10 @@
           chip('λ =', f2(sl.lambda), '', M.stateTone(sl.state)),
           chip('Amplif. δns =', sl.magState === M.STATES.NO_APLICA ? 'No aplica' : f3(sl.deltaNs), ''),
           chip('hx ef. =', f1(tr.hxEff), 'mm', tr.hxOk ? 'ok' : 'fail'),
-          chip('hx,máx =', tr.hxLim, 'mm'),
-          chip('s_conf =', tr.sConf, 'mm', tr.sConfOk ? 'ok' : 'fail'),
+          chip('hx,máx =', Number.isFinite(tr.hxLim) ? tr.hxLim : 'No aplica', Number.isFinite(tr.hxLim) ? 'mm' : ''),
+          chip('s extremo límite / adoptada / real', tr.isSeismic ? f2(tr.sConfLim)+' / '+tr.sConf+' / '+f2(tr.sConfReal) : 'No aplica', 'mm'),
+          chip('s central límite / adoptada / real', f2(tr.sCentralLim)+' / '+tr.sCentral+' / '+spacingText(tr.sCentralReal), ''),
+          chip('λ perpendicular', f2(sl.lambdaPerp)+' / '+f2(sl.perpLimit), '', M.stateTone(sl.perpState)),
           chip('Ash estado =', M.stateLabel(tr.ashState), '', M.stateTone(tr.ashState)),
           chip('Ash,req máx =', f1(tr.AshReqGov), 'mm²'),
           chip('Ash,prov X/Y =', f0(tr.AshProvX) + '/' + f0(tr.AshProvY), 'mm²', tr.ashOk ? 'ok' : 'fail'),
@@ -1013,6 +1014,7 @@
     const secTbl = $('secIterTable');
     if (secTbl && st.mode === 'auto') {
       secTbl.querySelectorAll('tr[data-sec-key]').forEach(trEl => {
+        if (!pre.iterations.find(it => it.b+'x'+it.h === trEl.dataset.secKey)?.bestCombo) return;
         trEl.addEventListener('click', () => {
           selectedSectionKey = trEl.getAttribute('data-sec-key');
           selectedComboKey = null;
@@ -1024,6 +1026,7 @@
     if (selSort) {
       selSort.addEventListener('change', () => {
         sortCriterion = selSort.value;
+        selectedSectionKey = selectedComboKey = null;
         updateAll();
       });
     }
@@ -1051,6 +1054,7 @@
         if (!alt) return;
         $('inEst').value = alt.de;
         $('inManSConf').value = alt.sConf;
+        $('inManSCent').value = alt.sCentral;
         $('inManLegsX').value = alt.legsX;
         $('inManLegsY').value = alt.legsY;
         updateAll();
@@ -1202,25 +1206,21 @@
     const sw = h * sc; // eje horizontal = peralte h en dirección de flexión
     const sh = b * sc; // eje vertical = ancho b
     const x0 = (W - sw) / 2, y0 = 54;
-    const rPx = col.p.r * sc, estPx = Math.max(2.2, tr.de * sc);
+    const rPx = (col.p.r + tr.de/2) * sc, estPx = Math.max(2.2, tr.de * sc);
 
     let s = '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#ffffff"/>';
     s += '<rect x="' + x0.toFixed(1) + '" y="' + y0.toFixed(1) + '" width="' + sw.toFixed(1) + '" height="' + sh.toFixed(1) + '" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.8"/>';
     s += '<rect x="' + (x0 + rPx).toFixed(1) + '" y="' + (y0 + rPx).toFixed(1) + '" width="' + (sw - 2 * rPx).toFixed(1) + '" height="' + (sh - 2 * rPx).toFixed(1) + '" rx="4" fill="#f8fafc" stroke="#0f172a" stroke-width="' + estPx.toFixed(1) + '"/>';
 
-    // Vinchas paralelas a h (crosstiesX = legsX - 2) distribuidas en eje vertical b
-    if (tr.crosstiesX > 0) {
-      for (let i = 1; i <= tr.crosstiesX; i++) {
-        const zy = y0 + rPx + ((sh - 2 * rPx) * i) / (tr.crosstiesX + 1);
-        s += '<line x1="' + (x0 + rPx).toFixed(1) + '" y1="' + zy.toFixed(1) + '" x2="' + (x0 + sw - rPx).toFixed(1) + '" y2="' + zy.toFixed(1) + '" stroke="#0f766e" stroke-width="1.6" stroke-dasharray="4,2"/>';
+    // Las coordenadas del tramo recto y las barras abrazadas proceden del cálculo de hx.
+    for (const hook of [...tr.xFace.hooks,...tr.yFace.hooks]) {
+      const pt = p => (x0+p.y*sc).toFixed(2)+' '+(y0+p.z*sc).toFixed(2);
+      const rad = (hook.radius*sc).toFixed(2);
+      let path = 'M '+pt(hook.near.tangent)+' L '+pt(hook.far.tangent);
+      for (const end of [hook.near,hook.far]) {
+        path += ' M '+pt(end.tangent)+' A '+rad+' '+rad+' 0 0 '+end.sweep+' '+pt(end.arcEnd)+' L '+pt(end.tip);
       }
-    }
-    // Vinchas paralelas a b (crosstiesY = legsY - 2) distribuidas en eje horizontal h
-    if (tr.crosstiesY > 0) {
-      for (let i = 1; i <= tr.crosstiesY; i++) {
-        const yx = x0 + rPx + ((sw - 2 * rPx) * i) / (tr.crosstiesY + 1);
-        s += '<line x1="' + yx.toFixed(1) + '" y1="' + (y0 + rPx).toFixed(1) + '" x2="' + yx.toFixed(1) + '" y2="' + (y0 + sh - rPx).toFixed(1) + '" stroke="#0f766e" stroke-width="1.6" stroke-dasharray="4,2"/>';
-      }
+      s += '<path d="'+path+'" fill="none" stroke="#0f766e" stroke-width="'+estPx.toFixed(2)+'"/>';
     }
 
     // Todas las barras desde reinf.allBars (y horizontal, z vertical)
@@ -1241,6 +1241,7 @@
   }
 
   // SVG 4: Elevation from exact trans.yPositions
+  const spacingText = v => v === null ? 'sin intervalo' : f2(v) + ' mm';
   function renderElevationSvg(col) {
     const W = 600, H = 400;
     const xCol = 82, wCol = 96, yTop = 34, yBot = 356;
@@ -1258,7 +1259,8 @@
       s += '<rect x="' + xCol + '" y="' + yTop + '" width="' + wCol + '" height="' + loPx.toFixed(1) + '" fill="rgba(29,78,216,0.10)"/>';
       s += '<rect x="' + xCol + '" y="' + (yBot - loPx).toFixed(1) + '" width="' + wCol + '" height="' + loPx.toFixed(1) + '" fill="rgba(29,78,216,0.10)"/>';
     }
-    const yT1 = yTop + hCol / 3, yT2 = yTop + (2 * hCol) / 3;
+    const inset = Math.max(loPx,hCol/4);
+    const yT1 = yTop + inset, yT2 = yBot - inset;
     s += '<rect x="' + (xCol + 22) + '" y="' + yT1.toFixed(1) + '" width="' + (wCol - 44) + '" height="' + (yT2 - yT1).toFixed(1) + '" fill="rgba(21,128,61,0.11)" stroke="#15803d" stroke-dasharray="4,2"/>';
 
     // Dibujar exactamente cada estribo desde tr.yPositions (medido desde la base hacia arriba)
@@ -1272,15 +1274,15 @@
     s += '<text x="32" y="' + ((yTop + yBot) / 2) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a" transform="rotate(-90 32 ' + ((yTop + yBot) / 2) + ')">lu = ' + lu + ' mm (' + tr.totalStirrups + ' estribos)</text>';
 
     if (tr.isSeismic) {
-      s += '<text x="192" y="' + (yTop + Math.max(16, loPx / 2)).toFixed(1) + '" font-size="8.9" font-weight="700" fill="#1d4ed8">Lo sup (' + tr.LconfReal + ' mm): ' + tr.nTop + ' estribos @ ' + tr.sConf + ' mm</text>';
-      s += '<text x="192" y="' + ((yTop + yBot) / 2 - 10) + '" font-size="8.9" font-weight="700" fill="#334155">Tramo central (' + f0(tr.LcentReal) + ' mm): ' + tr.nMid + ' estribos int. @ &le;' + tr.sCentral + ' mm</text>';
-      s += '<text x="192" y="' + (yBot - Math.max(10, loPx / 2)).toFixed(1) + '" font-size="8.9" font-weight="700" fill="#1d4ed8">Lo inf (' + tr.LconfReal + ' mm): ' + tr.nBot + ' estribos (1@50 + resto @ ' + tr.sConf + ' mm)</text>';
+      s += '<text x="192" y="' + (yTop + Math.max(16, loPx / 2)).toFixed(1) + '" font-size="8.9" font-weight="700" fill="#1d4ed8">Lo sup (' + tr.LconfReal + ' mm): ' + tr.nTop + ' estribos @ ' + f2(tr.sConfReal) + ' mm</text>';
+      s += '<text x="192" y="' + ((yTop + yBot) / 2 - 10) + '" font-size="8.9" font-weight="700" fill="#334155">Tramo central (' + f0(tr.LcentReal) + ' mm): ' + tr.nMid + ' estribos int. (paso real ' + spacingText(tr.sCentralReal) + ')</text>';
+      s += '<text x="192" y="' + (yBot - Math.max(10, loPx / 2)).toFixed(1) + '" font-size="8.9" font-weight="700" fill="#1d4ed8">Lo inf (' + tr.LconfReal + ' mm): ' + tr.nBot + ' uds, paso ' + f2(tr.sConfReal) + ' mm</text>';
     } else {
-      s += '<text x="192" y="' + ((yTop + yBot) / 2 - 10) + '" font-size="9" font-weight="700" fill="#334155">Estribos ordinarios: ' + tr.totalStirrups + ' uds @ ' + tr.sCentral + ' mm</text>';
+      s += '<text x="192" y="' + ((yTop + yBot) / 2 - 10) + '" font-size="9" font-weight="700" fill="#334155">Estribos ordinarios: ' + tr.totalStirrups + ' uds (paso real ' + spacingText(tr.sCentralReal) + ')</text>';
     }
-    s += '<text x="192" y="' + ((yTop + yBot) / 2 + 10) + '" font-size="8.8" font-weight="700" fill="#15803d">Empalme en tercio central: lsc = ' + f1(col.lsc) + ' mm</text>';
+    s += '<text x="192" y="' + ((yTop + yBot) / 2 + 10) + '" font-size="8.8" font-weight="700" fill="#15803d">Traslapo sísmico a tracción pendiente de verificación</text>';
 
-    const hx = 396, hy = 212, hw = 188, hh = 150;
+    const hx = 408, hy = 212, hw = 184, hh = 150;
     s += '<rect x="' + hx + '" y="' + hy + '" width="' + hw + '" height="' + hh + '" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>';
     s += '<text x="' + (hx + 10) + '" y="' + (hy + 18) + '" font-size="9.2" font-weight="800" fill="#0f172a">GANCHO SÍSMICO 135°</text>';
     s += '<path d="M' + (hx + 34) + ',' + (hy + 110) + ' L' + (hx + 34) + ',' + (hy + 46) + ' L' + (hx + 112) + ',' + (hy + 46) + '" fill="none" stroke="#0f172a" stroke-width="3.4" stroke-linecap="round"/>';
@@ -1323,11 +1325,11 @@
         kv('Resultado y unidad', 'Ag,req = ' + f0(pre.AgReqAxial) + ' mm² (b_mín,teo = ' + f2(pre.bMinTeo) + ' mm)'),
         kv('Interpretación', 'Estimación preliminar sujeta a verificación de flexocompresión y detallado.')
       ]),
-      secBlock(4, '4. Iteraciones de secciones candidatas', st.mode === 'auto' ? M.STATES.CUMPLE : M.STATES.NO_APLICA, [
+      secBlock(4, '4. Iteraciones de secciones candidatas', st.mode === 'auto' ? st.activeIter.state : M.STATES.NO_APLICA, [
         kv('Candidatas evaluadas', pre.iterations.map(i => i.b + '×' + i.h + ' (' + (i.accepted ? 'OK' : 'Desc.') + ')').join('; ')),
         kv('Sección seleccionada', p.b + ' × ' + p.h + ' mm (Ag = ' + f0(col.Ag) + ' mm²)'),
         kv('Límite geométrico', 'Lado mínimo sísmico ≥ 300 mm'),
-        kv('Interpretación', pre.selectedIter ? pre.selectedIter.reason : 'Sección fijada manualmente por el usuario.')
+        kv('Interpretación', st.mode === 'manual' ? 'Sección fijada manualmente. Las iteraciones son de referencia.' : pre.reason)
       ]),
       secBlock(5, '5. Diseño mediante diagramas adimensionales', ab.rhoReq <= col.rhoMax ? M.STATES.CUMPLE : M.STATES.NO_CUMPLE, [
         kv('Fórmula general', 'Kn = Pu/(φ·f\'c·Ag); Rn = Pu·edis/(φ·f\'c·Ag·h)'),
@@ -1363,30 +1365,34 @@
         kv('Fórmula general', 'λ = k·lu / (0.30 h); Pc = π²(EI)eff / (k·lu)²; δns = Cm / (1 − Pu/0.75Pc)'),
         kv('Sustitución numérica', 'r = ' + f1(sl.rGiro) + ' mm; λ = ' + f2(sl.lambda) + '; Pc = ' + f1(sl.Pc) + ' kN'),
         kv('Resultado vs. límite', 'λ = ' + f2(sl.lambda) + ' vs. λ_lím = ' + f2(sl.lambdaLim) + '; Mc = ' + f2(sl.Mc) + ' kN·m'),
+        kv('Eje perpendicular', 'λ = '+f2(sl.lambdaPerp)+' frente a '+f2(sl.perpLimit)+' — '+M.stateLabel(sl.perpState)),
         kv('Interpretación', sl.reason)
       ]),
       secBlock(11, '11. Separaciones libres y apoyo lateral', tr.sLibreOk && tr.hxOk ? M.STATES.CUMPLE : M.STATES.NO_CUMPLE, [
         kv('Fórmula general', 's_libre ≥ max(40 mm, 1.5 db, 4/3 d_agg); hx ≤ hx,lím'),
         kv('Separación libre obtenida', 's_libre = ' + f1(r.sLibreReal) + ' mm vs. mín = ' + f1(tr.sLibreMin) + ' mm'),
-        kv('Separación entre ramas hx', 'hx,ef = ' + f1(tr.hxEff) + ' mm vs. hx,lím = ' + tr.hxLim + ' mm' + (tr.highAxial ? ' (Pu > 0.3Agf\'c)' : '')),
+        kv('Separación entre ramas hx', 'hx,ef = ' + f1(tr.hxEff) + ' mm; '+(Number.isFinite(tr.hxLim) ? 'límite '+tr.hxLim+' mm' : 'apoyo alterno y distancia libre a las barras apoyadas') + (tr.highAxial ? ' (Pu > 0.3Agf\'c)' : '')),
         kv('Ramas dispuestas', tr.legsX + ' ramas en X y ' + tr.legsY + ' ramas en Y')
       ]),
       secBlock(12, '12. Diseño del refuerzo transversal (Ash y estribos)', tr.state, [
         kv('Fórmula general', tr.isSeismic ? 'Ash = max[0.30 s bc (f\'c/fyt)(Ag/Ach−1), 0.09 s bc (f\'c/fyt)]' : 'Separación ordinaria s ≤ min(16db, 48de, b_mín)'),
         kv('Núcleo confinado', 'bcX = ' + tr.bcX + ' mm; bcY = ' + tr.bcY + ' mm; Ach = ' + f0(tr.Ach) + ' mm²'),
-        kv('Resultado Ash y separación', tr.isSeismic ? ('Ash,prov = (' + f1(tr.AshProvX) + ', ' + f1(tr.AshProvY) + ') vs. req = (' + f1(tr.AshReqX) + ', ' + f1(tr.AshReqY) + ') mm²; s_conf = ' + tr.sConf + ' ≤ ' + f0(tr.sConfLim) + ' mm') : ('s = ' + tr.sCentral + ' ≤ ' + f0(tr.sCentralLim) + ' mm')),
+        kv('Término adicional ACI (c)', tr.Ash3X || tr.Ash3Y ? f2(tr.Ash3X)+' / '+f2(tr.Ash3Y)+' mm²' : 'No aplica'),
+        kv('Resultado Ash y separación', tr.isSeismic ? ('Ash,prov = (' + f1(tr.AshProvX) + ', ' + f1(tr.AshProvY) + ') vs. req = (' + f1(tr.AshReqX) + ', ' + f1(tr.AshReqY) + ') mm²; s_conf = ' + tr.sConf + ' ≤ ' + f0(tr.sConfLim) + ' mm') : ('s adoptada / límite = ' + tr.sCentral + ' / ' + f0(tr.sCentralLim) + ' mm')),
+        kv('Pasos límite / adoptado / real, mm', 'Extremos '+(tr.isSeismic ? f2(tr.sConfLim)+' / '+tr.sConf+' / '+spacingText(tr.sConfReal) : 'sin zona especial')+
+          '. Centro '+f2(tr.sCentralLim)+' / '+tr.sCentral+' / '+spacingText(tr.sCentralReal)),
         kv('Estado Ash', M.stateLabel(tr.ashState))
       ]),
-      secBlock(13, '13. Despiece longitudinal, anclajes y ganchos', M.STATES.CUMPLE, [
+      secBlock(13, '13. Despiece longitudinal, anclajes y ganchos', M.STATES.PENDIENTE, [
         kv('Longitud de confinamiento', tr.isSeismic ? ('Lo,mín = ' + f0(tr.Lo) + ' mm; adoptado = ' + tr.LconfReal + ' mm por extremo') : 'No aplica'),
         kv('Conteo exacto sin duplicar', tr.totalStirrups + ' estribos totales (' + tr.nBot + ' inf + ' + tr.nMid + ' cent + ' + tr.nTop + ' sup)'),
-        kv('Desarrollo y empalme comp.', 'ldc = ' + f1(col.ldc) + ' mm; traslapo lsc = ' + f1(col.lsc) + ' mm en tercio central'),
-        kv('Gancho sísmico 135°', 'D_int = 4db = ' + tr.dIntHook + ' mm; l_ext = max(6db, 75) = ' + tr.lExtHook + ' mm')
+        kv('Desarrollo y empalme comp.', 'ldc = ' + f1(col.ldc) + ' mm. '+(p.fy <= 550 ? 'lsc a compresión = '+f1(col.lsc)+' mm.' : 'lsc pendiente por grado superior a 550 MPa.')+' Verificar longitud disponible y tracción sísmica.'),
+        kv('Gancho sísmico 135°', 'D_int = ' + tr.dIntHook + ' mm; l_ext = max(6db, 75) = ' + tr.lExtHook + ' mm')
       ]),
       secBlock(14, '14. Resumen integral de cumplimiento y alcance', col.globalState, [
         kv('Veredicto global', M.stateLabel(col.globalState).toUpperCase()),
         kv('Solución resumida', p.b + '×' + p.h + ' mm | ' + r.label + ' | Ø' + tr.de + '@' + tr.sConf + ' (' + tr.legsX + '×' + tr.legsY + ' ramas)'),
-        kv('Alcance académico', 'Verificación completa de flexocompresión uniaxial, esbeltez en el plano y detallado transversal.'),
+        kv('Alcance académico', 'Flexocompresión uniaxial, cribado de esbeltez en dos direcciones y controles de detallado.'),
         kv('Proyecto estructural real', 'Requiere además análisis sísmico espacial, flexión biaxial, cortante por capacidad Ve y revisión de nudos.')
       ]),
       secBlock(15, '15. Referencias normativas y bibliográficas', M.STATES.CUMPLE, [
@@ -1400,12 +1406,29 @@
     $('memBodyWrap').innerHTML = blocks.join('');
   }
 
+  function showInputError(message) {
+    lastState = null;
+    for (const id of ['presChips','previewSectionSvgWrap','previewSectionChips','secSubLabel','cardsStage',
+      'stepDots','stepCounter','svgAciPairWrap','svgInteractionWrap','svgDetailSectionWrap','svgElevationWrap','memBodyWrap']) $(id).replaceChildren();
+    const alert = document.createElement('div');
+    alert.className = 'alert-box fail'; alert.setAttribute('role','alert'); alert.textContent = message;
+    $('alertsStack').replaceChildren(alert);
+  }
+
   function updateAll() {
-    const isMan4 = parseInt($('inManCaras').value, 10) === 4;
+    const isMan4 = Number($('inManCaras').value) === 4;
     $('wrapManNInterm').classList.toggle('hidden-el', !isMan4);
     $('wrapManD2').classList.toggle('hidden-el', !isMan4);
 
+    const numericFields = Array.from(document.querySelectorAll('.input-panel input[type=number]'));
+    const invalid = numericFields.find(el => !el.closest('.hidden-el') &&
+        (el.validity.badInput || el.validity.rangeUnderflow || el.validity.rangeOverflow));
+    if (invalid) {
+      showInputError((invalid.labels[0]?.textContent || invalid.id)+' fuera de rango. Revise el valor ingresado.');
+      return;
+    }
     const st = computeFullState();
+    if (st.error) { showInputError(st.error); return; }
     lastState = st;
     const col = st.col;
 
@@ -1498,7 +1521,7 @@
     'diseno-alzado': {
       title: 'Alzado Longitudinal y Gancho Sísmico 135°',
       cite: 'Posiciones físicas exactas de estribos',
-      meaning: 'Representa cada estribo según su cota real desde la base hasta lu, zonas Lo y tercio central de empalme.',
+      meaning: 'Representa cada estribo según su cota real desde la base hasta lu, zonas Lo y zona central de referencia.',
       origin: 'Conteo exacto nBot + nMid + nTop sin duplicar fronteras.',
       usage: 'Incluye detalle acotado del gancho sísmico a 135°.',
       syms: [['lu','mm'], ['Lo','mm'], ['lsc','mm'], ['ldc','mm']]
@@ -1551,7 +1574,9 @@
 
   function applyQuickString(str) {
     const parts = str.trim().split(/\s+/).map(Number);
-    if (parts.length < 9 || parts.some(n => !Number.isFinite(n))) return;
+    if (parts.length !== 9 || parts.some(n => !Number.isFinite(n))) {
+      showInputError('La entrada rápida requiere nueve números finitos.'); return;
+    }
     QUICK_IDS.forEach((id, i) => { $(id).value = parts[i]; });
     selectedSectionKey = null;
     selectedComboKey = null;
@@ -1560,7 +1585,17 @@
   $('btnApplyQuick').addEventListener('click', () => applyQuickString($('quickInput').value));
   $('quickInput').addEventListener('keydown', e => { if (e.key === 'Enter') applyQuickString($('quickInput').value); });
 
+  function restorePresetConditions() {
+    importedSpiral = false; serviceLoads = {}; $('transferNotice').hidden = true;
+    for (const id of ['inK','inRhoMin','inDimMin','inDimMax','inAspectMax','inM1M2']) $(id).value = $(id).defaultValue;
+    $('inM1M2Perp').value = '';
+    $('inBraced').value = 'arriostrado';
+    $('inNormTrans').value = 'sismico_nec';
+    $('inStepMm').value = '10';
+    sortCriterion = 'menor_acero';
+  }
   $('btnPresetTallerAuto').addEventListener('click', () => {
+    restorePresetConditions();
     $('quickInput').value = '2800 95 21 420 3500 1.5 40 10 19';
     $('inRhoMin').value = '1.0';
     $('inShapeMode').value = 'cuadrada';
@@ -1571,6 +1606,7 @@
   });
 
   $('btnPresetCfgA').addEventListener('click', () => {
+    restorePresetConditions();
     $('quickInput').value = '2800 95 21 420 3500 1.5 40 10 19';
     applyQuickString($('quickInput').value);
     $('inManB').value = 480; $('inManH').value = 480;
@@ -1583,18 +1619,20 @@
   });
 
   $('btnPresetCfgB').addEventListener('click', () => {
+    restorePresetConditions();
     $('quickInput').value = '2800 95 21 420 3500 1.5 40 10 19';
     applyQuickString($('quickInput').value);
     $('inManB').value = 480; $('inManH').value = 480;
     $('inManCaras').value = 4; $('inManNCara').value = 5;
     $('inManD1').value = 16; $('inManNInterm').value = 3; $('inManD2').value = 16;
     $('inManSConf').value = 95; $('inManSCent').value = 95;
-    $('inManLegsX').value = 4; $('inManLegsY').value = 4;
+    $('inManLegsX').value = 5; $('inManLegsY').value = 5;
     $('inNormTrans').value = 'sismico_nec';
     setDesignMode('manual');
   });
 
   $('btnPresetRect').addEventListener('click', () => {
+    restorePresetConditions();
     $('quickInput').value = '2200 185 28 420 3400 2.2 40 10 19';
     applyQuickString($('quickInput').value);
     $('inShapeMode').value = 'rectangular';
@@ -1611,8 +1649,7 @@
       $('quickInput').value = QUICK_IDS.map(id => $(id).value).join(' ');
       updateAll();
     };
-    el.addEventListener('input', handler);
-    el.addEventListener('change', handler);
+    el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', handler);
   });
 
   // Stepper & Print controls
@@ -1652,15 +1689,18 @@
 
   // Unified Navigation & Parameter Transfer (?transfer=1)
   function buildTransferUrl(targetHref) {
-    const st = lastState || computeFullState();
+    if (!lastState) return importedSpiral ? targetHref+location.search : targetHref;
+    const st = lastState;
     const col = st.col, p = col.p, r = col.reinf;
     const qs = M.buildTransferQuery({
       h: p.h, b: p.b, fc: p.fc, fy: p.fy, lu: p.lu,
       r: p.r, de: col.trans.de, dagg: p.dagg,
-      k: p.k, braced: p.braced, m1m2: p.m1m2 !== null ? p.m1m2 : 0.5,
+      k: p.k, braced: p.braced, m1m2: p.m1m2 ?? '', m1m2Perp:p.m1m2Perp, normativaTransversal:p.normativaTransversal,
+      sConfManual:col.trans.sConf,sCentralManual:col.trans.sCentral,legsXManual:col.trans.legsX,legsYManual:col.trans.legsY,
       caras: r.caras, ncara: r.nCara, d1: r.d1, ninterm: r.nInterm, d2: r.d2,
+      ...(Math.abs(1.2*serviceLoads.pd+1.6*serviceLoads.pl-p.pu) < 1e-8 ? serviceLoads : {}),
       pu: p.pu, mu: p.mu,
-      rhomin: (col.rhoMin * 100).toFixed(1), rhomax: (col.rhoMax * 100).toFixed(1)
+      rhomin: col.rhoMin * 100, rhomax: col.rhoMax * 100
     });
     return targetHref + '?' + qs;
   }
@@ -1675,17 +1715,27 @@
   function applyTransferParams() {
     const qp = new URLSearchParams(window.location.search);
     if (qp.get('transfer') !== '1') return false;
+    importedSpiral = qp.get('trans') === 'espiral';
+    if (qp.has('pd') && qp.has('pl')) serviceLoads = {pd:Number(qp.get('pd')),pl:Number(qp.get('pl'))};
+    for (const [key,id,min,max] of [['d1','inManD1',8,36],['d2','inManD2',8,36],['de','inEst',6,20]]) {
+      const value = Number(qp.get(key));
+      if (qp.has(key) && value>=min && value<=max && !Array.from($(id).options).some(o => o.value === qp.get(key))) {
+        $(id).add(new Option(String(value),qp.get(key)));
+      }
+    }
     const map = {
       pu: 'inPu', mu: 'inMu', fc: 'inFc', fy: 'inFy', lu: 'inH',
       rhomin: 'inRhoMin', rhomax: 'inRhoMax', r: 'inR', de: 'inEst', dagg: 'inDagg',
-      k: 'inK', m1m2: 'inM1M2'
+      k: 'inK', m1m2: 'inM1M2', m1m2Perp:'inM1M2Perp', normativaTransversal:'inNormTrans',
+      sConfManual:'inManSConf', sCentralManual:'inManSCent', legsXManual:'inManLegsX', legsYManual:'inManLegsY'
     };
     Object.keys(map).forEach(k => {
       if (qp.has(k) && $(map[k])) $(map[k]).value = qp.get(k);
     });
+    if (!qp.has('m1m2')) $('inM1M2').value = '';
     if (qp.has('braced')) {
       const v = qp.get('braced');
-      $('inBraced').value = (v === 'si' || v === 'arriostrado') ? 'arriostrado' : 'no_arriostrado';
+      $('inBraced').value = ({si:'arriostrado',arriostrado:'arriostrado',no:'no_arriostrado',no_arriostrado:'no_arriostrado'})[v] ?? '';
     }
     if (qp.has('b') && qp.has('h')) {
       $('inManB').value = qp.get('b');
