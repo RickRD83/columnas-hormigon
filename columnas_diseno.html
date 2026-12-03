@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Columnas de Hormigón Armado — Taller de Diseño Completo (NEC-2015 / ACI 318-25)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #edf1f6;
+    --surface-3: #e2e8f0;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --ink-3: #475569;
+    --border: #cbd5e1;
+    --border-soft: #e2e8f0;
+    --accent: #1d4ed8;
+    --accent-hover: #1e40af;
+    --accent-soft: #eff6ff;
+    --accent-border: #bfdbfe;
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --ok-border: #86efac;
+    --fail: #b91c1c;
+    --fail-bg: #fee2e2;
+    --fail-border: #fca5a5;
+    --warn: #a16207;
+    --warn-bg: #fef9c3;
+    --warn-border: #fde047;
+    --bal: #6d28d9;
+    --bal-bg: #f5f3ff;
+    --bal-border: #ddd6fe;
+    --radius: 8px;
+    --radius-sm: 6px;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --font-math: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { font-size: 16px; -webkit-text-size-adjust: 100%; color-scheme: light; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--bg); color: var(--ink); line-height: 1.45; overflow-x: hidden; }
+
+  ::selection { background: var(--accent-soft); color: var(--accent-hover); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .app-shell { max-width: 1240px; margin: 0 auto; padding: 16px 16px 48px; }
+
+  /* Header */
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 18px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow-sm); margin-bottom: 14px;
+  }
+  .topbar-title h1 { margin: 0; font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; }
+  .topbar-sub { margin: 4px 0 0; font-size: 0.84rem; color: var(--ink-3); }
+  .topbar-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 13px; font-family: inherit; font-size: 0.86rem; font-weight: 600; line-height: 1.2;
+    color: var(--ink); background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); cursor: pointer; text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease; white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { background: var(--surface-2); border-color: #94a3b8; }
+  .btn:active:not(:disabled) { background: var(--surface-3); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-active { background: var(--accent-soft); color: var(--accent-hover); border-color: var(--accent); }
+  .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+  .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+  /* Panels */
+  .panel {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); margin-bottom: 14px; overflow: hidden;
+  }
+  .panel-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 16px; background: var(--surface-2); border-bottom: 1px solid var(--border-soft);
+  }
+  .panel-head h2 { margin: 0; font-size: 0.98rem; font-weight: 700; color: var(--ink); }
+  .panel-sub { font-size: 0.8rem; color: var(--ink-3); display: block; margin-top: 2px; }
+  .panel-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .panel-body { padding: 14px 16px; }
+
+  /* Quick Bar */
+  .quick-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    padding: 12px 14px; background: var(--accent-soft); border: 1px solid var(--accent-border);
+    border-radius: var(--radius-sm); margin-bottom: 14px;
+  }
+  .quick-bar label { font-size: 0.82rem; font-weight: 700; color: var(--accent-hover); width: 100%; }
+  .quick-input {
+    flex: 1 1 300px; min-width: 0; padding: 8px 11px;
+    font-family: var(--font-mono); font-size: 0.9rem; font-variant-numeric: tabular-nums;
+    color: var(--ink); background: var(--surface); border: 1px solid var(--accent-border);
+    border-radius: var(--radius-sm);
+  }
+  .quick-hint { width: 100%; font-size: 0.76rem; color: var(--ink-3); font-family: var(--font-mono); }
+
+  /* Form Blocks */
+  .input-blocks { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .input-block {
+    border: 1px solid var(--border-soft); border-radius: var(--radius-sm);
+    padding: 12px; background: #fafbfd;
+  }
+  .input-block-title {
+    margin: 0 0 10px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.03em; color: var(--ink-2); border-bottom: 1px solid var(--border-soft); padding-bottom: 6px;
+  }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .field label { font-size: 0.78rem; font-weight: 600; color: var(--ink-2); }
+  .field input, .field select {
+    width: 100%; min-width: 0; padding: 7px 9px; font-family: inherit; font-size: 0.9rem;
+    font-variant-numeric: tabular-nums; color: var(--ink); background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+  }
+  .field-hint { font-size: 0.73rem; color: var(--ink-3); }
+  .hidden-field { display: none !important; }
+
+  /* Top Workspace */
+  .top-workspace {
+    display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.9fr);
+    gap: 14px; align-items: start; margin-bottom: 14px;
+  }
+  .workspace-left { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+  .section-preview-panel { position: sticky; top: 14px; margin-bottom: 0; }
+
+  /* Chips & Badges */
+  .chips-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+  .val-chip {
+    display: inline-flex; align-items: baseline; gap: 5px;
+    padding: 5px 9px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); font-size: 0.82rem; font-variant-numeric: tabular-nums;
+  }
+  .val-chip .vc-k { color: var(--ink-3); font-weight: 600; }
+  .val-chip .vc-v { color: var(--ink); font-weight: 700; }
+  .val-chip .vc-u { color: var(--ink-3); font-size: 0.76rem; }
+  .val-chip.ok { background: var(--ok-bg); border-color: var(--ok-border); }
+  .val-chip.ok .vc-v { color: var(--ok); }
+  .val-chip.fail { background: var(--fail-bg); border-color: var(--fail-border); }
+  .val-chip.fail .vc-v { color: var(--fail); }
+  .val-chip.warn { background: var(--warn-bg); border-color: var(--warn-border); }
+  .val-chip.warn .vc-v { color: var(--warn); }
+  .val-chip.accent { background: var(--accent-soft); border-color: var(--accent-border); }
+  .val-chip.accent .vc-v { color: var(--accent-hover); }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px;
+    border-radius: 999px; font-size: 0.76rem; font-weight: 700; border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .badge.ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
+  .badge.fail { background: var(--fail-bg); color: var(--fail); border-color: var(--fail-border); }
+  .badge.warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+  .badge.info { background: var(--accent-soft); color: var(--accent-hover); border-color: var(--accent-border); }
+
+  /* Alerts */
+  .alerts-stack { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .alert-box {
+    display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px;
+    border-radius: var(--radius); border: 1px solid transparent; font-size: 0.87rem;
+  }
+  .alert-box.ok { background: var(--ok-bg); border-color: var(--ok-border); color: #14532d; }
+  .alert-box.fail { background: var(--fail-bg); border-color: var(--fail-border); color: #7f1d1d; }
+  .alert-box.warn { background: var(--warn-bg); border-color: var(--warn-border); color: #713f12; }
+
+  /* View Switch & Stepper */
+  .view-switch { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+  .view-switch button {
+    border: 0; background: var(--surface); padding: 6px 12px; font-family: inherit;
+    font-size: 0.82rem; font-weight: 600; color: var(--ink-2); cursor: pointer;
+  }
+  .view-switch button + button { border-left: 1px solid var(--border); }
+  .view-switch button.active { background: var(--accent); color: #ffffff; }
+
+  .stepper-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 14px; background: var(--surface-2); border-bottom: 1px solid var(--border-soft);
+  }
+  .step-dots { display: flex; flex-wrap: wrap; gap: 6px; }
+  .step-dot {
+    min-width: 34px; height: 32px; padding: 0 9px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink-2);
+    font-family: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+  }
+  .step-dot.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+  .stepper-footer {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 16px; background: var(--surface-2); border-top: 1px solid var(--border-soft);
+  }
+
+  /* Step Cards & Math */
+  .cards-stage { padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; }
+  .step-card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+  .step-card.is-hidden { display: none; }
+  .step-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 14px; background: var(--surface-2); border-bottom: 1px solid var(--border-soft);
+  }
+  .step-title-wrap { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .step-num {
+    width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #ffffff;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 0.82rem; font-weight: 700; flex-shrink: 0;
+  }
+  .step-title { margin: 0; font-size: 0.96rem; font-weight: 700; color: var(--ink); }
+  .step-norm { font-size: 0.78rem; color: var(--ink-3); display: block; }
+  .step-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .step-block { border: 1px solid var(--border-soft); border-radius: var(--radius-sm); padding: 10px 12px; background: #fafbfd; }
+  .step-block-lbl { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink-3); margin-bottom: 6px; }
+
+  .math-stack { display: flex; flex-direction: column; gap: 6px; }
+  .math-line {
+    font-family: var(--font-math); font-size: 0.98rem; color: var(--ink);
+    line-height: 1.5; overflow-x: auto; font-variant-numeric: tabular-nums;
+  }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; font-size: 0.88em; line-height: 1.1; }
+  .frac-num { border-bottom: 1px solid var(--ink); padding: 0 3px 1px; text-align: center; }
+  .frac-den { padding: 1px 3px 0; text-align: center; }
+
+  /* Tables */
+  .table-scroll { width: 100%; overflow-x: auto; border: 1px solid var(--border-soft); border-radius: var(--radius-sm); }
+  .data-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; font-variant-numeric: tabular-nums; }
+  .data-table th, .data-table td { padding: 7px 9px; border-bottom: 1px solid var(--border-soft); text-align: left; white-space: nowrap; }
+  .data-table th { background: var(--surface-2); font-weight: 700; color: var(--ink-2); }
+  .data-table tr:last-child td { border-bottom: 0; }
+  .data-table tr.row-selected { background: var(--accent-soft); }
+  .data-table tr.row-optimal { background: #f0fdf4; }
+  .data-table tr.clickable { cursor: pointer; }
+  .data-table tr.clickable:hover { background: var(--surface-2); }
+
+  /* Presentation Mode */
+  .pres-summary { display: none; margin-bottom: 14px; }
+  body.presentation-mode .input-panel { display: none; }
+  body.presentation-mode .pres-summary { display: block; }
+  body.presentation-mode .app-shell { max-width: 1120px; }
+  body.presentation-mode .math-line { font-size: 1.06rem; }
+
+  /* Charts */
+  .charts-2col { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 900px) { .charts-2col.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .chart-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; display: flex; flex-direction: column; min-width: 0;
+  }
+  .chart-card-head {
+    padding: 10px 12px; background: var(--surface-2); border-bottom: 1px solid var(--border-soft);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .chart-card-head h3 { margin: 0; font-size: 0.94rem; font-weight: 700; }
+  .svg-wrap { width: 100%; background: var(--surface); padding: 10px; }
+  .svg-wrap svg { display: block; width: 100%; height: auto; max-width: 100%; font-variant-numeric: tabular-nums; }
+  .legend-strip {
+    display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px; font-size: 0.79rem;
+    color: var(--ink-2); border-top: 1px solid var(--border-soft); background: var(--surface-2);
+  }
+  .leg-item {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px;
+    background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius-sm); font-weight: 600;
+  }
+  .leg-swatch { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+  .leg-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+  /* Help Button & Modal */
+  .btn-help {
+    display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px;
+    font-family: inherit; font-size: 0.78rem; font-weight: 700; line-height: 1.2;
+    color: var(--accent-hover); background: var(--accent-soft);
+    border: 1px solid var(--accent-border); border-radius: var(--radius-sm);
+    cursor: pointer; white-space: nowrap;
+  }
+  .btn-help:hover { background: #dbeafe; border-color: var(--accent); }
+  .btn-help svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+  .help-modal-backdrop {
+    position: fixed; inset: 0; z-index: 1000; background: rgba(15, 23, 42, 0.56);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .help-modal-backdrop[hidden] { display: none !important; }
+  .help-modal {
+    width: 100%; max-width: 560px; max-height: calc(100vh - 32px); overflow-y: auto;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+  }
+  .help-modal-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    padding: 14px 16px; background: var(--surface-2); border-bottom: 1px solid var(--border-soft);
+  }
+  .help-modal-head h3 { margin: 0; font-size: 1.04rem; font-weight: 700; }
+  .help-modal-cite { margin: 3px 0 0; font-size: 0.8rem; font-weight: 600; color: var(--accent-hover); }
+  .help-modal-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .help-sec { background: #fafbfd; border: 1px solid var(--border-soft); border-radius: var(--radius-sm); padding: 10px 12px; }
+  .help-sec-lbl { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink-3); margin-bottom: 5px; }
+  .help-sec p { margin: 0; font-size: 0.9rem; color: var(--ink-2); line-height: 1.5; }
+  .help-modal-foot {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 12px 16px; background: var(--surface-2); border-top: 1px solid var(--border-soft);
+  }
+
+  @media (max-width: 960px) {
+    .top-workspace { grid-template-columns: 1fr; }
+    .section-preview-panel { position: static; }
+  }
+  @media (max-width: 640px) {
+    .app-shell { padding: 10px 10px 36px; }
+    .topbar { padding: 12px; }
+    .topbar-title h1 { font-size: 1.06rem; }
+    .panel-head { padding: 10px 12px; }
+    .panel-body, .cards-stage { padding: 12px; }
+    .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .field input, .field select, .quick-input { font-size: 16px; min-height: 44px; padding: 8px 10px; }
+    .btn { min-height: 42px; padding: 8px 12px; font-size: 0.85rem; }
+    .btn-sm { min-height: 38px; padding: 6px 10px; font-size: 0.8rem; }
+    .stepper-footer .btn { min-width: 118px; flex: 1; }
+  }
+  @media print {
+    @page { margin: 12mm; size: auto; }
+    body { background: #ffffff; color: #000000; font-size: 10pt; }
+    .app-shell { max-width: none; padding: 0; }
+    .topbar-actions, .input-panel, .no-print, .stepper-bar, .stepper-footer, .view-switch { display: none !important; }
+    .pres-summary { display: block !important; border: 1px solid #94a3b8; }
+    .step-card { display: block !important; break-inside: avoid-page; box-shadow: none; }
+    .panel, .chart-card { box-shadow: none; break-inside: avoid-page; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <header class="topbar">
+    <div class="topbar-title">
+      <h1>Taller de Diseño Completo de Columnas (NEC-2015 / ACI 318-25)</h1>
+      <p class="topbar-sub">Predimensionamiento, ábacos ACI (R3-60 / R4-60), selección comercial, compatibilidad y confinamiento sísmico</p>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn" href="columnas_examen.html"><span>Modo Examen</span></a>
+      <a class="btn" href="columnas_completo.html"><span>Diseño Integral</span></a>
+      <a class="btn" href="manual_usuario.html?from=diseno"><span>Manual de Usuario</span></a>
+      <a class="btn" href="manual_ejercicios.html?from=diseno"><span>Manual de Ejercicios</span></a>
+      <button type="button" class="btn" id="btnPresentation" aria-pressed="false"><span>Modo Presentación</span></button>
+      <button type="button" class="btn" id="btnPrint"><span>Imprimir / PDF</span></button>
+    </div>
+  </header>
+
+  <div class="top-workspace">
+    <div class="workspace-left">
+      <section class="panel input-panel">
+        <div class="panel-head">
+          <div>
+            <h2>1. Datos del Taller de Diseño</h2>
+            <span class="panel-sub">Ingresa Pu, Mu, f&apos;c, fy, H, &rho;max y parámetros de detallado</span>
+          </div>
+          <div class="panel-head-actions">
+            <button type="button" class="btn btn-sm" id="btnPresetTaller">Taller Base (2800 / 95)</button>
+            <button type="button" class="btn btn-sm" id="btnPresetAltaRes">f&apos;c = 28 MPa (R4-60)</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="quick-bar">
+            <label for="quickInput">Barra de Entrada Rápida (9 valores separados por espacio):</label>
+            <input type="text" id="quickInput" class="quick-input" value="2800 95 21 420 3500 1.5 40 10 19" aria-label="Entrada rápida de 9 parámetros">
+            <button type="button" class="btn btn-primary btn-sm" id="btnApplyQuick">Aplicar</button>
+            <div class="quick-hint">Orden: Pu(kN) Mu(kN·m) f&apos;c(MPa) fy(MPa) H(mm) rho_max(%) r(mm) phi_est(mm) d_agg(mm)</div>
+          </div>
+
+          <div class="input-blocks">
+            <div class="input-block">
+              <p class="input-block-title">Bloque A — Solicitaciones y Restricciones</p>
+              <div class="form-grid">
+                <div class="field"><label for="inPu">Carga última Pu (kN)</label><input type="number" id="inPu" value="2800" step="10" min="1"></div>
+                <div class="field"><label for="inMu">Momento último Mu (kN&middot;m)</label><input type="number" id="inMu" value="95" step="1" min="0"></div>
+                <div class="field"><label for="inRhoMax">Cuantía máx. taller &rho;max (%)</label><input type="number" id="inRhoMax" value="1.5" step="0.1" min="1.0" max="4.0"><span class="field-hint">Límite NEC-2015: 3.0%</span></div>
+              </div>
+            </div>
+
+            <div class="input-block">
+              <p class="input-block-title">Bloque B — Materiales y Geometría del Pórtico</p>
+              <div class="form-grid">
+                <div class="field"><label for="inFc">Resistencia f&apos;c (MPa)</label><input type="number" id="inFc" value="21" step="1" min="17" max="70"></div>
+                <div class="field"><label for="inFy">Fluencia fy (MPa)</label><input type="number" id="inFy" value="420" step="10" min="280" max="550"></div>
+                <div class="field"><label for="inH">Altura libre H = lu (mm)</label><input type="number" id="inH" value="3500" step="50" min="1000"></div>
+                <div class="field"><label for="inK">Factor de longitud efectiva k</label><input type="number" id="inK" value="1.0" step="0.05" min="0.5" max="2.5"></div>
+                <div class="field"><label for="inBraced">Condición de pórtico</label><select id="inBraced"><option value="arriostrado" selected>Arriostrado</option><option value="no_arriostrado">No arriostrado</option></select></div>
+              </div>
+            </div>
+
+            <div class="input-block">
+              <p class="input-block-title">Bloque C — Detallado y Sección Propuesta</p>
+              <div class="form-grid">
+                <div class="field"><label for="inR">Recubrimiento r (mm)</label><input type="number" id="inR" value="40" step="5" min="20" max="75"></div>
+                <div class="field"><label for="inEst">Estribo &phi;est (mm)</label><select id="inEst"><option value="8">8 mm</option><option value="10" selected>10 mm</option><option value="12">12 mm</option></select></div>
+                <div class="field"><label for="inDagg">Agregado d_agg (mm)</label><input type="number" id="inDagg" value="19" step="1" min="10" max="38"></div>
+                <div class="field"><label for="inSecMode">Sección b &times; h</label><select id="inSecMode"><option value="auto" selected>Automático (óptima)</option><option value="manual">Manual (iterar)</option></select></div>
+                <div class="field hidden-field" id="wrapManB"><label for="inManB">Ancho b manual (mm)</label><input type="number" id="inManB" value="480" step="10" min="250"></div>
+                <div class="field hidden-field" id="wrapManH"><label for="inManH">Peralte h manual (mm)</label><input type="number" id="inManH" value="480" step="10" min="250"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel pres-summary">
+        <div class="panel-head"><h2>Resumen de Parámetros de Entrada (Presentación)</h2></div>
+        <div class="panel-body"><div class="chips-wrap" id="presChips"></div></div>
+      </section>
+    </div>
+
+    <section class="panel section-preview-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Sección Transversal y Confinamiento</h2>
+          <span class="panel-sub" id="secSubLabel">Vista frontal acotada en tiempo real</span>
+        </div>
+        <button type="button" class="btn-help no-print" data-help="diseno-seccion" aria-label="Qué significa la Sección Transversal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>Qué significa</span>
+        </button>
+      </div>
+      <div class="svg-wrap" id="previewSectionSvgWrap"></div>
+      <div class="panel-body" style="border-top:1px solid var(--border-soft);background:#fafbfd;">
+        <div class="chips-wrap" id="previewSectionChips"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="alerts-stack" id="alertsStack"></div>
+
+  <!-- Desarrollo Paso a Paso -->
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>2. Desarrollo del Taller de Diseño (Pasos 1 a 5)</h2>
+        <span class="panel-sub">Secuencia normativa completa: predimensionamiento, ábacos ACI, armado comercial, compatibilidad y sismo</span>
+      </div>
+      <div class="view-switch no-print" role="group" aria-label="Modo de visualización">
+        <button type="button" id="btnViewStepper" class="active">Vista Paso a Paso</button>
+        <button type="button" id="btnViewFull">Desarrollo Completo</button>
+      </div>
+    </div>
+    <div class="stepper-bar no-print" id="stepperBar">
+      <div class="step-dots" id="stepDots"></div>
+      <span class="badge info" id="stepCounter">Paso 1 de 5</span>
+    </div>
+    <div class="cards-stage" id="cardsStage"></div>
+    <div class="stepper-footer no-print" id="stepperFooter">
+      <button type="button" class="btn" id="btnPrevStep">&larr; Anterior</button>
+      <button type="button" class="btn btn-primary" id="btnNextStep">Siguiente &rarr;</button>
+    </div>
+  </section>
+
+  <!-- 4 Gráficos Técnicos SVG -->
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>3. Gráficos Técnicos de Diseño y Detallado</h2>
+        <span class="panel-sub">Ábacos ACI, diagrama de interacción con zoom en Pn,max, sección confinada y alzado sísmico</span>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="charts-2col cols-2" id="chartsContainer">
+        <article class="chart-card" id="cardChartAci">
+          <div class="chart-card-head">
+            <h3 id="aciChartTitle">Gráfico 1 — Ábacos Adimensionales ACI</h3>
+            <button type="button" class="btn-help no-print" data-help="diseno-abacos" aria-label="Ayuda Ábacos ACI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Qué significa</span></button>
+          </div>
+          <div class="svg-wrap" id="svgAciPairWrap"></div>
+          <div class="legend-strip">
+            <span class="leg-item"><span class="leg-swatch" style="background:#b91c1c;"></span> Curva &rho;max taller</span>
+            <span class="leg-item"><span class="leg-swatch" style="background:#dc2626;border-top:1px dashed #dc2626;"></span> Meseta Kmax</span>
+            <span class="leg-item"><span class="leg-dot" style="background:#f59e0b;"></span> Iteración 1 descartada</span>
+            <span class="leg-item"><span class="leg-dot" style="background:#15803d;"></span> Iteración 2 definitiva</span>
+          </div>
+        </article>
+
+        <article class="chart-card" id="cardChartInteraction">
+          <div class="chart-card-head">
+            <h3>Gráfico 2 — Diagrama de Interacción (M, P) y Zoom en &phi;Pn,max</h3>
+            <button type="button" class="btn-help no-print" data-help="diseno-interaccion" aria-label="Ayuda Diagrama de Interacción"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Qué significa</span></button>
+          </div>
+          <div class="svg-wrap" id="svgInteractionWrap"></div>
+          <div class="legend-strip">
+            <span class="leg-item"><span class="leg-swatch" style="background:#1d4ed8;"></span> Nominal (Mn, Pn)</span>
+            <span class="leg-item"><span class="leg-swatch" style="background:#15803d;"></span> Diseño (&phi;Mn, &phi;Pn)</span>
+            <span class="leg-item"><span class="leg-swatch" style="background:#dc2626;"></span> Tope &phi;Pn,max</span>
+            <span class="leg-item"><span class="leg-dot" style="background:#15803d;"></span> Solicitación [Mu, Pu]</span>
+          </div>
+        </article>
+
+        <article class="chart-card" id="cardChartSection">
+          <div class="chart-card-head">
+            <h3>Gráfico 3 — Detalle de Sección Transversal y Confinamiento</h3>
+            <button type="button" class="btn-help no-print" data-help="diseno-seccion" aria-label="Ayuda Detalle de Sección"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Qué significa</span></button>
+          </div>
+          <div class="svg-wrap" id="svgDetailSectionWrap"></div>
+          <div class="legend-strip">
+            <span class="leg-item"><span class="leg-dot" style="background:#1d4ed8;"></span> Barras esquina (&phi;1)</span>
+            <span class="leg-item"><span class="leg-dot" style="background:#d97706;"></span> Barras cara (&phi;2)</span>
+            <span class="leg-item"><span class="leg-swatch" style="background:#0f766e;"></span> Vinchas / ganchos suplementarios</span>
+          </div>
+        </article>
+
+        <article class="chart-card" id="cardChartElevation">
+          <div class="chart-card-head">
+            <h3>Gráfico 4 — Alzado Longitudinal y Gancho Sísmico 135°</h3>
+            <button type="button" class="btn-help no-print" data-help="diseno-alzado" aria-label="Ayuda Alzado Sísmico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Qué significa</span></button>
+          </div>
+          <div class="svg-wrap" id="svgElevationWrap"></div>
+          <div class="legend-strip">
+            <span class="leg-item"><span class="leg-swatch" style="background:#1d4ed8;"></span> Zona confinada Lo</span>
+            <span class="leg-item"><span class="leg-swatch" style="background:#64748b;"></span> Zona central</span>
+            <span class="leg-item"><span class="leg-swatch" style="background:#15803d;"></span> Tercio central (traslapo lsc)</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Contextual Help Modal -->
+<div class="help-modal-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle" hidden>
+  <div class="help-modal">
+    <div class="help-modal-head">
+      <div>
+        <h3 id="helpModalTitle">Ayuda contextual</h3>
+        <p class="help-modal-cite" id="helpModalCite">—</p>
+      </div>
+      <button type="button" class="btn btn-sm" id="btnHelpClose" aria-label="Cerrar ventana de ayuda">Cerrar</button>
+    </div>
+    <div class="help-modal-body" id="helpModalBody"></div>
+    <div class="help-modal-foot">
+      <a class="btn btn-primary btn-sm" id="helpModalFullLink" href="manual_ejercicios.html?from=diseno">Ver explicación completa</a>
+      <button type="button" class="btn btn-sm" id="btnHelpCloseFoot">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  const ES = 200000;
+  const ECU = 0.003;
+  const DIAMS = [14, 16, 18, 20, 22, 25];
+  const QUICK_IDS = ['inPu', 'inMu', 'inFc', 'inFy', 'inH', 'inRhoMax', 'inR', 'inEst', 'inDagg'];
+
+  const $ = id => document.getElementById(id);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const f1 = v => Number.isFinite(v) ? v.toFixed(1) : '—';
+  const f2 = v => Number.isFinite(v) ? v.toFixed(2) : '—';
+  const f3 = v => Number.isFinite(v) ? v.toFixed(3) : '—';
+  const f4 = v => Number.isFinite(v) ? v.toFixed(4) : '—';
+  const f5 = v => Number.isFinite(v) ? v.toFixed(5) : '—';
+  const barArea = d => Math.PI * d * d / 4;
+  const frac = (n, d) => '<span class="frac"><span class="frac-num">' + n + '</span><span class="frac-den">' + d + '</span></span>';
+  const mathWrap = html => '<div class="math-line">' + html + '</div>';
+  const chip = (k, v, u, cls) => '<span class="val-chip' + (cls ? ' ' + cls : '') + '"><span class="vc-k">' + k + '</span><span class="vc-v">' + v + '</span>' + (u ? '<span class="vc-u">' + u + '</span>' : '') + '</span>';
+  const chipsWrap = arr => '<div class="chips-wrap">' + arr.join('') + '</div>';
+
+  let viewMode = 'stepper';
+  let currentStep = 0;
+  let manualComboKey = null;
+  let lastRes = null;
+
+  function calcBeta1(fc) {
+    if (fc <= 28) return 0.85;
+    return Math.max(0.65, 0.85 - 0.05 * (fc - 28) / 7);
+  }
+
+  function calcPhi(et, ey) {
+    if (et <= ey) return 0.65;
+    if (et >= ey + 0.003) return 0.90;
+    return 0.65 + 0.25 * (et - ey) / 0.003;
+  }
+
+  // ACI Dimensionless Solver (R3-60: fc=21 MPa, R4-60: fc=28 MPa)
+  function evalAciDim(cOverH, gamma, rho, fcAb, fyAb) {
+    const a = Math.min(0.85 * cOverH, 1.0);
+    const kc = 0.85 * a;
+    const mc = kc * (0.5 - a / 2);
+    const ys = [(1 - gamma) / 2, 0.5, (1 + gamma) / 2];
+    const ws = [3 / 8, 2 / 8, 3 / 8];
+    let ks = 0, ms = 0;
+    for (let i = 0; i < 3; i++) {
+      const eps = ECU * (cOverH - ys[i]) / cOverH;
+      const fs = clamp(eps * ES, -fyAb, fyAb);
+      const fi = ws[i] * rho * (fs / fcAb);
+      ks += fi;
+      ms += fi * (0.5 - ys[i]);
+    }
+    return { Kn: kc + ks, Rn: mc + ms };
+  }
+
+  function findAciZeroC(gamma, rho, fcAb, fyAb) {
+    let lo = 0.01, hi = 1.2;
+    for (let i = 0; i < 45; i++) {
+      const mid = (lo + hi) / 2;
+      if (evalAciDim(mid, gamma, rho, fcAb, fyAb).Kn > 0) hi = mid; else lo = mid;
+    }
+    return (lo + hi) / 2;
+  }
+
+  function solveAciKnAtRhoAndEcc(gamma, rho, eOverH, fcAb, fyAb) {
+    const Ko = 0.85 * (1 - rho) + rho * (fyAb / fcAb);
+    const Kmax = 0.80 * Ko;
+    if (eOverH <= 1e-6) return { Kn: Kmax, Rn: 0, Kmax, Ko };
+    const cZero = findAciZeroC(gamma, rho, fcAb, fyAb);
+    let lo = cZero, hi = 4.5;
+    for (let i = 0; i < 45; i++) {
+      const mid = (lo + hi) / 2;
+      const pt = evalAciDim(mid, gamma, rho, fcAb, fyAb);
+      if (pt.Rn - pt.Kn * eOverH > 0) lo = mid; else hi = mid;
+    }
+    const sol = evalAciDim((lo + hi) / 2, gamma, rho, fcAb, fyAb);
+    const KnCap = Math.min(sol.Kn, Kmax);
+    return { Kn: KnCap, Rn: KnCap * eOverH, Kmax, Ko };
+  }
+
+  function solveAciRhoCurveOnly(gamma, RnTarget, KnTarget, fcAb, fyAb) {
+    if (KnTarget <= 1e-6 && RnTarget <= 1e-6) return 0;
+    const eTarget = KnTarget > 1e-6 ? RnTarget / KnTarget : 50;
+    // Compare against curve without Kmax cap first for pure curve reading, then compare Kmax plateau separately
+    let lo = 0.0001, hi = 0.14;
+    for (let i = 0; i < 45; i++) {
+      const mid = (lo + hi) / 2;
+      const cZero = findAciZeroC(gamma, mid, fcAb, fyAb);
+      let cLo = cZero, cHi = 4.5;
+      for (let j = 0; j < 40; j++) {
+        const cMid = (cLo + cHi) / 2;
+        const pt = evalAciDim(cMid, gamma, mid, fcAb, fyAb);
+        if (pt.Rn - pt.Kn * eTarget > 0) cLo = cMid; else cHi = cMid;
+      }
+      const kSol = evalAciDim((cLo + cHi) / 2, gamma, mid, fcAb, fyAb).Kn;
+      if (kSol < KnTarget) lo = mid; else hi = mid;
+    }
+    return (lo + hi) / 2;
+  }
+
+  function getBracketingGammas(g) {
+    const gs = [0.6, 0.7, 0.8, 0.9];
+    if (g <= 0.6) return [0.6, 0.7];
+    if (g >= 0.9) return [0.8, 0.9];
+    for (let i = 0; i < gs.length - 1; i++) {
+      if (g >= gs[i] && g <= gs[i + 1]) return [gs[i], gs[i + 1]];
+    }
+    return [0.7, 0.8];
+  }
+
+  function evalAbacusDesign(b, h, p) {
+    const Ag = b * h;
+    const isR4 = p.fc > 24;
+    const family = isR4 ? 'R4-60' : 'R3-60';
+    const fcAb = isR4 ? 28 : 21;
+    const fyAb = 420;
+    const eReal = p.pu > 0 ? (p.mu * 1000) / p.pu : 0;
+    const eMin = 15 + 0.03 * h;
+    const eDis = Math.max(eReal, eMin);
+    const eOverH = eDis / h;
+    const phiEsqRef = 20;
+    const dpEst = p.r + p.est + phiEsqRef / 2;
+    const gammaH = h - 2 * dpEst;
+    const gamma = gammaH / h;
+    const Kn = (p.pu * 1000) / (0.65 * p.fc * Ag);
+    const Rn = Kn * eOverH;
+    const [g1, g2] = getBracketingGammas(gamma);
+    const rho1 = solveAciRhoCurveOnly(g1, Rn, Kn, fcAb, fyAb);
+    const rho2 = solveAciRhoCurveOnly(g2, Rn, Kn, fcAb, fyAb);
+    const t = g2 !== g1 ? (gamma - g1) / (g2 - g1) : 0;
+    const rhoCurva = clamp(rho1 + t * (rho2 - rho1), 0, 0.12);
+    const rhoKmax = Math.max(0, (Kn / 0.80 - 0.85) / (p.fy / p.fc - 0.85));
+    const rhoReq = Math.max(rhoCurva, rhoKmax, 0.01);
+    const AstReq = rhoReq * Ag;
+    return {
+      b, h, Ag, family, fcAb, fyAb, eReal, eMin, eDis, eOverH,
+      dpEst, gammaH, gamma, Kn, Rn, g1, g2, rho1, rho2, rhoCurva, rhoKmax, rhoReq, AstReq
+    };
+  }
+
+  function buildComboLayers(b, h, r, est, nTot, d1, d2) {
+    // nTot in {8, 12, 16} symmetric 4-face layout
+    const nSide = nTot === 8 ? 3 : (nTot === 12 ? 4 : 5); // bars per face including corners
+    const nInterm = nSide - 2; // bars between corners on each face
+    const yCornerTop = r + est + d1 / 2;
+    const yIntermTop = r + est + d2 / 2;
+    const yTopBarCenter = (2 * barArea(d1) * yCornerTop + nInterm * barArea(d2) * yIntermTop) / (2 * barArea(d1) + nInterm * barArea(d2));
+    const yBotBarCenter = h - yTopBarCenter;
+
+    const spanH = (h - 2 * yCornerTop) / (nSide - 1);
+    const spanB = (b - 2 * yCornerTop) / (nSide - 1);
+    const sLibreB = spanB - (nInterm > 0 ? (d1 / 2 + d2 / 2) : d1);
+    const sLibreH = spanH - (nInterm > 0 ? (d1 / 2 + d2 / 2) : d1);
+    const sLibre = Math.min(sLibreB, sLibreH);
+    const hx = Math.max(spanB, spanH);
+
+    const layers = [];
+    const topArea = 2 * barArea(d1) + nInterm * barArea(d2);
+    layers.push({ index: 1, sym: 'A\'s', y: yTopBarCenter, area: topArea, nBars: 2 + nInterm, desc: '2Ø' + d1 + ' + ' + nInterm + 'Ø' + d2 });
+    for (let i = 1; i <= nInterm; i++) {
+      const yMid = yCornerTop + i * spanH;
+      layers.push({ index: i + 1, sym: 'As' + i, y: yMid, area: 2 * barArea(d2), nBars: 2, desc: '2Ø' + d2 });
+    }
+    layers.push({ index: nSide, sym: 'As', y: yBotBarCenter, area: topArea, nBars: 2 + nInterm, desc: '2Ø' + d1 + ' + ' + nInterm + 'Ø' + d2 });
+
+    const Ast = 4 * barArea(d1) + (nTot - 4) * barArea(d2);
+    return { layers, Ast, hx, sLibre, spanB, spanH, nSide, nInterm, yCornerTop, yTopBarCenter, d: yBotBarCenter };
+  }
+
+  function evalSectionAtC(c, b, h, fc, fy, beta1, ey, layers) {
+    const a = Math.min(beta1 * c, h);
+    const Cc = 0.85 * fc * a * b / 1000;
+    let Cs = 0, Ts = 0, sumFsM = 0;
+    const layerRes = layers.map(L => {
+      const eps = ECU * (c - L.y) / c;
+      const fs = clamp(eps * ES, -fy, fy);
+      const F = L.area * fs / 1000;
+      if (F >= 0) Cs += F; else Ts += -F;
+      sumFsM += F * ((h / 2 - L.y) / 1000);
+      return { sym: L.sym, y: L.y, area: L.area, eps, fs, F };
+    });
+    const Pn = Cc + Cs - Ts;
+    const Mn = Cc * ((h / 2 - a / 2) / 1000) + sumFsM;
+    const d = layers[layers.length - 1].y;
+    const et = ECU * (d - c) / c;
+    const phi = calcPhi(et, ey);
+    return { c, a, Cc, Cs, Ts, Pn, Mn, et, phi, phiPn: phi * Pn, phiMn: phi * Mn, layerRes };
+  }
+
+  function solveCapacityAtEcc(eDisMm, b, h, fc, fy, beta1, ey, layers, Pmax) {
+    if (eDisMm <= 1e-6) return { phiPn: Pmax, phiMn: 0, c: Infinity, capped: true, phi: 0.65 };
+    const eM = eDisMm / 1000;
+    let lo = 5, hi = h * 6;
+    for (let i = 0; i < 60; i++) {
+      const mid = (lo + hi) / 2;
+      const r = evalSectionAtC(mid, b, h, fc, fy, beta1, ey, layers);
+      if (r.Mn - r.Pn * eM > 0) lo = mid; else hi = mid;
+    }
+    const rSol = evalSectionAtC((lo + hi) / 2, b, h, fc, fy, beta1, ey, layers);
+    const capP = Math.min(rSol.phiPn, Pmax);
+    return { phiPn: capP, phiMn: capP * eM, rawPhiPn: rSol.phiPn, c: rSol.c, capped: rSol.phiPn > Pmax, phi: rSol.phi };
+  }
+
+  function readParams() {
+    return {
+      pu: Math.max(1, parseFloat($('inPu').value) || 2800),
+      mu: Math.max(0, parseFloat($('inMu').value) || 0),
+      rhoMaxPct: clamp(parseFloat($('inRhoMax').value) || 1.5, 0.5, 6.0),
+      fc: clamp(parseFloat($('inFc').value) || 21, 14, 80),
+      fy: clamp(parseFloat($('inFy').value) || 420, 240, 600),
+      H: Math.max(1000, parseFloat($('inH').value) || 3500),
+      k: clamp(parseFloat($('inK').value) || 1.0, 0.5, 2.5),
+      braced: $('inBraced').value,
+      r: clamp(parseFloat($('inR').value) || 40, 20, 80),
+      est: parseFloat($('inEst').value) || 10,
+      dagg: clamp(parseFloat($('inDagg').value) || 19, 10, 40),
+      secMode: $('inSecMode').value,
+      manB: Math.max(250, Math.round((parseFloat($('inManB').value) || 480) / 10) * 10),
+      manH: Math.max(250, Math.round((parseFloat($('inManH').value) || 480) / 10) * 10)
+    };
+  }
+
+  function runDesign(p) {
+    const rhoMax = p.rhoMaxPct / 100;
+    const phiAlpha = 0.65 * 0.80; // 0.52
+    const PnPredim = p.pu / phiAlpha;
+    const fp = (1 - rhoMax) * (0.85 * p.fc) + rhoMax * p.fy;
+    const AgReq = (PnPredim * 1000) / fp;
+    const bMin = Math.sqrt(AgReq);
+    const AgSismo = (p.pu * 1000) / (0.44 * p.fc);
+    const AgRap = (p.pu * 1000) / (0.50 * p.fc);
+    const bOpt = Math.ceil(bMin / 10) * 10;
+
+    // Candidate sections around bMin
+    const candSides = [bOpt - 30, bOpt - 10, bOpt, bOpt + 20].filter(s => s >= 250);
+    let firstSelected = null;
+    const candidates = candSides.map(side => {
+      const ab = evalAbacusDesign(side, side, p);
+      let status = 'SELECCIONADA';
+      if (ab.rhoReq > rhoMax) status = 'DESCARTADA > ρmax';
+      else if (ab.rhoReq < 0.01) status = 'DESCARTADA < 1.0%';
+      else if (firstSelected) status = 'OPCIONAL';
+      if (status === 'SELECCIONADA') firstSelected = side;
+      return { side, Ag: side * side, ab, status };
+    });
+
+    // Fallback if bOpt itself slightly exceeded rhoMax due to bending
+    let bDef = firstSelected || bOpt;
+    let hDef = bDef;
+    if (p.secMode === 'manual') {
+      bDef = p.manB;
+      hDef = p.manH;
+    }
+
+    const abDef = evalAbacusDesign(bDef, hDef, p);
+    const abIter1 = evalAbacusDesign(Math.max(250, bDef - 30), Math.max(250, hDef - 30), p);
+    const Ag = bDef * hDef;
+
+    // Step 3: Commercial rebar combinations (8, 12, 16 bars)
+    const combos = [];
+    const sLibreMin = Math.max(40, (4 / 3) * p.dagg);
+    [8, 12, 16].forEach(nTot => {
+      DIAMS.forEach(d1 => {
+        DIAMS.forEach(d2 => {
+          if (d2 > d1) return;
+          if (d1 - d2 > 6) return;
+          const lay = buildComboLayers(bDef, hDef, p.r, p.est, nTot, d1, d2);
+          const rhoReal = lay.Ast / Ag;
+          const sMinBar = Math.max(40, 1.5 * d1, (4 / 3) * p.dagg);
+          const clearOk = lay.sLibre >= sMinBar;
+          const meetsAst = lay.Ast >= abDef.AstReq - 1e-6;
+          const meetsMax = rhoReal <= rhoMax + 1e-6;
+          const meetsNec = rhoReal >= 0.01 && rhoReal <= 0.03;
+          let evalTxt = 'CUMPLE';
+          let score = 0;
+          if (!meetsAst) { evalTxt = 'INSUFICIENTE'; score = 3; }
+          else if (!meetsMax) { evalTxt = 'EXCEDE ρmax'; score = 2; }
+          else if (!clearOk) { evalTxt = 'CONGESTIÓN'; score = 2; }
+          else { evalTxt = 'CUMPLE'; score = 0; }
+          const key = nTot + '-' + d1 + '-' + d2;
+          combos.push({
+            key, nTot, d1, d2, label: '4Ø' + d1 + ' + ' + (nTot - 4) + 'Ø' + d2,
+            Ast: lay.Ast, rhoReal, hx: lay.hx, sLibre: lay.sLibre, sMinBar,
+            clearOk, meetsAst, meetsMax, meetsNec, evalTxt, score, lay
+          });
+        });
+      });
+    });
+
+    // Sort valid combos first by smallest Ast, then invalid
+    combos.sort((a, b) => (a.score - b.score) || (a.Ast - b.Ast));
+    const optimalCombo = combos.find(c => c.score === 0) || combos[0];
+    if (optimalCombo && optimalCombo.score === 0) optimalCombo.evalTxt = 'ÓPTIMA';
+    const activeCombo = (manualComboKey && combos.find(c => c.key === manualComboKey)) || optimalCombo;
+
+    // Step 4: Exact Strain Compatibility
+    const beta1 = calcBeta1(p.fc);
+    const ey = p.fy / ES;
+    const layers = activeCombo.lay.layers;
+    const dExact = activeCombo.lay.d;
+    const dpExact = layers[0].y;
+    const gammaExact = (hDef - 2 * dpExact) / hDef;
+    const Po = (0.85 * p.fc * (Ag - activeCombo.Ast) + activeCombo.Ast * p.fy) / 1000;
+    const PnMax = 0.80 * Po;
+    const phiPnMax = 0.65 * PnMax;
+    const holguraPct = ((phiPnMax - p.pu) / p.pu) * 100;
+    const cb = dExact * ECU / (ECU + ey);
+    const bal = evalSectionAtC(cb, bDef, hDef, p.fc, p.fy, beta1, ey, layers);
+    const capRes = solveCapacityAtEcc(abDef.eDis, bDef, hDef, p.fc, p.fy, beta1, ey, layers, phiPnMax);
+    const flexOk = capRes.phiPn >= p.pu - 0.1 && capRes.phiMn >= p.mu - 0.1;
+
+    // Interaction curve points (24 smooth points from pure compression to pure bending)
+    const curvePts = [{ Mn: 0, Pn: Po, phiMn: 0, phiPn: 0.65 * Po }];
+    const cList = [];
+    for (let i = 0; i < 24; i++) {
+      const t = i / 23;
+      const c = (hDef * 2.2) * Math.pow((hDef * 0.12) / (hDef * 2.2), t);
+      cList.push(c);
+    }
+    cList.forEach(c => {
+      const ev = evalSectionAtC(c, bDef, hDef, p.fc, p.fy, beta1, ey, layers);
+      if (ev.Pn >= 0) curvePts.push({ Mn: ev.Mn, Pn: ev.Pn, phiMn: Math.min(ev.phiMn, phiPnMax * (ev.Mn / (ev.Pn || 1))), phiPn: Math.min(ev.phiPn, phiPnMax) });
+    });
+
+    // Step 5: Slenderness & Seismic Confinement (Ash + Elevation)
+    const rg = 0.30 * Math.min(bDef, hDef);
+    const lambda = (p.k * p.H) / rg;
+    const lambdaLim = p.braced === 'arriostrado' ? 40 : 22; // 34 + 12(0.5) = 40
+    const cortaOk = lambda <= lambdaLim;
+
+    const axialThreshold = 0.3 * Ag * p.fc / 1000; // kN
+    const highAxial = p.pu > axialThreshold;
+    const hxMaxLim = highAxial ? 200 : 350;
+    const so = clamp(100 + (350 - activeCombo.lay.hx) / 3, 100, 150);
+    const sConfMax = Math.min(Math.min(bDef, hDef) / 4, 6 * activeCombo.d2, so, 100);
+    const sConf = Math.max(50, Math.floor(sConfMax / 5) * 5);
+    const sCentMax = Math.min(6 * activeCombo.d1, 150);
+    const sCent = Math.max(50, Math.floor(sCentMax / 10) * 10);
+    const Lo = Math.max(Math.max(bDef, hDef), p.H / 6, 450);
+
+    const bc = bDef - 2 * p.r;
+    const hc = hDef - 2 * p.r;
+    const Ach = bc * hc;
+    const Ash1 = 0.30 * sConf * bc * (p.fc / p.fy) * (Ag / Ach - 1);
+    const Ash2 = 0.09 * sConf * bc * (p.fc / p.fy);
+    const AshReq = Math.max(Ash1, Ash2);
+    const AbEst = barArea(p.est);
+    const minBranchesGeo = activeCombo.lay.nSide >= 4 ? 3 : 2;
+    const branchesNeeded = Math.max(minBranchesGeo, Math.ceil(AshReq / AbEst));
+    const nCrossties = Math.max(0, branchesNeeded - 2);
+    const AshProv = branchesNeeded * AbEst;
+
+    // Exact elevation layout covering H
+    const nConfPerEnd = Math.ceil((Lo - 50) / sConf);
+    const LconfReal = 50 + nConfPerEnd * sConf;
+    let Lcent = p.H - 2 * LconfReal;
+    const nCent = Math.max(1, Math.round(Lcent / sCent));
+    const sCentReal = Lcent / nCent;
+
+    // Anchorage & hook 135
+    const ldc = Math.max((0.24 * p.fy * activeCombo.d1) / Math.sqrt(p.fc), 0.043 * p.fy * activeCombo.d1, 200);
+    const lsc = Math.max(0.071 * p.fy * activeCombo.d1, 300);
+    const dIntHook = 4 * p.est;
+    const lExtHook = Math.max(6 * p.est, 75);
+
+    return {
+      p, rhoMax, phiAlpha, PnPredim, fp, AgReq, bMin, AgSismo, AgRap, bOpt,
+      candidates, bDef, hDef, Ag, abDef, abIter1,
+      combos: combos.slice(0, 12), optimalCombo, activeCombo,
+      beta1, ey, layers, dExact, dpExact, gammaExact, Po, PnMax, phiPnMax, holguraPct,
+      cb, bal, capRes, flexOk, curvePts,
+      rg, lambda, lambdaLim, cortaOk, axialThreshold, highAxial, hxMaxLim,
+      so, sConfMax, sConf, sCentMax, sCent, Lo, bc, hc, Ach, Ash1, Ash2, AshReq, AbEst,
+      branchesNeeded, nCrossties, AshProv, nConfPerEnd, LconfReal, Lcent, nCent, sCentReal,
+      ldc, lsc, dIntHook, lExtHook
+    };
+  }
+
+  function renderAlerts(res) {
+    const alerts = [];
+    if (res.flexOk) {
+      alerts.push({ cls: 'ok', txt: 'Diseño verificado: Sección ' + res.bDef + '×' + res.hDef + ' mm con ' + res.activeCombo.label + ' (' + f2(res.activeCombo.rhoReal * 100) + '%) cumple flexocompresión y tope axial (holgura +' + f2(res.holguraPct) + '%).' });
+    } else {
+      alerts.push({ cls: 'fail', txt: 'Atención: la sección propuesta no cubre la solicitación [Mu, Pu]. Aumenta la sección manual o elige una cuantía mayor.' });
+    }
+    if (res.holguraPct > 5) {
+      alerts.push({ cls: 'warn', txt: 'Eficiencia axial: la holgura de φPn,max respecto a Pu es ' + f2(res.holguraPct) + '% (> 5.0%). Si el taller exige ajuste fino ≤ 5%, prueba una sección ligeramente menor o menor armado.' });
+    }
+    if (!res.cortaOk) {
+      alerts.push({ cls: 'warn', txt: 'Esbeltez λ = ' + f2(res.lambda) + ' > ' + res.lambdaLim + ': la columna requiere amplificación de momentos por efectos de segundo orden.' });
+    }
+    $('alertsStack').innerHTML = alerts.map(a => '<div class="alert-box ' + a.cls + '"><div>' + a.txt + '</div></div>').join('');
+  }
+
+  function renderPresChips(res) {
+    const p = res.p;
+    $('presChips').innerHTML = chipsWrap([
+      chip('Pu =', f1(p.pu), 'kN'),
+      chip('Mu =', f1(p.mu), 'kN·m'),
+      chip('f\'c =', f1(p.fc), 'MPa'),
+      chip('fy =', f1(p.fy), 'MPa'),
+      chip('H =', f1(p.H), 'mm'),
+      chip('ρmax =', f2(p.rhoMaxPct), '%'),
+      chip('Sección =', res.bDef + '×' + res.hDef, 'mm', 'accent'),
+      chip('Armado =', res.activeCombo.label, '', 'ok')
+    ]);
+  }
+
+  function renderStepCards(res) {
+    const p = res.p, ab = res.abDef, c = res.activeCombo;
+    const candRows = res.candidates.map(cd => {
+      const cls = cd.status === 'SELECCIONADA' ? 'row-optimal' : '';
+      const bCls = cd.status === 'SELECCIONADA' ? 'ok' : (cd.status === 'OPCIONAL' ? 'info' : 'fail');
+      return '<tr class="' + cls + '"><td><strong>' + cd.side + ' &times; ' + cd.side + ' mm</strong></td><td>' + f1(cd.Ag) + ' mm²</td><td>' + f2(cd.ab.rhoReq * 100) + '%</td><td><span class="badge ' + bCls + '">' + cd.status + '</span></td></tr>';
+    }).join('');
+
+    const comboRows = res.combos.map(cb => {
+      const isSel = cb.key === c.key;
+      const cls = (isSel ? 'row-selected ' : '') + (cb.evalTxt === 'ÓPTIMA' ? 'row-optimal ' : '') + 'clickable';
+      const bCls = (cb.evalTxt === 'ÓPTIMA' || cb.evalTxt === 'CUMPLE') ? 'ok' : 'fail';
+      return '<tr class="' + cls + '" data-combo-key="' + cb.key + '">' +
+        '<td><strong>' + cb.label + '</strong></td><td>' + cb.nTot + '</td><td>' + f2(cb.Ast) + ' mm²</td>' +
+        '<td>' + f2(cb.rhoReal * 100) + '%</td><td>' + f1(cb.hx) + ' mm</td>' +
+        '<td><span class="badge ' + bCls + '">' + cb.evalTxt + (isSel ? ' (Activa)' : '') + '</span></td></tr>';
+    }).join('');
+
+    const cards = [
+      {
+        helpId: 'diseno-predim',
+        title: 'Paso 1 — Predimensionamiento e Iteración de Secciones (b × h)',
+        norm: 'NEC-2015 / ACI 318-25 (Carga axial, sismo y ρmax)',
+        badge: { txt: 'Adoptada: ' + res.bDef + '×' + res.hDef + ' mm', cls: 'ok' },
+        formula: '<div class="math-stack">' +
+          mathWrap('P<sub>n</sub> = ' + frac('P<sub>u</sub>', '&phi;&alpha;') + ', &nbsp; f<sub>p</sub> = (1 &minus; &rho;<sub>max</sub>)(0.85 f\'<sub>c</sub>) + &rho;<sub>max</sub> f<sub>y</sub>, &nbsp; A<sub>g,req</sub> = ' + frac('P<sub>n</sub>', 'f<sub>p</sub>')) +
+          mathWrap('A<sub>g,sismo</sub> = ' + frac('P<sub>u</sub>', '0.44 f\'<sub>c</sub>') + ', &nbsp; A<sub>g,ráp</sub> = ' + frac('P<sub>u</sub>', '0.50 f\'<sub>c</sub>')) +
+        '</div>',
+        subst: '<div class="math-stack">' +
+          mathWrap('P<sub>n</sub> = ' + frac(f1(p.pu), '0.52') + ' = ' + f2(res.PnPredim) + ' kN, &nbsp; f<sub>p</sub> = ' + f3(res.fp) + ' MPa') +
+          mathWrap('A<sub>g,req</sub> = ' + f1(res.AgReq) + ' mm<sup>2</sup> &rarr; b<sub>min</sub> = ' + f2(res.bMin) + ' mm') +
+        '</div>',
+        chips: [
+          chip('b_min =', f2(res.bMin), 'mm'),
+          chip('Ag,req =', f1(res.AgReq), 'mm²'),
+          chip('Ag,sismo =', f1(res.AgSismo), 'mm²'),
+          chip('Ag,ráp =', f1(res.AgRap), 'mm²'),
+          chip('Sección adoptada =', res.bDef + '×' + res.hDef, 'mm', 'ok')
+        ],
+        extra: '<div class="table-scroll"><table class="data-table"><thead><tr><th>Sección</th><th>Ag</th><th>ρreq</th><th>Evaluación</th></tr></thead><tbody>' + candRows + '</tbody></table></div>'
+      },
+      {
+        helpId: 'diseno-abacos',
+        title: 'Paso 2 — Diseño por Ábacos Adimensionales ACI (' + ab.family + '.x)',
+        norm: 'ACI SP-17 (Interpolación en γ y control meseta Kmax = 0.80 Ko)',
+        badge: { txt: ab.family + '.' + Math.round(ab.g1 * 10) + ' y .' + Math.round(ab.g2 * 10), cls: 'info' },
+        formula: '<div class="math-stack">' +
+          mathWrap('&gamma; = ' + frac('h &minus; 2d\'', 'h') + ', &nbsp; K<sub>n</sub> = ' + frac('P<sub>u</sub>', '&phi; f\'<sub>c</sub> A<sub>g</sub>') + ', &nbsp; R<sub>n</sub> = ' + frac('P<sub>u</sub> e<sub>dis</sub>', '&phi; f\'<sub>c</sub> A<sub>g</sub> h')) +
+          mathWrap('&rho;<sub>Kmax</sub> = ' + frac(frac('K<sub>n</sub>', '0.80') + ' &minus; 0.85', frac('f<sub>y</sub>', 'f\'<sub>c</sub>') + ' &minus; 0.85') + ', &nbsp; &rho;<sub>req</sub> = max(&rho;<sub>curva</sub>, &rho;<sub>Kmax</sub>)') +
+        '</div>',
+        subst: '<div class="math-stack">' +
+          mathWrap('e<sub>real</sub> = ' + f2(ab.eReal) + ' mm, &nbsp; e<sub>min</sub> = ' + f2(ab.eMin) + ' mm &rarr; e<sub>dis</sub> = ' + f2(ab.eDis) + ' mm, &nbsp; e/h = ' + f4(ab.eOverH)) +
+          mathWrap('&gamma; = ' + f3(ab.gamma) + ', &nbsp; K<sub>n</sub> = ' + f4(ab.Kn) + ', &nbsp; R<sub>n</sub> = ' + f4(ab.Rn)) +
+        '</div>',
+        chips: [
+          chip('Familia =', ab.family, ''),
+          chip('γ =', f3(ab.gamma), ''),
+          chip('Kn =', f4(ab.Kn), ''),
+          chip('Rn =', f4(ab.Rn), ''),
+          chip('ρcurva =', f2(ab.rhoCurva * 100), '%'),
+          chip('ρKmax =', f2(ab.rhoKmax * 100), '%', 'accent'),
+          chip('ρreq =', f2(ab.rhoReq * 100), '%', 'ok'),
+          chip('Ast,req =', f2(ab.AstReq), 'mm²', 'ok')
+        ]
+      },
+      {
+        helpId: 'diseno-acero',
+        title: 'Paso 3 — Selección Comercial del Armado Longitudinal',
+        norm: 'Tabla 9.1 (Ø14 a Ø25) — Haz clic en una fila para probar otra combinación',
+        badge: { txt: c.label + ' (' + f2(c.rhoReal * 100) + '%)', cls: c.score === 0 ? 'ok' : 'warn' },
+        formula: mathWrap('A<sub>st,prov</sub> = 4 A<sub>b1</sub> + (N &minus; 4) A<sub>b2</sub> &ge; A<sub>st,req</sub>, &nbsp; &rho;<sub>real</sub> = ' + frac('A<sub>st,prov</sub>', 'A<sub>g</sub>') + ' &le; &rho;<sub>max,taller</sub>'),
+        subst: mathWrap('Selección activa: ' + c.label + ' &rarr; A<sub>st,prov</sub> = ' + f2(c.Ast) + ' mm<sup>2</sup> &ge; ' + f2(ab.AstReq) + ' mm<sup>2</sup> (' + f2(c.rhoReal * 100) + '%)'),
+        chips: [
+          chip('Barras =', c.nTot, 'uds'),
+          chip('Ast,prov =', f2(c.Ast), 'mm²', 'ok'),
+          chip('ρreal =', f2(c.rhoReal * 100), '%', c.meetsMax ? 'ok' : 'fail'),
+          chip('hx =', f1(c.hx), 'mm'),
+          chip('s_libre =', f1(c.sLibre), 'mm', c.clearOk ? 'ok' : 'fail')
+        ],
+        extra: '<div class="table-scroll"><table class="data-table" id="comboTable"><thead><tr><th>Combinación</th><th>N°</th><th>Ast,prov</th><th>ρreal</th><th>hx</th><th>Estado</th></tr></thead><tbody>' + comboRows + '</tbody></table></div>'
+      },
+      {
+        helpId: 'diseno-compatibilidad',
+        title: 'Paso 4 — Verificación Exacta por Compatibilidad de Deformaciones (Multicapa)',
+        norm: 'ACI 318-25 Cap. 22 — Centroide ponderado y meseta φPn,max',
+        badge: { txt: res.flexOk ? 'CUMPLE' : 'REVISAR', cls: res.flexOk ? 'ok' : 'fail' },
+        formula: '<div class="math-stack">' +
+          mathWrap('P<sub>o</sub> = 0.85 f\'<sub>c</sub>(A<sub>g</sub> &minus; A<sub>st</sub>) + A<sub>st</sub> f<sub>y</sub>, &nbsp; &phi;P<sub>n,max</sub> = 0.65 (0.80 P<sub>o</sub>)') +
+          mathWrap('c<sub>b</sub> = d ' + frac('0.003', '0.003 + &epsilon;<sub>y</sub>') + ', &nbsp; Holgura = ' + frac('&phi;P<sub>n,max</sub> &minus; P<sub>u</sub>', 'P<sub>u</sub>') + ' &times; 100%') +
+        '</div>',
+        subst: '<div class="math-stack">' +
+          mathWrap('y<sub>1</sub> = ' + f2(res.dpExact) + ' mm, &nbsp; d = ' + f2(res.dExact) + ' mm, &nbsp; &gamma;<sub>exacto</sub> = ' + f3(res.gammaExact)) +
+          mathWrap('&phi;P<sub>n,max</sub> = ' + f2(res.phiPnMax) + ' kN vs. P<sub>u</sub> = ' + f1(p.pu) + ' kN (holgura ' + f2(res.holguraPct) + '%)') +
+        '</div>',
+        chips: [
+          chip('y1 pond. =', f2(res.dpExact), 'mm'),
+          chip('γ exacto =', f3(res.gammaExact), ''),
+          chip('Po =', f2(res.Po), 'kN'),
+          chip('φPn,max =', f2(res.phiPnMax), 'kN', res.phiPnMax >= p.pu ? 'ok' : 'fail'),
+          chip('Holgura =', '+' + f2(res.holguraPct), '%', res.holguraPct <= 5 ? 'ok' : 'warn'),
+          chip('φPb =', f2(res.bal.phiPn), 'kN'),
+          chip('φMb =', f2(res.bal.phiMn), 'kN·m'),
+          chip('φPn(edis) =', f2(res.capRes.phiPn), 'kN', res.flexOk ? 'ok' : 'fail'),
+          chip('φMn(edis) =', f2(res.capRes.phiMn), 'kN·m', res.flexOk ? 'ok' : 'fail')
+        ]
+      },
+      {
+        helpId: 'diseno-sismo',
+        title: 'Paso 5 — Esbeltez, Confinamiento Sísmico (Ash) y Despiece en Altura',
+        norm: 'NEC-2015 / ACI 18.7.5.3 – 18.7.5.4 y Empalmes',
+        badge: { txt: res.branchesNeeded + ' ramas Ø' + p.est + '@' + res.sConf + ' mm', cls: 'ok' },
+        formula: '<div class="math-stack">' +
+          mathWrap('&lambda; = ' + frac('k l<sub>u</sub>', '0.30 h<sub>min</sub>') + ', &nbsp; L<sub>o</sub> = max(h<sub>c</sub>, ' + frac('H', '6') + ', 450), &nbsp; s<sub>o</sub> = 100 + ' + frac('350 &minus; h<sub>x</sub>', '3')) +
+          mathWrap('A<sub>sh,1</sub> = 0.30 s<sub>c</sub> b<sub>c</sub> ' + frac('f\'<sub>c</sub>', 'f<sub>yt</sub>') + '(' + frac('A<sub>g</sub>', 'A<sub>ch</sub>') + ' &minus; 1), &nbsp; A<sub>sh,2</sub> = 0.09 s<sub>c</sub> b<sub>c</sub> ' + frac('f\'<sub>c</sub>', 'f<sub>yt</sub>')) +
+        '</div>',
+        subst: '<div class="math-stack">' +
+          mathWrap('A<sub>sh,req</sub> = max(' + f1(res.Ash1) + ', ' + f1(res.Ash2) + ') = ' + f1(res.AshReq) + ' mm<sup>2</sup> &rarr; ' + res.branchesNeeded + ' ramas &Oslash;' + p.est + ' = ' + f1(res.AshProv) + ' mm<sup>2</sup>') +
+          mathWrap('Despiece H: 1@50 + ' + res.nConfPerEnd + '@' + res.sConf + ' (' + res.LconfReal + ' mm) + ' + res.nCent + '@' + f1(res.sCentReal) + ' (' + res.Lcent + ' mm) + ' + res.LconfReal + ' mm = ' + p.H + ' mm') +
+        '</div>',
+        chips: [
+          chip('λ =', f2(res.lambda), '', res.cortaOk ? 'ok' : 'warn'),
+          chip('hx,máx =', res.hxMaxLim, 'mm', res.highAxial ? 'warn' : 'info'),
+          chip('Lo =', f1(res.Lo), 'mm'),
+          chip('s_conf =', res.sConf, 'mm', 'ok'),
+          chip('s_central =', f1(res.sCentReal), 'mm'),
+          chip('Ash,req =', f1(res.AshReq), 'mm²'),
+          chip('Ash,prov =', f1(res.AshProv), 'mm²', 'ok'),
+          chip('Ramas =', res.branchesNeeded, 'p/dir'),
+          chip('ldc =', f1(res.ldc), 'mm'),
+          chip('lsc =', f1(res.lsc), 'mm')
+        ]
+      }
+    ];
+
+    $('cardsStage').innerHTML = cards.map((cd, i) => {
+      const hidden = viewMode === 'stepper' && i !== currentStep ? ' is-hidden' : '';
+      return '<article class="step-card' + hidden + '" data-step-idx="' + i + '">' +
+        '<div class="step-head">' +
+          '<div class="step-title-wrap"><span class="step-num">' + (i + 1) + '</span><div><h3 class="step-title">' + cd.title + '</h3><span class="step-norm">' + cd.norm + '</span></div></div>' +
+          '<div class="panel-head-actions"><span class="badge ' + cd.badge.cls + '">' + cd.badge.txt + '</span>' +
+          '<button type="button" class="btn-help no-print" data-help="' + cd.helpId + '" aria-label="Ayuda sobre ' + cd.title + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Qué significa</span></button></div>' +
+        '</div>' +
+        '<div class="step-body">' +
+          '<div class="step-block"><div class="step-block-lbl">Fórmula Normativa</div>' + cd.formula + '</div>' +
+          '<div class="step-block"><div class="step-block-lbl">Sustitución Numérica</div>' + cd.subst + '</div>' +
+          '<div class="step-block"><div class="step-block-lbl">Resultados</div>' + chipsWrap(cd.chips) + '</div>' +
+          (cd.extra ? cd.extra : '') +
+        '</div>' +
+      '</article>';
+    }).join('');
+
+    $('stepDots').innerHTML = cards.map((cd, i) => '<button type="button" class="step-dot' + (i === currentStep ? ' active' : '') + '" data-jump="' + i + '">' + (i + 1) + '</button>').join('');
+    $('stepCounter').textContent = 'Paso ' + (currentStep + 1) + ' de ' + cards.length;
+    $('btnPrevStep').disabled = currentStep === 0;
+    $('btnNextStep').disabled = currentStep === cards.length - 1;
+    $('stepperBar').style.display = viewMode === 'stepper' ? 'flex' : 'none';
+    $('stepperFooter').style.display = viewMode === 'stepper' ? 'flex' : 'none';
+
+    const comboTbl = $('comboTable');
+    if (comboTbl) {
+      comboTbl.querySelectorAll('tr[data-combo-key]').forEach(tr => {
+        tr.addEventListener('click', () => {
+          manualComboKey = tr.getAttribute('data-combo-key');
+          updateAll();
+        });
+      });
+    }
+  }
+
+  // SVG 1: Pair of bracketing ACI Abacuses
+  function buildSingleAciSvg(gamma, res, xOff) {
+    const ab = res.abDef, p = res.p;
+    const xL = xOff + 42, xR = xOff + 274, yT = 56, yB = 340;
+    const rnMax = 0.50, knMax = 2.0;
+    const px = rn => xL + (clamp(rn, 0, rnMax) / rnMax) * (xR - xL);
+    const py = kn => yB - (clamp(kn, 0, knMax) / knMax) * (yB - yT);
+    const code = ab.family + '.' + Math.round(gamma * 10);
+
+    let s = '<rect x="' + xL + '" y="12" width="' + (xR - xL) + '" height="38" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>' +
+      '<text x="' + (xL + 8) + '" y="28" font-size="10.5" font-weight="800" fill="#0f172a">' + code + ' (&gamma; = ' + gamma.toFixed(1) + ')</text>' +
+      '<text x="' + (xL + 8) + '" y="42" font-size="8.5" fill="#475569">f\'c = ' + ab.fcAb + ' MPa, fy = 420 MPa</text>' +
+      '<rect x="' + xL + '" y="' + yT + '" width="' + (xR - xL) + '" height="' + (yB - yT) + '" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>';
+
+    for (let i = 0; i <= 5; i++) {
+      const rn = i * 0.1;
+      const x = px(rn);
+      s += '<line x1="' + x.toFixed(1) + '" y1="' + yT + '" x2="' + x.toFixed(1) + '" y2="' + yB + '" stroke="#e2e8f0" stroke-width="0.8"/>';
+      s += '<text x="' + x.toFixed(1) + '" y="' + (yB + 13) + '" text-anchor="middle" font-size="8.5" fill="#475569">' + rn.toFixed(1) + '</text>';
+    }
+    for (let i = 0; i <= 5; i++) {
+      const kn = i * 0.4;
+      const y = py(kn);
+      s += '<line x1="' + xL + '" y1="' + y.toFixed(1) + '" x2="' + xR + '" y2="' + y.toFixed(1) + '" stroke="#e2e8f0" stroke-width="0.8"/>';
+      s += '<text x="' + (xL - 5) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end" font-size="8.5" fill="#475569">' + kn.toFixed(1) + '</text>';
+    }
+
+    const rhos = [0.01, 0.015, 0.02, 0.03, 0.04, 0.06, 0.08];
+    const kmaxPts = [];
+    rhos.forEach((rho, idx) => {
+      const isRhoMax = Math.abs(rho - res.rhoMax) < 0.0005;
+      const cZero = findAciZeroC(gamma, rho, ab.fcAb, ab.fyAb);
+      const pts = [{ Rn: 0, Kn: 0.85 * (1 - rho) + rho * (ab.fyAb / ab.fcAb) }];
+      for (let k = 0; k <= 36; k++) {
+        const c = 1.8 * Math.pow(cZero / 1.8, k / 36);
+        const d = evalAciDim(c, gamma, rho, ab.fcAb, ab.fyAb);
+        if (d.Kn >= 0 && d.Rn >= 0) pts.push(d);
+      }
+      const Kmax = 0.80 * pts[0].Kn;
+      let rnKm = 0;
+      for (let j = 1; j < pts.length; j++) {
+        if (pts[j - 1].Kn >= Kmax && pts[j].Kn <= Kmax) {
+          rnKm = pts[j - 1].Rn + ((pts[j - 1].Kn - Kmax) / ((pts[j - 1].Kn - pts[j].Kn) || 1)) * (pts[j].Rn - pts[j - 1].Rn);
+          break;
+        }
+      }
+      kmaxPts.push({ Rn: rnKm, Kn: Kmax });
+      const dStr = pts.map((pt, j) => (j === 0 ? 'M' : 'L') + px(pt.Rn).toFixed(1) + ',' + py(pt.Kn).toFixed(1)).join(' ');
+      s += '<path d="' + dStr + '" fill="none" stroke="' + (isRhoMax ? '#b91c1c' : '#475569') + '" stroke-width="' + (isRhoMax ? '2' : '1.05') + '"/>';
+      const lblPt = pts[Math.min(pts.length - 1, 14 + (idx % 2) * 3)];
+      if (lblPt && lblPt.Rn < rnMax - 0.04 && lblPt.Kn < knMax - 0.1) {
+        s += '<text x="' + (px(lblPt.Rn) + 2).toFixed(1) + '" y="' + (py(lblPt.Kn) - 2).toFixed(1) + '" font-size="7.5" font-weight="700" fill="' + (isRhoMax ? '#b91c1c' : '#334155') + '">' + (rho * 100).toFixed(1) + '%</text>';
+      }
+    });
+
+    const kmStr = 'M' + px(0).toFixed(1) + ',' + py(kmaxPts[0].Kn).toFixed(1) + ' ' + kmaxPts.map(pt => 'L' + px(pt.Rn).toFixed(1) + ',' + py(pt.Kn).toFixed(1)).join(' ');
+    s += '<path d="' + kmStr + '" fill="none" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="4,2"/>';
+
+    // Radial e/h line
+    const eH = ab.eOverH;
+    const rEndK = eH > 1e-6 ? Math.min(knMax, rnMax / eH) : knMax;
+    s += '<line x1="' + px(0).toFixed(1) + '" y1="' + py(0).toFixed(1) + '" x2="' + px(rEndK * eH).toFixed(1) + '" y2="' + py(rEndK).toFixed(1) + '" stroke="#7c3aed" stroke-width="1.2" stroke-dasharray="3,2"/>';
+
+    // Iter 1 (discarded) & Iter 2 (final)
+    const i1 = res.abIter1;
+    s += '<circle cx="' + px(i1.Rn).toFixed(1) + '" cy="' + py(i1.Kn).toFixed(1) + '" r="4" fill="#f59e0b" stroke="#ffffff" stroke-width="1"/>';
+    s += '<circle cx="' + px(ab.Rn).toFixed(1) + '" cy="' + py(ab.Kn).toFixed(1) + '" r="4.8" fill="#15803d" stroke="#ffffff" stroke-width="1.2"/>';
+    s += '<text x="' + (px(ab.Rn) + 6).toFixed(1) + '" y="' + (py(ab.Kn) + 12).toFixed(1) + '" font-size="8" font-weight="700" fill="#15803d">It.2 (' + f3(ab.Rn) + ', ' + f3(ab.Kn) + ')</text>';
+    s += '<text x="' + ((xL + xR) / 2).toFixed(1) + '" y="' + (yB + 26) + '" text-anchor="middle" font-size="9" font-weight="700" fill="#0f172a">Rn</text>';
+    s += '<text x="' + (xOff + 12) + '" y="' + ((yT + yB) / 2).toFixed(1) + '" text-anchor="middle" font-size="9" font-weight="700" fill="#0f172a" transform="rotate(-90 ' + (xOff + 12) + ' ' + ((yT + yB) / 2).toFixed(1) + ')">Kn</text>';
+    return s;
+  }
+
+  function renderAciPairSvg(res) {
+    const ab = res.abDef;
+    $('aciChartTitle').textContent = 'Gráfico 1 — Ábacos ACI (' + ab.family + '.' + Math.round(ab.g1 * 10) + ' y ' + ab.family + '.' + Math.round(ab.g2 * 10) + ')';
+    const svg = '<svg viewBox="0 0 600 375" role="img" aria-label="Ábacos ACI seleccionados">' +
+      '<rect x="0" y="0" width="600" height="375" fill="#ffffff"/>' +
+      buildSingleAciSvg(ab.g1, res, 8) +
+      buildSingleAciSvg(ab.g2, res, 304) +
+    '</svg>';
+    $('svgAciPairWrap').innerHTML = svg;
+  }
+
+  // SVG 2: Interaction Diagram + Zoom Inset on phiPn,max
+  function renderInteractionSvg(res) {
+    const W = 600, H = 400;
+    const xL = 62, xR = 576, yT = 24, yB = 348;
+    const maxM = Math.max(res.bal.Mn * 1.15, res.p.mu * 1.4, 200);
+    const maxP = Math.max(res.Po * 1.08, res.p.pu * 1.25);
+    const px = m => xL + (clamp(m, 0, maxM) / maxM) * (xR - xL);
+    const py = p => yB - (clamp(p, 0, maxP) / maxP) * (yB - yT);
+
+    let g = '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#ffffff"/>' +
+      '<rect x="' + xL + '" y="' + yT + '" width="' + (xR - xL) + '" height="' + (yB - yT) + '" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>';
+
+    for (let i = 0; i <= 5; i++) {
+      const m = (maxM * i) / 5;
+      const x = px(m);
+      g += '<line x1="' + x.toFixed(1) + '" y1="' + yT + '" x2="' + x.toFixed(1) + '" y2="' + yB + '" stroke="#e2e8f0" stroke-width="0.8"/>';
+      g += '<text x="' + x.toFixed(1) + '" y="' + (yB + 15) + '" text-anchor="middle" font-size="9" fill="#475569">' + Math.round(m) + '</text>';
+      const pv = (maxP * i) / 5;
+      const y = py(pv);
+      g += '<line x1="' + xL + '" y1="' + y.toFixed(1) + '" x2="' + xR + '" y2="' + y.toFixed(1) + '" stroke="#e2e8f0" stroke-width="0.8"/>';
+      g += '<text x="' + (xL - 6) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end" font-size="9" fill="#475569">' + Math.round(pv) + '</text>';
+    }
+
+    const nomPath = res.curvePts.map((pt, i) => (i === 0 ? 'M' : 'L') + px(pt.Mn).toFixed(1) + ',' + py(pt.Pn).toFixed(1)).join(' ');
+    const desPath = res.curvePts.map((pt, i) => (i === 0 ? 'M' : 'L') + px(pt.phiMn).toFixed(1) + ',' + py(pt.phiPn).toFixed(1)).join(' ');
+    g += '<path d="' + nomPath + '" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>';
+    g += '<path d="' + desPath + ' L' + px(0).toFixed(1) + ',' + py(0).toFixed(1) + ' Z" fill="rgba(21,128,61,0.10)" stroke="#15803d" stroke-width="2"/>';
+    g += '<line x1="' + xL + '" y1="' + py(res.phiPnMax).toFixed(1) + '" x2="' + xR + '" y2="' + py(res.phiPnMax).toFixed(1) + '" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="5,3"/>';
+    g += '<text x="' + (xL + 6) + '" y="' + (py(res.phiPnMax) - 5).toFixed(1) + '" font-size="8.5" font-weight="700" fill="#dc2626">&phi;Pn,max = ' + f1(res.phiPnMax) + ' kN</text>';
+
+    // Demand point
+    const reqC = res.flexOk ? '#15803d' : '#dc2626';
+    const dx = px(res.p.mu), dy = py(res.p.pu);
+    g += '<circle cx="' + dx.toFixed(1) + '" cy="' + dy.toFixed(1) + '" r="5" fill="' + reqC + '" stroke="#ffffff" stroke-width="1.5"/>';
+    g += '<text x="' + (dx + 8).toFixed(1) + '" y="' + (dy + 4).toFixed(1) + '" font-size="9" font-weight="700" fill="' + reqC + '">[' + f1(res.p.mu) + ', ' + f1(res.p.pu) + ']</text>';
+
+    // Zoom inset box on top-right
+    const zx = 368, zy = 34, zw = 196, zh = 108;
+    const zMinP = Math.min(res.p.pu, res.phiPnMax) * 0.94;
+    const zMaxP = Math.max(res.p.pu, res.phiPnMax) * 1.06;
+    const zpy = p => (zy + zh - 14) - ((clamp(p, zMinP, zMaxP) - zMinP) / ((zMaxP - zMinP) || 1)) * (zh - 36);
+    g += '<rect x="' + zx + '" y="' + zy + '" width="' + zw + '" height="' + zh + '" rx="4" fill="#f8fafc" stroke="#64748b" stroke-width="1.1"/>';
+    g += '<text x="' + (zx + 8) + '" y="' + (zy + 15) + '" font-size="8.5" font-weight="800" fill="#0f172a">ZOOM MESETA &phi;Pn,max vs Pu</text>';
+    g += '<line x1="' + (zx + 12) + '" y1="' + zpy(res.phiPnMax).toFixed(1) + '" x2="' + (zx + zw - 12) + '" y2="' + zpy(res.phiPnMax).toFixed(1) + '" stroke="#dc2626" stroke-width="1.8"/>';
+    g += '<text x="' + (zx + 14) + '" y="' + (zpy(res.phiPnMax) - 4).toFixed(1) + '" font-size="8" font-weight="700" fill="#dc2626">&phi;Pn,max = ' + f1(res.phiPnMax) + ' kN</text>';
+    g += '<circle cx="' + (zx + 65) + '" cy="' + zpy(res.p.pu).toFixed(1) + '" r="4" fill="' + reqC + '"/>';
+    g += '<text x="' + (zx + 74) + '" y="' + (zpy(res.p.pu) + 3).toFixed(1) + '" font-size="8" font-weight="700" fill="' + reqC + '">Pu = ' + f1(res.p.pu) + ' (+' + f2(res.holguraPct) + '%)</text>';
+
+    g += '<text x="' + ((xL + xR) / 2).toFixed(1) + '" y="384" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Momento flector M (kN&middot;m)</text>';
+    g += '<text x="16" y="' + ((yT + yB) / 2).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a" transform="rotate(-90 16 ' + ((yT + yB) / 2).toFixed(1) + ')">Carga axial P (kN)</text>';
+    $('svgInteractionWrap').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Diagrama de interacción">' + g + '</svg>';
+  }
+
+  // SVG 3: Detailed Cross-Section with Confining Hoops & Crossties
+  function buildSectionSvg(res) {
+    const W = 440, H = 370;
+    const b = res.bDef, h = res.hDef, p = res.p, c = res.activeCombo;
+    const maxBox = 210;
+    const sc = maxBox / Math.max(b, h);
+    const sw = b * sc, sh = h * sc;
+    const x0 = (W - sw) / 2, y0 = 56;
+    const rPx = p.r * sc, estPx = Math.max(2.2, p.est * sc);
+
+    let s = '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#ffffff"/>';
+    // Concrete & confined core
+    s += '<rect x="' + x0.toFixed(1) + '" y="' + y0.toFixed(1) + '" width="' + sw.toFixed(1) + '" height="' + sh.toFixed(1) + '" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.8"/>';
+    s += '<rect x="' + (x0 + rPx).toFixed(1) + '" y="' + (y0 + rPx).toFixed(1) + '" width="' + (sw - 2 * rPx).toFixed(1) + '" height="' + (sh - 2 * rPx).toFixed(1) + '" rx="4" fill="#f8fafc" stroke="#0f172a" stroke-width="' + estPx.toFixed(1) + '"/>';
+
+    // Bars around 4 faces
+    const nSide = c.lay.nSide;
+    const pad = p.r + p.est + c.d1 / 2;
+    const stepX = (b - 2 * pad) / (nSide - 1);
+    const stepY = (h - 2 * pad) / (nSide - 1);
+
+    // Draw crossties (vinchas) if needed
+    if (res.nCrossties > 0 && nSide >= 3) {
+      for (let idx = 1; idx <= Math.min(res.nCrossties, nSide - 2); idx++) {
+        const bx = x0 + (pad + idx * stepX) * sc;
+        const by = y0 + (pad + idx * stepY) * sc;
+        s += '<line x1="' + bx.toFixed(1) + '" y1="' + (y0 + rPx).toFixed(1) + '" x2="' + bx.toFixed(1) + '" y2="' + (y0 + sh - rPx).toFixed(1) + '" stroke="#0f766e" stroke-width="1.6" stroke-dasharray="4,2"/>';
+        s += '<line x1="' + (x0 + rPx).toFixed(1) + '" y1="' + by.toFixed(1) + '" x2="' + (x0 + sw - rPx).toFixed(1) + '" y2="' + by.toFixed(1) + '" stroke="#0f766e" stroke-width="1.6" stroke-dasharray="4,2"/>';
+      }
+    }
+
+    for (let ix = 0; ix < nSide; ix++) {
+      for (let iy = 0; iy < nSide; iy++) {
+        if (ix > 0 && ix < nSide - 1 && iy > 0 && iy < nSide - 1) continue;
+        const isCorner = (ix === 0 || ix === nSide - 1) && (iy === 0 || iy === nSide - 1);
+        const dia = isCorner ? c.d1 : c.d2;
+        const cx = x0 + (pad + ix * stepX) * sc;
+        const cy = y0 + (pad + iy * stepY) * sc;
+        const rad = clamp((dia / 2) * sc, 3.5, 8);
+        s += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + rad.toFixed(1) + '" fill="' + (isCorner ? '#1d4ed8' : '#d97706') + '" stroke="#ffffff" stroke-width="1"/>';
+      }
+    }
+
+    // Dimensions b, h, bc, hx
+    s += '<line x1="' + x0.toFixed(1) + '" y1="36" x2="' + (x0 + sw).toFixed(1) + '" y2="36" stroke="#334155" stroke-width="1.1"/>';
+    s += '<text x="' + (x0 + sw / 2).toFixed(1) + '" y="28" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">b = ' + b + ' mm (bc = ' + res.bc + ' mm)</text>';
+    s += '<line x1="' + (x0 - 20).toFixed(1) + '" y1="' + y0.toFixed(1) + '" x2="' + (x0 - 20).toFixed(1) + '" y2="' + (y0 + sh).toFixed(1) + '" stroke="#334155" stroke-width="1.1"/>';
+    s += '<text x="' + (x0 - 26).toFixed(1) + '" y="' + (y0 + sh / 2).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a" transform="rotate(-90 ' + (x0 - 26).toFixed(1) + ' ' + (y0 + sh / 2).toFixed(1) + ')">h = ' + h + ' mm</text>';
+    s += '<text x="' + (W / 2) + '" y="' + (y0 + sh + 26).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b">' + c.label + ' (&rho; = ' + f2(c.rhoReal * 100) + '%)   hx = ' + f1(c.hx) + ' mm</text>';
+    s += '<text x="' + (W / 2) + '" y="' + (y0 + sh + 44).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">Estribo &Oslash;' + p.est + '@' + res.sConf + ' mm + ' + res.nCrossties + ' vincha(s)/dir (' + res.branchesNeeded + ' ramas)</text>';
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Sección transversal confinada">' + s + '</svg>';
+  }
+
+  // SVG 4: Elevation & 135-deg Seismic Hook Detail
+  function renderElevationSvg(res) {
+    const W = 600, H = 400;
+    const xCol = 84, wCol = 100, yTop = 36, yBot = 356;
+    const hCol = yBot - yTop;
+    const scY = hCol / res.p.H;
+    const loPx = res.LconfReal * scY;
+
+    let s = '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#ffffff"/>';
+    // Column outline
+    s += '<rect x="' + xCol + '" y="' + yTop + '" width="' + wCol + '" height="' + hCol + '" fill="#f8fafc" stroke="#1e293b" stroke-width="1.6"/>';
+    // Longitudinal bars
+    s += '<line x1="' + (xCol + 14) + '" y1="' + yTop + '" x2="' + (xCol + 14) + '" y2="' + yBot + '" stroke="#1d4ed8" stroke-width="2.2"/>';
+    s += '<line x1="' + (xCol + wCol - 14) + '" y1="' + yTop + '" x2="' + (xCol + wCol - 14) + '" y2="' + yBot + '" stroke="#1d4ed8" stroke-width="2.2"/>';
+    // Confined zones highlight
+    s += '<rect x="' + xCol + '" y="' + yTop + '" width="' + wCol + '" height="' + loPx.toFixed(1) + '" fill="rgba(29,78,216,0.10)"/>';
+    s += '<rect x="' + xCol + '" y="' + (yBot - loPx).toFixed(1) + '" width="' + wCol + '" height="' + loPx.toFixed(1) + '" fill="rgba(29,78,216,0.10)"/>';
+    // Middle third lap zone
+    const yT1 = yTop + hCol / 3, yT2 = yTop + (2 * hCol) / 3;
+    s += '<rect x="' + (xCol + 22) + '" y="' + yT1.toFixed(1) + '" width="' + (wCol - 44) + '" height="' + (yT2 - yT1).toFixed(1) + '" fill="rgba(21,128,61,0.12)" stroke="#15803d" stroke-dasharray="4,2"/>';
+
+    // Stirrups in elevation
+    for (let y = 50; y <= res.LconfReal; y += res.sConf) {
+      const pyT = yTop + y * scY;
+      const pyB = yBot - y * scY;
+      s += '<line x1="' + (xCol + 10) + '" y1="' + pyT.toFixed(1) + '" x2="' + (xCol + wCol - 10) + '" y2="' + pyT.toFixed(1) + '" stroke="#1d4ed8" stroke-width="1.3"/>';
+      s += '<line x1="' + (xCol + 10) + '" y1="' + pyB.toFixed(1) + '" x2="' + (xCol + wCol - 10) + '" y2="' + pyB.toFixed(1) + '" stroke="#1d4ed8" stroke-width="1.3"/>';
+    }
+    for (let y = res.LconfReal + res.sCentReal; y < res.p.H - res.LconfReal - 10; y += res.sCentReal) {
+      const pyM = yTop + y * scY;
+      s += '<line x1="' + (xCol + 10) + '" y1="' + pyM.toFixed(1) + '" x2="' + (xCol + wCol - 10) + '" y2="' + pyM.toFixed(1) + '" stroke="#64748b" stroke-width="1"/>';
+    }
+
+    // Dimension labels on elevation
+    s += '<line x1="48" y1="' + yTop + '" x2="48" y2="' + yBot + '" stroke="#334155" stroke-width="1.1"/>';
+    s += '<text x="34" y="' + ((yTop + yBot) / 2) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a" transform="rotate(-90 34 ' + ((yTop + yBot) / 2) + ')">H = ' + res.p.H + ' mm</text>';
+
+    s += '<text x="200" y="' + (yTop + loPx / 2 + 4).toFixed(1) + '" font-size="9" font-weight="700" fill="#1d4ed8">Lo sup: 1@50 + ' + res.nConfPerEnd + '@' + res.sConf + ' = ' + res.LconfReal + ' mm</text>';
+    s += '<text x="200" y="' + ((yTop + yBot) / 2 - 8) + '" font-size="9" font-weight="700" fill="#334155">Zona central: ' + res.nCent + '@' + f1(res.sCentReal) + ' = ' + res.Lcent + ' mm</text>';
+    s += '<text x="200" y="' + ((yTop + yBot) / 2 + 10) + '" font-size="8.8" font-weight="700" fill="#15803d">Tercio central: traslapo lsc = ' + f1(res.lsc) + ' mm</text>';
+    s += '<text x="200" y="' + (yBot - loPx / 2 + 4).toFixed(1) + '" font-size="9" font-weight="700" fill="#1d4ed8">Lo inf: 1@50 + ' + res.nConfPerEnd + '@' + res.sConf + ' = ' + res.LconfReal + ' mm</text>';
+
+    // 135-deg Seismic Hook Zoom Box at right
+    const hx = 398, hy = 216, hw = 186, hh = 148;
+    s += '<rect x="' + hx + '" y="' + hy + '" width="' + hw + '" height="' + hh + '" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>';
+    s += '<text x="' + (hx + 10) + '" y="' + (hy + 18) + '" font-size="9.5" font-weight="800" fill="#0f172a">GANCHO SÍSMICO 135°</text>';
+    s += '<path d="M' + (hx + 34) + ',' + (hy + 112) + ' L' + (hx + 34) + ',' + (hy + 46) + ' L' + (hx + 114) + ',' + (hy + 46) + '" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>';
+    s += '<circle cx="' + (hx + 46) + '" cy="' + (hy + 58) + '" r="8" fill="#1d4ed8"/>';
+    s += '<path d="M' + (hx + 50) + ',' + (hy + 46) + ' L' + (hx + 80) + ',' + (hy + 86) + '" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round"/>';
+    s += '<path d="M' + (hx + 34) + ',' + (hy + 66) + ' L' + (hx + 64) + ',' + (hy + 104) + '" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round"/>';
+    s += '<text x="' + (hx + 92) + '" y="' + (hy + 74) + '" font-size="8.5" font-weight="700" fill="#dc2626">lext = ' + res.lExtHook + ' mm</text>';
+    s += '<text x="' + (hx + 92) + '" y="' + (hy + 90) + '" font-size="8.5" font-weight="700" fill="#1d4ed8">Dint = 4db = ' + res.dIntHook + ' mm</text>';
+    s += '<text x="' + (hx + 10) + '" y="' + (hy + 132) + '" font-size="8.2" fill="#475569">Estribo &Oslash;' + res.p.est + ' mm (ldc = ' + f1(res.ldc) + ' mm)</text>';
+
+    $('svgElevationWrap').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Alzado longitudinal y gancho sísmico">' + s + '</svg>';
+  }
+
+  function updateAll() {
+    const p = readParams();
+    $('wrapManB').classList.toggle('hidden-field', p.secMode !== 'manual');
+    $('wrapManH').classList.toggle('hidden-field', p.secMode !== 'manual');
+    const res = runDesign(p);
+    lastRes = res;
+
+    renderAlerts(res);
+    renderPresChips(res);
+    renderStepCards(res);
+    const secSvg = buildSectionSvg(res);
+    $('previewSectionSvgWrap').innerHTML = secSvg;
+    $('svgDetailSectionWrap').innerHTML = secSvg;
+    $('secSubLabel').textContent = res.bDef + ' × ' + res.hDef + ' mm — ' + res.activeCombo.label + ' (' + f2(res.activeCombo.rhoReal * 100) + '%)';
+    $('previewSectionChips').innerHTML = chipsWrap([
+      chip('Sección =', res.bDef + '×' + res.hDef, 'mm', 'accent'),
+      chip('Armado =', res.activeCombo.label, '', 'ok'),
+      chip('Estribo =', 'Ø' + p.est + '@' + res.sConf, 'mm'),
+      chip('Vinchas =', res.nCrossties, 'p/dir')
+    ]);
+    renderAciPairSvg(res);
+    renderInteractionSvg(res);
+    renderElevationSvg(res);
+  }
+
+  // Help Modal Data
+  const HELP_DATA = {
+    'diseno-predim': {
+      title: 'Paso 1 — Predimensionamiento e Iteración de Secciones',
+      cite: 'Taller de Diseño (NEC-2015 / ACI 318-25)',
+      meaning: 'Estima la sección cuadrada mínima necesaria para resistir Pu sin superar la cuantía máxima del proyecto ρmax.',
+      origin: 'Compara el criterio axial con ρ = ρmax (fp), el criterio sísmico (0.44 f\'c) y el criterio rápido (0.50 f\'c), evaluando 4 secciones candidatas.',
+      usage: 'La primera sección múltiplo de 10 mm que cumple ρreq ≤ ρmax se adopta automáticamente (o puedes iterar manualmente en el Bloque C).',
+      syms: [['Pu','kN'], ['Pn','kN'], ['fp','MPa'], ['Ag,req','mm²'], ['b_min','mm']]
+    },
+    'diseno-abacos': {
+      title: 'Paso 2 — Diseño por Ábacos Adimensionales ACI (R3-60 / R4-60)',
+      cite: 'ACI SP-17 / Anexo E',
+      meaning: 'Determina la cuantía requerida ρreq entrando con Kn y Rn al par de ábacos que enmarcan a γ = γh/h.',
+      origin: 'Usa R3-60 si f\'c ≤ 24 MPa o R4-60 si f\'c > 24 MPa, interpolando linealmente entre γ1 y γ2 y verificando la meseta Kmax = 0.80 Ko.',
+      usage: 'El máximo entre la lectura de curva y la meseta Kmax fija el acero total requerido Ast,req.',
+      syms: [['γ','adim.'], ['e/h','adim.'], ['Kn','adim.'], ['Rn','adim.'], ['ρKmax','%'], ['Ast,req','mm²']]
+    },
+    'diseno-acero': {
+      title: 'Paso 3 — Selección Comercial del Armado Longitudinal',
+      cite: 'Tabla 9.1 — Varillas Ø14 a Ø25 mm',
+      meaning: 'Busca la combinación simétrica en 4 caras más económica que cubre Ast,req sin rebasar ρmax ni congestionar la sección.',
+      origin: 'Evalúa arreglos de 8, 12 y 16 varillas con diámetros comerciales, calculando Ast,prov, ρreal y separación centro a centro hx.',
+      usage: 'Puedes hacer clic en cualquier fila de la tabla para probar manualmente otra combinación de varillas.',
+      syms: [['Ast,prov','mm²'], ['ρreal','%'], ['hx','mm'], ['s_libre','mm']]
+    },
+    'diseno-compatibilidad': {
+      title: 'Paso 4 — Verificación Exacta por Compatibilidad Multicapa',
+      cite: 'ACI 318-25 Cap. 22',
+      meaning: 'Comprueba la sección ya armada calculando el centroide ponderado exacto de cada capa, φPn,max y la resistencia a flexocompresión.',
+      origin: 'Resuelve el equilibrio de fuerzas internas por compatibilidad de deformaciones (εcu = 0.003) hasta encontrar (φMn, φPn) para edis.',
+      usage: 'Verifica que φPn,max ≥ Pu (idealmente con holgura ≤ 5%) y que [Mu, Pu] caiga dentro del diagrama de diseño.',
+      syms: [['y1','mm'], ['γ exacto','adim.'], ['φPn,max','kN'], ['φPb','kN'], ['φMb','kN·m']]
+    },
+    'diseno-sismo': {
+      title: 'Paso 5 — Esbeltez, Confinamiento Sísmico (Ash) y Despiece',
+      cite: 'NEC-2015 / ACI 18.7.5.3 – 18.7.5.4',
+      meaning: 'Dimensiona estribos, vinchas suplementarias, zonas confinadas Lo, zona central, traslapos lsc y gancho sísmico a 135°.',
+      origin: 'Chequea λ ≤ límite, verifica si Pu > 0.3 Ag f\'c (hx ≤ 200 mm), calcula Ash = max(Ash1, Ash2) y reparte estribos exactos en la altura H.',
+      usage: 'Entrega el despiece listo para planos constructivos (1@50 + N@sconf + M@scentral + extremos).',
+      syms: [['λ','adim.'], ['Lo','mm'], ['s_conf','mm'], ['Ash,req','mm²'], ['ldc','mm'], ['lsc','mm']]
+    },
+    'diseno-seccion': {
+      title: 'Sección Transversal Confinada',
+      cite: 'Detallado Sísmico NEC-2015 / ACI 318-25',
+      meaning: 'Muestra la geometría b × h, el núcleo confinado bc, barras de esquina y cara, estribo cerrado y vinchas suplementarias.',
+      origin: 'Se actualiza en tiempo real al cambiar sección o combinación comercial en el Paso 3.',
+      usage: 'Permite verificar visualmente las ramas de confinamiento y la separación hx.',
+      syms: [['b','mm'], ['h','mm'], ['bc','mm'], ['hx','mm']]
+    },
+    'diseno-interaccion': {
+      title: 'Diagrama de Interacción (M, P) y Zoom en φPn,max',
+      cite: 'Envolvente Nominal vs. Diseño',
+      meaning: 'Compara la resistencia nominal y de diseño contra [Mu, Pu] e incluye un recuadro de zoom sobre la meseta φPn,max.',
+      origin: 'Trazado multicapa con el armado seleccionado en el Paso 3.',
+      usage: 'Confirma visualmente la holgura entre φPn,max y la carga axial Pu.',
+      syms: [['Po','kN'], ['φPn,max','kN'], ['Pu','kN'], ['Mu','kN·m']]
+    },
+    'diseno-alzado': {
+      title: 'Alzado Longitudinal y Gancho Sísmico 135°',
+      cite: 'Despiece Constructivo en Altura H',
+      meaning: 'Representa la distribución exacta de estribos en Lo superior, zona central y Lo inferior, además del tercio central para traslapos.',
+      origin: 'Calculado en el Paso 5 para cubrir exactamente la altura libre H.',
+      usage: 'Incluye zoom del doblado sísmico a 135° con diámetro interno Dint = 4db y extensión lext.',
+      syms: [['H','mm'], ['Lo','mm'], ['lsc','mm'], ['ldc','mm'], ['lext','mm']]
+    }
+  };
+
+  let lastHelpTrigger = null;
+  function openHelpModal(id, trigger) {
+    const info = HELP_DATA[id];
+    if (!info) return;
+    lastHelpTrigger = trigger || document.activeElement;
+    $('helpModalTitle').textContent = info.title;
+    $('helpModalCite').textContent = info.cite;
+    $('helpModalBody').innerHTML =
+      '<div class="help-sec"><div class="help-sec-lbl">Qué significa</div><p>' + info.meaning + '</p></div>' +
+      '<div class="help-sec"><div class="help-sec-lbl">Cómo se calcula</div><p>' + info.origin + '</p></div>' +
+      '<div class="help-sec"><div class="help-sec-lbl">Para qué sirve</div><p>' + info.usage + '</p></div>' +
+      '<div class="help-sec"><div class="help-sec-lbl">Símbolos clave</div>' + chipsWrap(info.syms.map(([k, u]) => chip(k, u, ''))) + '</div>';
+    $('helpModalFullLink').href = 'manual_ejercicios.html?from=diseno#diseno-taller';
+    $('helpModal').hidden = false;
+    $('btnHelpClose').focus();
+  }
+
+  function closeHelpModal() {
+    $('helpModal').hidden = true;
+    if (lastHelpTrigger && typeof lastHelpTrigger.focus === 'function') lastHelpTrigger.focus();
+  }
+
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('.btn-help');
+    if (btn) openHelpModal(btn.getAttribute('data-help'), btn);
+  });
+  $('btnHelpClose').addEventListener('click', closeHelpModal);
+  $('btnHelpCloseFoot').addEventListener('click', closeHelpModal);
+  $('helpModal').addEventListener('click', e => { if (e.target === $('helpModal')) closeHelpModal(); });
+  document.addEventListener('keydown', e => {
+    if (!$('helpModal').hidden) {
+      if (e.key === 'Escape') { e.preventDefault(); closeHelpModal(); }
+      return;
+    }
+    if (viewMode === 'stepper' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'SELECT') {
+      if (e.key === 'ArrowRight' && currentStep < 4) { currentStep++; renderStepCards(lastRes); }
+      if (e.key === 'ArrowLeft' && currentStep > 0) { currentStep--; renderStepCards(lastRes); }
+    }
+  });
+
+  // Quick bar & presets
+  function applyQuickString(str) {
+    const parts = str.trim().split(/\s+/).map(Number);
+    if (parts.length < 9 || parts.some(n => !Number.isFinite(n))) return;
+    QUICK_IDS.forEach((id, i) => { $(id).value = parts[i]; });
+    manualComboKey = null;
+    updateAll();
+  }
+  $('btnApplyQuick').addEventListener('click', () => applyQuickString($('quickInput').value));
+  $('quickInput').addEventListener('keydown', e => { if (e.key === 'Enter') applyQuickString($('quickInput').value); });
+
+  $('btnPresetTaller').addEventListener('click', () => {
+    $('quickInput').value = '2800 95 21 420 3500 1.5 40 10 19';
+    $('inSecMode').value = 'auto';
+    applyQuickString($('quickInput').value);
+  });
+  $('btnPresetAltaRes').addEventListener('click', () => {
+    $('quickInput').value = '3200 120 28 420 3500 1.8 40 10 19';
+    $('inSecMode').value = 'auto';
+    applyQuickString($('quickInput').value);
+  });
+
+  document.querySelectorAll('.input-panel input, .input-panel select').forEach(el => {
+    if (el.id === 'quickInput') return;
+    el.addEventListener('input', () => { manualComboKey = null; updateAll(); });
+    el.addEventListener('change', () => { manualComboKey = null; updateAll(); });
+  });
+
+  // View & Stepper controls
+  $('btnViewStepper').addEventListener('click', () => {
+    viewMode = 'stepper';
+    $('btnViewStepper').classList.add('active');
+    $('btnViewFull').classList.remove('active');
+    if (lastRes) renderStepCards(lastRes);
+  });
+  $('btnViewFull').addEventListener('click', () => {
+    viewMode = 'full';
+    $('btnViewFull').classList.add('active');
+    $('btnViewStepper').classList.remove('active');
+    if (lastRes) renderStepCards(lastRes);
+  });
+  $('stepDots').addEventListener('click', e => {
+    const b = e.target.closest('button[data-jump]');
+    if (b && lastRes) { currentStep = parseInt(b.getAttribute('data-jump'), 10); renderStepCards(lastRes); }
+  });
+  $('btnPrevStep').addEventListener('click', () => { if (currentStep > 0 && lastRes) { currentStep--; renderStepCards(lastRes); } });
+  $('btnNextStep').addEventListener('click', () => { if (currentStep < 4 && lastRes) { currentStep++; renderStepCards(lastRes); } });
+
+  $('btnPresentation').addEventListener('click', () => {
+    const on = document.body.classList.toggle('presentation-mode');
+    $('btnPresentation').setAttribute('aria-pressed', on ? 'true' : 'false');
+    $('btnPresentation').classList.toggle('btn-active', on);
+    $('btnPresentation').querySelector('span').textContent = on ? 'Salir Presentación' : 'Modo Presentación';
+  });
+  $('btnPrint').addEventListener('click', () => window.print());
+
+  updateAll();
+})();
+</script>
+</body>
+</html>

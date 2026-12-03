@@ -180,6 +180,7 @@
       <p>Diccionario de símbolos, pasos en orden de cuaderno e interpretación de diagramas (NEC-2015 y ACI 318-25)</p>
     </div>
     <div class="bar-actions">
+      <a class="btn" href="columnas_diseno.html"><span>Taller de Diseño</span></a>
       <a class="btn" id="linkManualUsr" href="manual_usuario.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
         <span>Manual de Usuario</span>
@@ -232,6 +233,7 @@
       <li><a href="#diag-interaccion">Diagrama de Interacción</a></li>
       <li><a href="#diag-seccion">Sección Transversal</a></li>
       <li><a href="#abacos-aci">Ábacos Adimensionales ACI</a></li>
+      <li><a href="#diseno-taller">Taller de Diseño Completo</a></li>
     </ul>
   </aside>
 
@@ -457,6 +459,16 @@
       </ul>
     </section>
 
+    <section class="doc-card" id="diseno-taller">
+      <div class="card-head"><h3>3.5 Taller de Diseño Completo (<code>columnas_diseno.html</code>)</h3><span class="badge badge-info">Diseño desde Pu, Mu</span></div>
+      <ul>
+        <li><strong>Paso 1 (Predimensionamiento):</strong> evalúa <span class="math">A<sub>g,req</sub></span> con <span class="math">&rho;<sub>max,taller</sub></span>, criterio sísmico (<span class="math">0.44 f&apos;<sub>c</sub></span>) y rápido (<span class="math">0.50 f&apos;<sub>c</sub></span>), proponiendo la sección cuadrada óptima múltiplo de 10 mm.</li>
+        <li><strong>Paso 2 (Ábacos ACI R3-60 / R4-60):</strong> interpola linealmente entre los ábacos que enmarcan <span class="math">&gamma;</span> y aplica el control de meseta horizontal <span class="math">K<sub>max</sub> = 0.80 K<sub>o</sub></span>.</li>
+        <li><strong>Paso 3 (Selección Comercial):</strong> evalúa arreglos simétricos en 4 caras (8, 12 o 16 varillas de Ø14 a Ø25) marcando la opción óptima más económica.</li>
+        <li><strong>Paso 4 y Paso 5 (Compatibilidad y Confinamiento Sísmico):</strong> calcula centroides ponderados multicapa, holgura de <span class="math">&phi;P<sub>n,max</sub></span>, esbeltez, ramas <span class="math">A<sub>sh</sub></span>, despiece exacto en altura <span class="math">H</span>, traslapos <span class="math">l<sub>sc</sub></span> y gancho sísmico a 135°.</li>
+      </ul>
+    </section>
+
   </main>
 </div>
 
@@ -465,7 +477,7 @@
   'use strict';
   const params = new URLSearchParams(window.location.search);
   const from = params.get('from');
-  if (from === 'examen' || from === 'completo') {
+  if (from === 'examen' || from === 'completo' || from === 'diseno') {
     document.getElementById('linkManualUsr').href = 'manual_usuario.html?from=' + encodeURIComponent(from);
   }
 
@@ -476,6 +488,7 @@
     }
     if (from === 'examen') { window.location.href = 'columnas_examen.html'; return; }
     if (from === 'completo') { window.location.href = 'columnas_completo.html'; return; }
+    if (from === 'diseno') { window.location.href = 'columnas_diseno.html'; return; }
     if (window.history.length > 1) { window.history.back(); return; }
     window.location.href = 'columnas_examen.html';
   }

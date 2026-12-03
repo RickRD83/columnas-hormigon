@@ -157,6 +157,7 @@
       <p>Guía práctica de operación offline (NEC-2015 y ACI 318-25)</p>
     </div>
     <div class="bar-actions">
+      <a class="btn" href="columnas_diseno.html"><span>Taller de Diseño</span></a>
       <a class="btn" id="linkManualEj" href="manual_ejercicios.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
         <span>Manual de Ejercicios</span>
@@ -289,7 +290,7 @@
   'use strict';
   const params = new URLSearchParams(window.location.search);
   const from = params.get('from');
-  if (from === 'examen' || from === 'completo') {
+  if (from === 'examen' || from === 'completo' || from === 'diseno') {
     document.getElementById('linkManualEj').href = 'manual_ejercicios.html?from=' + encodeURIComponent(from);
   }
 
@@ -300,6 +301,7 @@
     }
     if (from === 'examen') { window.location.href = 'columnas_examen.html'; return; }
     if (from === 'completo') { window.location.href = 'columnas_completo.html'; return; }
+    if (from === 'diseno') { window.location.href = 'columnas_diseno.html'; return; }
     if (window.history.length > 1) { window.history.back(); return; }
     window.location.href = 'columnas_examen.html';
   }
