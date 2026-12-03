@@ -187,6 +187,7 @@
       <li><a href="#armados">3. Configuración de armados</a></li>
       <li><a href="#vistas">4. Vistas y modo proyección</a></li>
       <li><a href="#tabla-graficas">5. Tabla de 20 puntos y gráficas</a></li>
+      <li><a href="#abacos-aci">6. Comparador con ábacos ACI</a></li>
     </ul>
   </aside>
 
@@ -269,6 +270,15 @@
         <li>En la <strong>Tabla de 20 Puntos</strong>, la primera columna (<strong>Pt</strong>) permanece fija al desplazarte horizontalmente en pantalla móvil para no perder la referencia de la fila.</li>
         <li>Al hacer <strong>tap o clic en cualquier fila</strong> de la tabla, se despliegan tarjetas individuales con la deformación (<span class="math">&epsilon;<sub>i</sub></span> a 5 decimales), esfuerzo (<span class="math">f<sub>s,i</sub></span>) y fuerza (<span class="math">F<sub>s,i</sub></span>) de cada capa de acero.</li>
         <li>Simultáneamente, esa selección <strong>actualiza el Diagrama en Cascada de Compatibilidad</strong> al eje neutro <span class="math">c</span> exacto de ese punto. También puedes mover libremente el deslizador de <span class="math">c</span> para explorar cómo cambian las deformaciones y fuerzas internas.</li>
+      </ol>
+    </section>
+
+    <section class="doc-card" id="abacos-aci">
+      <h2>6. Comparador con Diagramas Adimensionales ACI (R3-60.6 a R3-60.9)</h2>
+      <ol>
+        <li>Al final de ambas calculadoras encontrarás el panel <strong>Comparador con Diagramas Adimensionales ACI</strong>, con los valores adimensionales de tu columna (<span class="math">&gamma; real</span>, <span class="math">e/h</span>, <span class="math">K<sub>n,req</sub></span>, <span class="math">R<sub>n,req</sub></span>, <span class="math">K<sub>n,cap</sub></span> y <span class="math">&rho;<sub>g</sub></span>) en cuadros individuales.</li>
+        <li>Por defecto se activan los <strong>1 o 2 ábacos</strong> (<span class="math">R3-60.6</span> a <span class="math">R3-60.9</span>) que enmarcan tu <span class="math">&gamma; real</span>, y puedes alternar cualquiera con sus casillas o con los botones <strong>Seleccionar según mi &gamma;</strong>, <strong>Marcar los 4</strong> y <strong>Limpiar selección</strong>.</li>
+        <li>Debajo de cada gráfica se muestran <span class="math">K<sub>n</sub></span> en ábaco, <span class="math">&rho;<sub>g</sub></span> leída y la diferencia porcentual frente al cálculo exacto; si están activos los dos ábacos que enmarcan tu <span class="math">&gamma; real</span>, aparece además el cuadro de <strong>interpolación lineal</strong>.</li>
       </ol>
     </section>
   </main>

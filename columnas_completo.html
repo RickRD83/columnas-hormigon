@@ -411,6 +411,56 @@
     .pts-table th:first-child, .pts-row td:first-child { position: static; box-shadow: none; }
     .badge, .val-chip { border: 1px solid #64748b; }
   }
+
+  /* ACI Dimensionless Abacus Comparator */
+  .aci-toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 12px 14px; background: var(--surface-2);
+    border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft);
+  }
+  .aci-checks { display: flex; flex-wrap: wrap; gap: 8px; }
+  .aci-check {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    font-size: 0.84rem; font-weight: 600; color: var(--ink); cursor: pointer; min-height: 38px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .aci-check input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+  .aci-check.is-active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-hover); }
+  .aci-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .aci-suggestion {
+    margin-top: 10px; padding: 10px 12px; border-radius: var(--radius-sm);
+    border: 1px solid var(--accent-border); background: var(--accent-soft);
+    font-size: 0.88rem; color: var(--ink); line-height: 1.45;
+  }
+  .aci-grid { display: grid; grid-template-columns: 1fr; gap: 14px; padding: 14px; }
+  @media (min-width: 900px) {
+    .aci-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .aci-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; display: flex; flex-direction: column; min-width: 0;
+  }
+  .aci-card-head {
+    padding: 10px 12px; background: var(--surface-2); border-bottom: 1px solid var(--border-soft);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .aci-card-head h3 { margin: 0; font-size: 0.94rem; font-weight: 700; color: var(--ink); }
+  .aci-card-body { padding: 8px; }
+  .aci-svg-wrap svg { display: block; width: 100%; height: auto; max-width: 100%; font-variant-numeric: tabular-nums; }
+  .aci-compare { padding: 10px 12px; border-top: 1px solid var(--border-soft); background: #fafbfd; }
+  .aci-interp {
+    margin: 0 14px 14px; padding: 12px 14px; border-radius: var(--radius-sm);
+    border: 1px solid var(--ok-bd); background: var(--ok-bg);
+    font-size: 0.88rem; color: var(--ink); line-height: 1.45;
+  }
+  .aci-empty { padding: 24px 16px; text-align: center; color: var(--ink-3); font-size: 0.9rem; }
+  @media (max-width: 640px) {
+    .aci-toolbar { padding: 10px 12px; }
+    .aci-grid { padding: 10px; gap: 10px; }
+    .aci-check { min-height: 40px; font-size: 0.82rem; }
+    .aci-interp { margin: 0 10px 10px; }
+  }
 </style>
 </head>
 <body>
@@ -717,6 +767,45 @@
     </div>
   </section>
 
+  <!-- Comparador con Diagramas Adimensionales ACI (R3-60.6 a R3-60.9) -->
+  <section class="panel" id="secAciAbacus">
+    <div class="panel-head">
+      <div>
+        <h2>Comparador con Diagramas Adimensionales ACI (R3-60.6 a R3-60.9)</h2>
+        <span class="panel-sub">Ábacos ACI SP-17 (f&apos;c = 21 MPa [3 ksi], fy = 420 MPa [60 ksi]) superpuestos con tu columna</span>
+      </div>
+      <div class="panel-head-actions">
+        <button type="button" class="btn-help no-print" data-help="abacos-aci" aria-label="Qué significa el Comparador con Ábacos ACI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Qué significa</span></button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="chips-wrap" id="aciParamsChips"></div>
+      <div class="aci-suggestion" id="aciSuggestionBox"></div>
+    </div>
+    <div class="aci-toolbar no-print">
+      <div class="aci-checks" id="aciChecksGroup" role="group" aria-label="Seleccionar ábacos ACI">
+        <label class="aci-check"><input type="checkbox" class="aci-chk" value="0.6"><span>R3-60.6 (&gamma; = 0.6)</span></label>
+        <label class="aci-check"><input type="checkbox" class="aci-chk" value="0.7"><span>R3-60.7 (&gamma; = 0.7)</span></label>
+        <label class="aci-check"><input type="checkbox" class="aci-chk" value="0.8"><span>R3-60.8 (&gamma; = 0.8)</span></label>
+        <label class="aci-check"><input type="checkbox" class="aci-chk" value="0.9"><span>R3-60.9 (&gamma; = 0.9)</span></label>
+      </div>
+      <div class="aci-actions">
+        <button type="button" class="btn btn-sm" id="btnAciAuto">Seleccionar según mi &gamma;</button>
+        <button type="button" class="btn btn-sm" id="btnAciAll">Marcar los 4</button>
+        <button type="button" class="btn btn-sm" id="btnAciClear">Limpiar selección</button>
+      </div>
+    </div>
+    <div class="aci-grid" id="aciChartsGrid"></div>
+    <div id="aciInterpBox"></div>
+    <div class="legend-strip">
+      <span class="leg-item"><span class="leg-swatch" style="background:#334155;"></span> Curvas &rho;<sub>g</sub> = 0.01 a 0.08</span>
+      <span class="leg-item"><span class="leg-swatch" style="background:#dc2626;"></span> Tope K<sub>max</sub> = 0.80 K<sub>o</sub></span>
+      <span class="leg-item"><span class="leg-swatch" style="background:#1d4ed8;border-top:1px dashed #1d4ed8;"></span> Tu columna (R<sub>n</sub>, K<sub>n</sub>)</span>
+      <span class="leg-item"><span class="leg-swatch" style="background:#7c3aed;"></span> Recta radial e/h</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#15803d;"></span> Demanda [R<sub>n,req</sub>, K<sub>n,req</sub>]</span>
+    </div>
+  </section>
+
 </div>
 
 <!-- Contextual Help Modal -->
@@ -766,6 +855,7 @@
 
   const $ = id => document.getElementById(id);
   const f2 = v => Number.isFinite(v) ? v.toFixed(2) : '—';
+  const f3 = v => Number.isFinite(v) ? v.toFixed(3) : '—';
   const f4 = v => Number.isFinite(v) ? v.toFixed(4) : '—';
   const f5 = v => Number.isFinite(v) ? v.toFixed(5) : '—';
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -920,7 +1010,7 @@
   }
 
   function solveCapacityAtEcc(eDisMm, p, reinf, beta1, ey, Pmax) {
-    if (eDisMm <= 1e-6) return { phiPn: Pmax, phiMn: 0, c: Infinity, capped: true };
+    if (eDisMm <= 1e-6) return { phiPn: Pmax, phiMn: 0, c: Infinity, capped: true, phi: p.trans === 'espiral' ? 0.75 : 0.65 };
     const eDisM = eDisMm / 1000;
     const cZero = findPureBendingC(p, reinf, beta1, ey);
     let lo = cZero, hi = p.h * 6;
@@ -932,7 +1022,7 @@
     const cSol = (lo + hi) / 2;
     const rSol = evalSectionAtC(cSol, p, reinf, beta1, ey);
     const capP = Math.min(rSol.phiPn, Pmax);
-    return { phiPn: capP, phiMn: capP * eDisM, rawPhiPn: rSol.phiPn, c: cSol, capped: rSol.phiPn > Pmax };
+    return { phiPn: capP, phiMn: capP * eDisM, rawPhiPn: rSol.phiPn, c: cSol, capped: rSol.phiPn > Pmax, phi: rSol.phi };
   }
 
   function runAnalysis(p) {
@@ -1951,6 +2041,7 @@
     renderCascadeCompatibilitySVG(res);
     renderInteractionSVG(res);
     renderSectionSVG(res);
+    renderAciAbacusModule(res);
   }
 
   $('in_caras').addEventListener('change', () => {
@@ -2124,6 +2215,14 @@
       origin: 'Dibuja a escala las dimensiones b y h, recubrimiento r, estribo Øe y diámetros Ø1 (azul) y Ø2 (ámbar).',
       usage: 'Sirve para comprobar visualmente la simetría del armado, las profundidades y de cada capa y la cuantía ρg.',
       syms: [['b','mm'], ['h','mm'], ['r','mm'], ['Øe','mm'], ['d\'','mm'], ['d','mm']]
+    },
+    'abacos-aci': {
+      title: 'Comparador con Diagramas Adimensionales ACI (R3-60.6 a R3-60.9)',
+      cite: 'Manual de Ejercicios (Apartado 3.4 — Ábacos Adimensionales ACI)',
+      meaning: 'Superpone tu columna en coordenadas adimensionales Kn y Rn sobre los 4 ábacos clásicos ACI SP-17 (γ = 0.6, 0.7, 0.8 y 0.9) para f\'c = 21 MPa [3 ksi] y fy = 420 MPa [60 ksi].',
+      origin: 'Se trazan las curvas exactas de compatibilidad de deformaciones para ρg = 0.01 a 0.08, el tope Kmax = 0.80 Ko, las líneas radiales fs/fy y tu curva normalizada (Mn/(f\'c·Ag·h), Pn/(f\'c·Ag)).',
+      usage: 'Permite contrastar Kn de tu cálculo exacto contra la lectura gráfica en ábacos, leer ρg requerida e interpolar linealmente entre los dos γ que enmarcan tu γ real.',
+      syms: [['γ','adim.'], ['e/h','adim.'], ['Kn,req','adim.'], ['Rn,req','adim.'], ['Kn,cap','adim.'], ['ρg','adim.']]
     }
   };
 
@@ -2134,7 +2233,7 @@
     lastHelpTrigger = triggerEl || document.activeElement;
     $('helpModalTitle').textContent = info.title;
     $('helpModalCite').textContent = info.cite;
-    const isDiagram = helpId.startsWith('diag-') || helpId === 'tabla-20';
+    const isDiagram = helpId.startsWith('diag-') || helpId === 'tabla-20' || helpId === 'abacos-aci';
     const symHtml = chipsWrap(info.syms.map(([k, u]) => chip(k, u, '')));
     $('helpModalBody').innerHTML =
       '<div class="help-sec"><div class="help-sec-lbl">Qué significa</div><p>' + info.meaning + '</p></div>' +
@@ -2242,6 +2341,346 @@
     $('btnPresentation').querySelector('span').textContent = on ? 'Salir Presentación' : 'Modo Presentación';
   });
   $('btnPrint').addEventListener('click', () => window.print());
+
+  // ============================================================================
+  // ACI DIMENSIONLESS ABACUS COMPARATOR (R3-60.6 to R3-60.9)
+  // ============================================================================
+  let aciUserTouched = false;
+  const ACI_GAMMAS = [0.6, 0.7, 0.8, 0.9];
+  const ACI_RHOS = [0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08];
+  const ACI_FC = 21;
+  const ACI_FY = 420;
+  const ACI_EY = ACI_FY / ES;
+  const ACI_BETA1 = 0.85;
+
+  function evalAciDim(cOverH, gamma, rho) {
+    const a = Math.min(ACI_BETA1 * cOverH, 1.0);
+    const kc = 0.85 * a;
+    const mc = kc * (0.5 - a / 2);
+    const ys = [(1 - gamma) / 2, 0.5, (1 + gamma) / 2];
+    const ws = [3 / 8, 2 / 8, 3 / 8];
+    let ks = 0, ms = 0;
+    for (let i = 0; i < 3; i++) {
+      const eps = ECU * (cOverH - ys[i]) / cOverH;
+      const fs = clamp(eps * ES, -ACI_FY, ACI_FY);
+      const fi = ws[i] * rho * (fs / ACI_FC);
+      ks += fi;
+      ms += fi * (0.5 - ys[i]);
+    }
+    return { Kn: kc + ks, Rn: mc + ms };
+  }
+
+  function findAciZeroC(gamma, rho) {
+    let lo = 0.01, hi = 1.2;
+    for (let i = 0; i < 45; i++) {
+      const mid = (lo + hi) / 2;
+      if (evalAciDim(mid, gamma, rho).Kn > 0) hi = mid; else lo = mid;
+    }
+    return (lo + hi) / 2;
+  }
+
+  function solveAciKnAtRhoAndEcc(gamma, rho, eOverH) {
+    const Ko = 0.85 * (1 - rho) + rho * (ACI_FY / ACI_FC);
+    const Kmax = 0.80 * Ko;
+    if (eOverH <= 1e-6) return { Kn: Kmax, Rn: 0, Kmax, Ko };
+    const cZero = findAciZeroC(gamma, rho);
+    let lo = cZero, hi = 4.5;
+    for (let i = 0; i < 50; i++) {
+      const mid = (lo + hi) / 2;
+      const pt = evalAciDim(mid, gamma, rho);
+      if (pt.Rn - pt.Kn * eOverH > 0) lo = mid; else hi = mid;
+    }
+    const sol = evalAciDim((lo + hi) / 2, gamma, rho);
+    const KnCap = Math.min(sol.Kn, Kmax);
+    return { Kn: KnCap, Rn: KnCap * eOverH, Kmax, Ko };
+  }
+
+  function solveAciRhoAtPoint(gamma, RnTarget, KnTarget) {
+    if (KnTarget <= 1e-6 && RnTarget <= 1e-6) return 0;
+    const eTarget = KnTarget > 1e-6 ? RnTarget / KnTarget : 50;
+    const k0 = solveAciKnAtRhoAndEcc(gamma, 0.0001, eTarget).Kn;
+    if (KnTarget <= k0) return 0;
+    let lo = 0.0001, hi = 0.14;
+    for (let i = 0; i < 45; i++) {
+      const mid = (lo + hi) / 2;
+      const kMid = solveAciKnAtRhoAndEcc(gamma, mid, eTarget).Kn;
+      if (kMid < KnTarget) lo = mid; else hi = mid;
+    }
+    return (lo + hi) / 2;
+  }
+
+  function getBracketingGammas(gammaReal) {
+    if (gammaReal <= 0.6) return [0.6];
+    if (gammaReal >= 0.9) return [0.9];
+    for (let i = 0; i < ACI_GAMMAS.length - 1; i++) {
+      const g1 = ACI_GAMMAS[i], g2 = ACI_GAMMAS[i + 1];
+      if (Math.abs(gammaReal - g1) < 0.005) return [g1];
+      if (Math.abs(gammaReal - g2) < 0.005) return [g2];
+      if (gammaReal > g1 && gammaReal < g2) return [g1, g2];
+    }
+    return [0.7, 0.8];
+  }
+
+  function buildAciAbacusSVG(gamma, res, colData) {
+    const W = 600, H = 540;
+    const xL = 56, xR = 568, yT = 84, yB = 486;
+    const rnMax = 0.65, knMax = 2.4;
+    const px = rn => xL + (clamp(rn, 0, rnMax) / rnMax) * (xR - xL);
+    const py = kn => yB - (clamp(kn, 0, knMax) / knMax) * (yB - yT);
+    const codeName = 'R3-60.' + Math.round(gamma * 10);
+
+    let grid = '';
+    for (let i = 0; i <= 13; i++) {
+      const rn = +(i * 0.05).toFixed(2);
+      const x = px(rn);
+      const major = i % 2 === 0;
+      grid += '<line x1="' + x.toFixed(1) + '" y1="' + yT + '" x2="' + x.toFixed(1) + '" y2="' + yB + '" stroke="' + (major ? '#cbd5e1' : '#e2e8f0') + '" stroke-width="' + (major ? '1' : '0.6') + '"/>';
+      if (i % 2 === 0 || i === 13) {
+        grid += '<text x="' + x.toFixed(1) + '" y="' + (yB + 15) + '" text-anchor="middle" font-size="9.5" fill="#475569">' + rn.toFixed(2) + '</text>';
+      }
+    }
+    for (let i = 0; i <= 12; i++) {
+      const kn = +(i * 0.2).toFixed(1);
+      const y = py(kn);
+      const major = i % 2 === 0;
+      grid += '<line x1="' + xL + '" y1="' + y.toFixed(1) + '" x2="' + xR + '" y2="' + y.toFixed(1) + '" stroke="' + (major ? '#cbd5e1' : '#e2e8f0') + '" stroke-width="' + (major ? '1' : '0.6') + '"/>';
+      grid += '<text x="' + (xL - 7) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" font-size="9.5" fill="#475569">' + kn.toFixed(1) + '</text>';
+    }
+
+    let curves = '';
+    const kmaxPts = [];
+    ACI_RHOS.forEach((rho, idx) => {
+      const cZero = findAciZeroC(gamma, rho);
+      const pts = [];
+      const Ko = 0.85 * (1 - rho) + rho * (ACI_FY / ACI_FC);
+      const Kmax = 0.80 * Ko;
+      pts.push({ Rn: 0, Kn: Ko });
+      const cVals = [];
+      for (let k = 0; k <= 50; k++) {
+        const t = k / 50;
+        const c = 1.8 * Math.pow(cZero / 1.8, t);
+        cVals.push(c);
+      }
+      cVals.forEach(c => {
+        const d = evalAciDim(c, gamma, rho);
+        if (d.Kn >= 0 && d.Rn >= 0) pts.push(d);
+      });
+      let rnAtKmax = 0;
+      for (let j = 1; j < pts.length; j++) {
+        if (pts[j - 1].Kn >= Kmax && pts[j].Kn <= Kmax) {
+          const frac = (pts[j - 1].Kn - Kmax) / ((pts[j - 1].Kn - pts[j].Kn) || 1);
+          rnAtKmax = pts[j - 1].Rn + frac * (pts[j].Rn - pts[j - 1].Rn);
+          break;
+        }
+      }
+      kmaxPts.push({ Rn: rnAtKmax, Kn: Kmax });
+
+      const dStr = pts.map((pt, j) => (j === 0 ? 'M' : 'L') + px(pt.Rn).toFixed(1) + ',' + py(pt.Kn).toFixed(1)).join(' ');
+      curves += '<path d="' + dStr + '" fill="none" stroke="#334155" stroke-width="1.25"/>';
+      const lblIdx = Math.min(pts.length - 1, 17 + (idx % 2) * 2);
+      const lblPt = pts[lblIdx];
+      if (lblPt && lblPt.Rn < rnMax - 0.03 && lblPt.Kn < knMax - 0.08) {
+        curves += '<text x="' + (px(lblPt.Rn) + 3).toFixed(1) + '" y="' + (py(lblPt.Kn) - 3).toFixed(1) + '" font-size="8.5" font-weight="700" fill="#1e293b">' + rho.toFixed(2) + '</text>';
+      }
+    });
+
+    const kmaxStr = 'M' + px(0).toFixed(1) + ',' + py(kmaxPts[0].Kn).toFixed(1) + ' ' + kmaxPts.map(pt => 'L' + px(pt.Rn).toFixed(1) + ',' + py(pt.Kn).toFixed(1)).join(' ');
+    curves += '<path d="' + kmaxStr + '" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,3"/>';
+    const lastKm = kmaxPts[kmaxPts.length - 1];
+    curves += '<text x="' + Math.min(xR - 55, px(lastKm.Rn) + 4).toFixed(1) + '" y="' + (py(lastKm.Kn) - 10).toFixed(1) + '" font-size="8.5" font-weight="700" fill="#dc2626">Kmax = 0.80 Ko</text>';
+
+    let radLines = '';
+    const y3 = (1 + gamma) / 2;
+    [0, 0.25, 0.5, 0.75, 1.0].forEach(r => {
+      const cH = y3 * ECU / (ECU + r * ACI_EY);
+      const rPts = ACI_RHOS.map(rho => evalAciDim(cH, gamma, rho));
+      const pEnd = rPts[rPts.length - 1];
+      const dR = 'M' + px(0).toFixed(1) + ',' + py(0).toFixed(1) + ' ' + rPts.map(pt => 'L' + px(pt.Rn).toFixed(1) + ',' + py(pt.Kn).toFixed(1)).join(' ');
+      radLines += '<path d="' + dR + '" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="2,2"/>';
+      if (pEnd.Rn <= rnMax && pEnd.Kn <= knMax) {
+        const lx = Math.min(xR - 46, px(pEnd.Rn) + 4);
+        const ly = clamp(py(pEnd.Kn) + 3, yT + 12, yB - 14);
+        radLines += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" font-size="8" fill="#475569">fs/fy=' + r.toFixed(2).replace(/\.00$/, '.0') + '</text>';
+      }
+    });
+
+    [0.0035, 0.004, 0.005].forEach((et, eIdx) => {
+      const cH = y3 * ECU / (ECU + et);
+      const ePts = ACI_RHOS.map(rho => evalAciDim(cH, gamma, rho)).filter(pt => pt.Kn >= 0);
+      if (ePts.length > 0) {
+        const dE = 'M' + px(0).toFixed(1) + ',' + py(0).toFixed(1) + ' ' + ePts.map(pt => 'L' + px(pt.Rn).toFixed(1) + ',' + py(pt.Kn).toFixed(1)).join(' ');
+        radLines += '<path d="' + dE + '" fill="none" stroke="#0d9488" stroke-width="0.9" stroke-dasharray="3,2"/>';
+        const pMid = ePts[Math.min(ePts.length - 1, eIdx === 0 ? 3 : eIdx === 1 ? 1 : 0)];
+        if (pMid.Rn <= rnMax - 0.05) {
+          const ly = clamp(py(pMid.Kn) - 6 - eIdx * 12, yT + 14, yB - 10);
+          radLines += '<text x="' + (px(pMid.Rn) + 4).toFixed(1) + '" y="' + ly.toFixed(1) + '" font-size="7.8" font-weight="600" fill="#0f766e">&epsilon;t=' + et.toFixed(4) + '</text>';
+        }
+      }
+    });
+
+    const colCurvePts = res.pts
+      .filter(pt => pt.Pn >= 0 && pt.Mn >= 0)
+      .map(pt => ({
+        Rn: (pt.Mn * 1e6) / (res.p.fc * res.Ag * res.p.h),
+        Kn: (pt.Pn * 1000) / (res.p.fc * res.Ag)
+      }));
+    let colOverlay = '';
+    if (colCurvePts.length > 1) {
+      const colStr = colCurvePts.map((pt, j) => (j === 0 ? 'M' : 'L') + px(pt.Rn).toFixed(1) + ',' + py(pt.Kn).toFixed(1)).join(' ');
+      colOverlay += '<path d="' + colStr + '" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="6,3"/>';
+    }
+
+    const eH = colData.eOverH;
+    const maxRayK = eH > 1e-6 ? Math.min(knMax, rnMax / eH) : knMax;
+    const maxRayR = eH > 1e-6 ? maxRayK * eH : 0;
+    colOverlay += '<line x1="' + px(0).toFixed(1) + '" y1="' + py(0).toFixed(1) + '" x2="' + px(maxRayR).toFixed(1) + '" y2="' + py(maxRayK).toFixed(1) + '" stroke="#7c3aed" stroke-width="1.35" stroke-dasharray="4,3"/>';
+
+    const reqColor = res.pasa ? '#15803d' : '#dc2626';
+    const rx = px(colData.RnReq), ry = py(colData.KnReq);
+    colOverlay += '<circle cx="' + rx.toFixed(1) + '" cy="' + ry.toFixed(1) + '" r="5" fill="' + reqColor + '" stroke="#ffffff" stroke-width="1.5"/>';
+    const reqLblX = rx > xR - 110 ? rx - 8 : rx + 8;
+    const reqAnchor = rx > xR - 110 ? 'end' : 'start';
+    colOverlay += '<text x="' + reqLblX.toFixed(1) + '" y="' + Math.max(yT + 14, ry - 7).toFixed(1) + '" text-anchor="' + reqAnchor + '" font-size="9" font-weight="700" fill="' + reqColor + '">[' + f3(colData.RnReq) + ', ' + f3(colData.KnReq) + ']</text>';
+
+    const header = '' +
+      '<rect x="' + xL + '" y="10" width="' + (xR - xL) + '" height="64" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>' +
+      '<text x="' + (xL + 12) + '" y="29" font-size="12" font-weight="800" fill="#0f172a">INTERACTION DIAGRAM ' + codeName + '</text>' +
+      '<text x="' + (xL + 12) + '" y="46" font-size="10" font-weight="600" fill="#334155">f\'c = 21 MPa [3 ksi]   fy = 420 MPa [60 ksi]</text>' +
+      '<text x="' + (xL + 12) + '" y="62" font-size="10" font-weight="700" fill="#1d4ed8">&gamma; = ' + gamma.toFixed(1) + '</text>' +
+      '<rect x="466" y="18" width="40" height="48" fill="#e2e8f0" stroke="#334155" stroke-width="1.2"/>' +
+      '<circle cx="473" cy="24" r="2.2" fill="#0f172a"/><circle cx="486" cy="24" r="2.2" fill="#0f172a"/><circle cx="499" cy="24" r="2.2" fill="#0f172a"/>' +
+      '<circle cx="473" cy="42" r="2.2" fill="#0f172a"/><circle cx="499" cy="42" r="2.2" fill="#0f172a"/>' +
+      '<circle cx="473" cy="60" r="2.2" fill="#0f172a"/><circle cx="486" cy="60" r="2.2" fill="#0f172a"/><circle cx="499" cy="60" r="2.2" fill="#0f172a"/>' +
+      '<line x1="514" y1="18" x2="514" y2="66" stroke="#475569" stroke-width="0.9"/>' +
+      '<text x="518" y="45" font-size="8.5" font-weight="700" fill="#334155">h</text>' +
+      '<line x1="458" y1="24" x2="458" y2="60" stroke="#1d4ed8" stroke-width="0.9"/>' +
+      '<text x="452" y="45" text-anchor="end" font-size="8.5" font-weight="700" fill="#1d4ed8">&gamma;h</text>' +
+      '<line x1="532" y1="42" x2="554" y2="42" stroke="#7c3aed" stroke-width="1" stroke-dasharray="2,2"/>' +
+      '<text x="543" y="36" text-anchor="middle" font-size="8.5" font-weight="700" fill="#7c3aed">e</text>';
+
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Diagrama adimensional ACI ' + codeName + ' para gamma ' + gamma.toFixed(1) + '">' +
+      '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#ffffff"/>' +
+      header +
+      '<rect x="' + xL + '" y="' + yT + '" width="' + (xR - xL) + '" height="' + (yB - yT) + '" fill="#ffffff" stroke="#334155" stroke-width="1.3"/>' +
+      grid + radLines + curves + colOverlay +
+      '<text x="' + ((xL + xR) / 2).toFixed(1) + '" y="' + (H - 14) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Rn = Pu &middot; e / (&phi; &middot; f\'c &middot; Ag &middot; h)</text>' +
+      '<text x="16" y="' + ((yT + yB) / 2).toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a" transform="rotate(-90 16 ' + ((yT + yB) / 2).toFixed(1) + ')">Kn = Pu / (&phi; &middot; f\'c &middot; Ag)</text>' +
+    '</svg>';
+  }
+
+  function renderAciAbacusModule(res) {
+    const p = res.p, r = res.reinf;
+    const Pu = res.Pu;
+    const gammaReal = (p.h - 2 * r.dp) / p.h;
+    const eOverH = res.eDis / p.h;
+    const phiSol = Pu <= 1e-6 ? 0.90 : (res.capRes.capped ? res.phiComp : (res.capRes.phi || res.phiComp));
+    const KnReq = (Pu * 1000) / (phiSol * p.fc * res.Ag);
+    const RnReq = (Pu * 1000 * res.eDis) / (phiSol * p.fc * res.Ag * p.h);
+    const KnCap = (res.capRes.phiPn * 1000) / (phiSol * p.fc * res.Ag);
+    const colData = { gammaReal, eOverH, phiSol, KnReq, RnReq, KnCap, rhog: res.rhog };
+
+    $('aciParamsChips').innerHTML = chipsWrap([
+      chip('&gamma; real =', f3(gammaReal), ''),
+      chip('e / h =', f3(eOverH), ''),
+      chip('K<sub>n,req</sub> =', f3(KnReq), ''),
+      chip('R<sub>n,req</sub> =', f3(RnReq), ''),
+      chip('K<sub>n,cap</sub> =', f3(KnCap), '', res.pasa ? 'ok' : 'fail'),
+      chip('&rho;<sub>g</sub> propuesta =', f4(res.rhog), '')
+    ]);
+
+    const bracket = getBracketingGammas(gammaReal);
+    const sugNames = bracket.map(g => 'R3-60.' + Math.round(g * 10) + ' (&gamma; = ' + g.toFixed(1) + ')').join(' y ');
+    $('aciSuggestionBox').innerHTML = '<strong>Sugerencia automática para tu &gamma; real = ' + f3(gammaReal) + ':</strong> ' +
+      (bracket.length === 2
+        ? 'Tu columna queda entre <strong>' + sugNames + '</strong>. Conviene activar ambos ábacos para interpolar linealmente.'
+        : 'Tu columna coincide prácticamente con <strong>' + sugNames + '</strong>.') +
+      (Math.abs(p.fc - ACI_FC) > 0.5 || Math.abs(p.fy - ACI_FY) > 1
+        ? ' <span class="badge warn">Nota: estos ábacos usan f\'c = 21 MPa y fy = 420 MPa; tu columna usa f\'c = ' + p.fc + ' MPa y fy = ' + p.fy + ' MPa.</span>'
+        : '');
+
+    const chks = Array.from(document.querySelectorAll('.aci-chk'));
+    if (!aciUserTouched) {
+      chks.forEach(c => {
+        const g = parseFloat(c.value);
+        c.checked = bracket.some(b => Math.abs(b - g) < 0.01);
+      });
+    }
+    chks.forEach(c => c.closest('.aci-check').classList.toggle('is-active', c.checked));
+
+    const selectedGammas = chks.filter(c => c.checked).map(c => parseFloat(c.value)).sort((a, b) => a - b);
+    const gridEl = $('aciChartsGrid');
+    const interpEl = $('aciInterpBox');
+    gridEl.classList.toggle('cols-2', selectedGammas.length >= 2);
+
+    if (selectedGammas.length === 0) {
+      gridEl.innerHTML = '<div class="aci-empty">No hay ábacos ACI seleccionados. Marca al menos una casilla arriba o pulsa <strong>Seleccionar según mi &gamma;</strong>.</div>';
+      interpEl.innerHTML = '';
+      return;
+    }
+
+    const perChartStats = {};
+    gridEl.innerHTML = selectedGammas.map(g => {
+      const codeName = 'R3-60.' + Math.round(g * 10);
+      const abCap = solveAciKnAtRhoAndEcc(g, res.rhog, eOverH);
+      const rhoRead = solveAciRhoAtPoint(g, RnReq, KnReq);
+      const diffPct = KnCap > 1e-6 ? ((abCap.Kn - KnCap) / KnCap) * 100 : 0;
+      perChartStats[g.toFixed(1)] = { KnAb: abCap.Kn, rhoRead, diffPct };
+      const svg = buildAciAbacusSVG(g, res, colData);
+      return '<article class="aci-card">' +
+        '<div class="aci-card-head"><h3>Ábaco ' + codeName + ' (&gamma; = ' + g.toFixed(1) + ')</h3><span class="badge info">f\'c = 21 MPa, fy = 420 MPa</span></div>' +
+        '<div class="aci-card-body"><div class="aci-svg-wrap">' + svg + '</div></div>' +
+        '<div class="aci-compare">' +
+          chipsWrap([
+            chip('K<sub>n</sub> en ábaco (&rho;<sub>g</sub>, e/h) =', f3(abCap.Kn), ''),
+            chip('&rho;<sub>g</sub> leída en ábaco =', f4(rhoRead), ''),
+            chip('Dif. vs. cálculo exacto =', (diffPct >= 0 ? '+' : '') + f2(diffPct), '%', Math.abs(diffPct) <= 10 ? 'ok' : 'warn')
+          ]) +
+        '</div>' +
+      '</article>';
+    }).join('');
+
+    if (bracket.length === 2 && perChartStats[bracket[0].toFixed(1)] && perChartStats[bracket[1].toFixed(1)]) {
+      const g1 = bracket[0], g2 = bracket[1];
+      const s1 = perChartStats[g1.toFixed(1)], s2 = perChartStats[g2.toFixed(1)];
+      const t = (gammaReal - g1) / (g2 - g1);
+      const knInterp = s1.KnAb + t * (s2.KnAb - s1.KnAb);
+      const rhoInterp = s1.rhoRead + t * (s2.rhoRead - s1.rhoRead);
+      const diffInterp = KnCap > 1e-6 ? ((knInterp - KnCap) / KnCap) * 100 : 0;
+      interpEl.innerHTML = '<div class="aci-interp">' +
+        '<strong>Interpolación lineal para &gamma; real = ' + f3(gammaReal) + ' (entre &gamma; = ' + g1.toFixed(1) + ' y &gamma; = ' + g2.toFixed(1) + '):</strong>' +
+        '<div class="chips-wrap" style="margin-top:8px;">' +
+          chipsWrap([
+            chip('K<sub>n</sub> interpolado =', f3(knInterp), ''),
+            chip('&rho;<sub>g</sub> interpolada =', f4(rhoInterp), ''),
+            chip('Dif. interpolada vs. exacto =', (diffInterp >= 0 ? '+' : '') + f2(diffInterp), '%', Math.abs(diffInterp) <= 10 ? 'ok' : 'warn')
+          ]) +
+        '</div>' +
+      '</div>';
+    } else {
+      interpEl.innerHTML = '';
+    }
+  }
+
+  document.querySelectorAll('.aci-chk').forEach(chk => {
+    chk.addEventListener('change', () => {
+      aciUserTouched = true;
+      if (lastRes) renderAciAbacusModule(lastRes);
+    });
+  });
+  $('btnAciAuto').addEventListener('click', () => {
+    aciUserTouched = false;
+    if (lastRes) renderAciAbacusModule(lastRes);
+  });
+  $('btnAciAll').addEventListener('click', () => {
+    aciUserTouched = true;
+    document.querySelectorAll('.aci-chk').forEach(c => { c.checked = true; });
+    if (lastRes) renderAciAbacusModule(lastRes);
+  });
+  $('btnAciClear').addEventListener('click', () => {
+    aciUserTouched = true;
+    document.querySelectorAll('.aci-chk').forEach(c => { c.checked = false; });
+    if (lastRes) renderAciAbacusModule(lastRes);
+  });
 
   applyPreset('clase18');
 })();
