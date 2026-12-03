@@ -329,6 +329,26 @@
     .step-card { display: block !important; break-inside: avoid-page; box-shadow: none; }
     .panel, .chart-card { box-shadow: none; break-inside: avoid-page; }
   }
+
+  /* Unified Program Switcher */
+  .prog-switcher {
+    display: inline-flex; align-items: stretch; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); overflow: hidden; background: var(--surface-2);
+  }
+  .prog-tab {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 7px 12px; font-size: 0.82rem; font-weight: 700; color: var(--ink-2);
+    text-decoration: none; white-space: nowrap; transition: background 0.15s, color 0.15s;
+  }
+  .prog-tab + .prog-tab { border-left: 1px solid var(--border); }
+  .prog-tab:hover:not(.is-current) { background: var(--surface-3); color: var(--ink); }
+  .prog-tab.is-current { background: var(--accent); color: #ffffff; }
+  .transfer-notice { width: 100%; font-size: 0.8rem; font-weight: 600; color: var(--ok); }
+  @media (max-width: 640px) {
+    .prog-switcher { width: 100%; display: flex; }
+    .prog-tab { flex: 1 1 0; min-height: 40px; padding: 6px 4px; font-size: 0.76rem; text-align: center; white-space: normal; line-height: 1.15; }
+    .topbar-actions { width: 100%; }
+  }
 </style>
 </head>
 <body>
@@ -339,9 +359,12 @@
       <h1>Taller de Diseño Completo de Columnas (NEC-2015 / ACI 318-25)</h1>
       <p class="topbar-sub">Predimensionamiento, ábacos ACI (R3-60 / R4-60), selección comercial, compatibilidad y confinamiento sísmico</p>
     </div>
+    <nav class="prog-switcher no-print" role="navigation" aria-label="Cambiar tipo de programa">
+      <a class="prog-tab" href="columnas_examen.html" data-prog="examen">Modo Examen</a>
+      <a class="prog-tab is-current" href="columnas_diseno.html" data-prog="diseno" aria-current="page">Diseño por Ábacos</a>
+      <a class="prog-tab" href="columnas_completo.html" data-prog="completo">Diseño Integral</a>
+    </nav>
     <div class="topbar-actions">
-      <a class="btn" href="columnas_examen.html"><span>Modo Examen</span></a>
-      <a class="btn" href="columnas_completo.html"><span>Diseño Integral</span></a>
       <a class="btn" href="manual_usuario.html?from=diseno"><span>Manual de Usuario</span></a>
       <a class="btn" href="manual_ejercicios.html?from=diseno"><span>Manual de Ejercicios</span></a>
       <button type="button" class="btn" id="btnPresentation" aria-pressed="false"><span>Modo Presentación</span></button>
@@ -368,6 +391,7 @@
             <input type="text" id="quickInput" class="quick-input" value="2800 95 21 420 3500 1.5 40 10 19" aria-label="Entrada rápida de 9 parámetros">
             <button type="button" class="btn btn-primary btn-sm" id="btnApplyQuick">Aplicar</button>
             <div class="quick-hint">Orden: Pu(kN) Mu(kN·m) f&apos;c(MPa) fy(MPa) H(mm) rho_max(%) r(mm) phi_est(mm) d_agg(mm)</div>
+            <div id="transferNotice" class="transfer-notice" role="status" aria-live="polite" hidden></div>
           </div>
 
           <div class="input-blocks">
@@ -1169,7 +1193,7 @@
       kmaxPts.push({ Rn: rnKm, Kn: Kmax });
       const dStr = pts.map((pt, j) => (j === 0 ? 'M' : 'L') + px(pt.Rn).toFixed(1) + ',' + py(pt.Kn).toFixed(1)).join(' ');
       s += '<path d="' + dStr + '" fill="none" stroke="' + (isRhoMax ? '#b91c1c' : '#475569') + '" stroke-width="' + (isRhoMax ? '2' : '1.05') + '"/>';
-      const lblPt = pts[Math.min(pts.length - 1, 14 + (idx % 2) * 3)];
+      const lblPt = pts[Math.min(pts.length - 1, 16 + (idx % 3) * 3)];
       if (lblPt && lblPt.Rn < rnMax - 0.04 && lblPt.Kn < knMax - 0.1) {
         s += '<text x="' + (px(lblPt.Rn) + 2).toFixed(1) + '" y="' + (py(lblPt.Kn) - 2).toFixed(1) + '" font-size="7.5" font-weight="700" fill="' + (isRhoMax ? '#b91c1c' : '#334155') + '">' + (rho * 100).toFixed(1) + '%</text>';
       }
@@ -1187,7 +1211,10 @@
     const i1 = res.abIter1;
     s += '<circle cx="' + px(i1.Rn).toFixed(1) + '" cy="' + py(i1.Kn).toFixed(1) + '" r="4" fill="#f59e0b" stroke="#ffffff" stroke-width="1"/>';
     s += '<circle cx="' + px(ab.Rn).toFixed(1) + '" cy="' + py(ab.Kn).toFixed(1) + '" r="4.8" fill="#15803d" stroke="#ffffff" stroke-width="1.2"/>';
-    s += '<text x="' + (px(ab.Rn) + 6).toFixed(1) + '" y="' + (py(ab.Kn) + 12).toFixed(1) + '" font-size="8" font-weight="700" fill="#15803d">It.2 (' + f3(ab.Rn) + ', ' + f3(ab.Kn) + ')</text>';
+    const lblX = Math.min(xR - 94, px(ab.Rn) + 8);
+    const lblY = Math.min(yB - 14, py(ab.Kn) + 18);
+    s += '<rect x="' + (lblX - 3).toFixed(1) + '" y="' + (lblY - 9).toFixed(1) + '" width="92" height="12" rx="2" fill="rgba(255,255,255,0.9)" stroke="#86efac" stroke-width="0.6"/>';
+    s += '<text x="' + lblX.toFixed(1) + '" y="' + lblY.toFixed(1) + '" font-size="8" font-weight="700" fill="#15803d">It.2 (' + f3(ab.Rn) + ', ' + f3(ab.Kn) + ')</text>';
     s += '<text x="' + ((xL + xR) / 2).toFixed(1) + '" y="' + (yB + 26) + '" text-anchor="middle" font-size="9" font-weight="700" fill="#0f172a">Rn</text>';
     s += '<text x="' + (xOff + 12) + '" y="' + ((yT + yB) / 2).toFixed(1) + '" text-anchor="middle" font-size="9" font-weight="700" fill="#0f172a" transform="rotate(-90 ' + (xOff + 12) + ' ' + ((yT + yB) / 2).toFixed(1) + ')">Kn</text>';
     return s;
@@ -1556,6 +1583,62 @@
   });
   $('btnPrint').addEventListener('click', () => window.print());
 
+  // Unified Navigation & Parameter Transfer
+  function buildTransferUrl(targetHref) {
+    const res = lastRes || runDesign(readParams());
+    const p = res.p, c = res.activeCombo;
+    const qp = new URLSearchParams({
+      transfer: '1',
+      h: String(res.hDef), b: String(res.bDef),
+      fc: String(p.fc), fy: String(p.fy), lu: String(p.H),
+      r: String(p.r), de: String(p.est), dagg: String(p.dagg),
+      k: String(p.k), braced: p.braced === 'arriostrado' ? 'si' : 'no', m1m2: '0.5',
+      caras: '4', ncara: String(c.lay.nSide), d1: String(c.d1),
+      ninterm: String(c.lay.nInterm), d2: String(c.d2),
+      Ast: String(f2(c.Ast)),
+      pu: String(p.pu), mu: String(p.mu), rhomax: String(p.rhoMaxPct)
+    });
+    return targetHref + '?' + qp.toString();
+  }
+  document.querySelectorAll('.prog-tab[data-prog]').forEach(tab => {
+    if (tab.classList.contains('is-current')) return;
+    tab.addEventListener('click', e => {
+      e.preventDefault();
+      window.location.href = buildTransferUrl(tab.getAttribute('href'));
+    });
+  });
+
+  function applyTransferParams() {
+    const qp = new URLSearchParams(window.location.search);
+    if (qp.get('transfer') !== '1') return false;
+    const map = {
+      pu: 'inPu', mu: 'inMu', fc: 'inFc', fy: 'inFy', lu: 'inH',
+      rhomax: 'inRhoMax', r: 'inR', de: 'inEst', dagg: 'inDagg',
+      k: 'inK', braced: 'inBraced'
+    };
+    Object.keys(map).forEach(k => {
+      if (qp.has(k) && $(map[k])) {
+        if (k === 'braced') {
+          const v = qp.get(k);
+          $(map[k]).value = (v === 'si' || v === 'arriostrado') ? 'arriostrado' : 'no_arriostrado';
+        } else {
+          $(map[k]).value = qp.get(k);
+        }
+      }
+    });
+    if (qp.has('b') && qp.has('h')) {
+      $('inSecMode').value = 'manual';
+      $('inManB').value = qp.get('b');
+      $('inManH').value = qp.get('h');
+    }
+    $('quickInput').value = QUICK_IDS.map(id => $(id).value).join(' ');
+    const notice = $('transferNotice');
+    notice.textContent = 'Datos importados desde el programa anterior.';
+    notice.hidden = false;
+    return true;
+  }
+
+  applyTransferParams();
   updateAll();
 })();
 </script>

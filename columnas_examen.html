@@ -480,6 +480,25 @@
     .aci-check { min-height: 40px; font-size: 0.82rem; }
     .aci-interp { margin: 0 10px 10px; }
   }
+
+  /* Unified Program Switcher */
+  .prog-switcher {
+    display: inline-flex; align-items: stretch; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); overflow: hidden; background: var(--surface-2);
+  }
+  .prog-tab {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 7px 12px; font-size: 0.82rem; font-weight: 700; color: var(--ink-2);
+    text-decoration: none; white-space: nowrap; transition: background 0.15s, color 0.15s;
+  }
+  .prog-tab + .prog-tab { border-left: 1px solid var(--border); }
+  .prog-tab:hover:not(.is-current) { background: var(--surface-3); color: var(--ink); }
+  .prog-tab.is-current { background: var(--accent); color: #ffffff; }
+  @media (max-width: 640px) {
+    .prog-switcher { width: 100%; display: flex; }
+    .prog-tab { flex: 1 1 0; min-height: 40px; padding: 6px 4px; font-size: 0.76rem; text-align: center; white-space: normal; line-height: 1.15; }
+    .topbar-actions { width: 100%; }
+  }
 </style>
 </head>
 <body>
@@ -491,6 +510,11 @@
       <h1>Columnas de Hormigón Armado — Modo Examen</h1>
       <p class="topbar-sub">Verificación rápida paso a paso de flexocompresión, interacción y estribos (NEC-2015 y ACI 318-25)</p>
     </div>
+    <nav class="prog-switcher no-print" role="navigation" aria-label="Cambiar tipo de programa">
+      <a class="prog-tab is-current" href="columnas_examen.html" data-prog="examen" aria-current="page">Modo Examen</a>
+      <a class="prog-tab" href="columnas_diseno.html" data-prog="diseno">Diseño por Ábacos</a>
+      <a class="prog-tab" href="columnas_completo.html" data-prog="completo">Diseño Integral</a>
+    </nav>
     <div class="topbar-actions">
       <a class="btn btn-link" href="manual_usuario.html?from=examen">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
@@ -2735,7 +2759,55 @@
     if (lastRes) renderAciAbacusModule(lastRes);
   });
 
-  applyPreset('clase');
+  // Unified Navigation & Parameter Transfer
+  function buildTransferUrl(targetHref) {
+    const qp = new URLSearchParams({
+      transfer: '1',
+      h: $('in_h').value, b: $('in_b').value, fc: $('in_fc').value, fy: $('in_fy').value, lu: $('in_lu').value,
+      r: $('in_r').value, de: $('in_de').value, dagg: $('in_dagg').value, k: $('in_k').value,
+      braced: $('in_braced').value, m1m2: $('in_m1m2').value,
+      caras: $('in_caras').value, ncara: $('in_ncara').value, d1: $('in_d1').value,
+      ninterm: $('in_ninterm').value, d2: $('in_d2').value,
+      pu: $('in_pu').value, mu: $('in_mu').value
+    });
+    return targetHref + '?' + qp.toString();
+  }
+  document.querySelectorAll('.prog-tab[data-prog]').forEach(tab => {
+    if (tab.classList.contains('is-current')) return;
+    tab.addEventListener('click', e => {
+      e.preventDefault();
+      window.location.href = buildTransferUrl(tab.getAttribute('href'));
+    });
+  });
+
+  function applyTransferParams() {
+    const qp = new URLSearchParams(window.location.search);
+    if (qp.get('transfer') !== '1') return false;
+    const map = {
+      h: 'in_h', b: 'in_b', fc: 'in_fc', fy: 'in_fy', lu: 'in_lu',
+      r: 'in_r', de: 'in_de', dagg: 'in_dagg', k: 'in_k', braced: 'in_braced', m1m2: 'in_m1m2',
+      caras: 'in_caras', ncara: 'in_ncara', d1: 'in_d1', ninterm: 'in_ninterm', d2: 'in_d2',
+      pu: 'in_pu', mu: 'in_mu'
+    };
+    Object.keys(map).forEach(k => {
+      if (qp.has(k) && $(map[k])) {
+        if (k === 'braced') {
+          const v = qp.get(k);
+          $(map[k]).value = (v === 'si' || v === 'arriostrado') ? 'si' : 'no';
+        } else {
+          $(map[k]).value = qp.get(k);
+        }
+      }
+    });
+    syncCarasVisibility();
+    syncQuickFromFields();
+    updateAll();
+    $('quickStatus').textContent = 'Datos importados desde el programa anterior.';
+    $('quickStatus').className = 'quick-status ok';
+    return true;
+  }
+
+  if (!applyTransferParams()) applyPreset('clase');
 })();
 </script>
 </body>
